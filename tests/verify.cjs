@@ -54,6 +54,7 @@ async function test(width,height,lang,deep) {
       await p.locator('#drawer.on').waitFor();
       assert.match(await p.locator('#dbody').innerText(),/LQD/);
       r.drawerOverflow = await p.locator('#drawer').evaluate(d=>d.scrollWidth-d.clientWidth);
+      assert.equal(r.drawerOverflow,0);
       await shot('detail');
     } else {
       const ids = await p.locator(toc).evaluateAll(aa=>aa.map(a=>a.dataset.t));
@@ -69,7 +70,7 @@ async function test(width,height,lang,deep) {
         await click('#mxBox tr[data-k="'+k+'"]');
         await p.locator('#drawer.on .ba-tab tbody tr').first().waitFor();
         assert.ok((await p.locator('#drawer .dg').first().innerText()).includes(k));
-        assert.equal(await p.locator('#drawer .ba-tab tbody tr').count(),4);
+        assert.equal(await p.locator('#drawer .ba-tab tbody tr').count(),6);
         if (k==='LQD' && deep) {
           await shot('detail');
           await click('#deskBondTools>summary');

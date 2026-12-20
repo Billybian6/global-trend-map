@@ -945,3 +945,91 @@ html.desk:lang(en) #s-sent .br.fw{grid-template-columns:128px minmax(0,1fr) 64px
 html.desk:lang(en) #s-val .vrow{grid-template-columns:128px minmax(0,1fr) 72px 50px}
 
 /* DK_CSS_END */
+
+/* Bond detail · v34 */
+.ba-panel {container-type:inline-size; font-variant-numeric:tabular-nums; color:var(--ink); text-align:left; min-width:0}
+.ba-dr {clear:both; border-top:1px solid var(--line); padding-top:14px}
+.ba-panel .ba-card {margin-top:14px; padding:16px; border-radius:14px}
+.ba-panel .ba-card h4 {font-size:15px; letter-spacing:0; color:var(--ink); padding:0; border:none; margin:0}
+.bv-top,.bv-options,.bv-check,.bv-legend,.bv-phases,.bv-dates,.bv-caption {display:flex; align-items:center; flex-wrap:wrap; gap:8px}
+.bv-top,.bv-dates {justify-content:space-between}
+.bv-options {gap:5px}
+.bv-options .fbtn {padding:5px 12px; line-height:1.4}
+.bv-options .fbtn:disabled {opacity:.45; cursor:default}
+.bv-range,.bv-dates,.bv-values,.bv-foot,.bv-caption,.bv-check,.bv-phases {font-size:12px; color:#606673; line-height:1.5}
+.ba-panel h3.bv-title {font-size:clamp(17px,3.1cqw,22px); line-height:1.42; margin:14px 0 12px; font-weight:650; letter-spacing:0}
+.bv-metrics {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); padding:14px 0; background:#f5f6f8; border-radius:12px}
+.bv-metrics>div {padding:0 9%; font-size:13px; color:var(--ink-2)}
+.bv-metrics>div+div {border-left:1px solid #dadee5}
+.bv-metrics b {display:block; line-height:1.2; margin:5px 0 0; color:var(--ink); font-family:var(--f-num); font-size:clamp(17px,4cqw,28px); letter-spacing:-.02em}
+.bv-dot {display:inline-block; width:13px; height:3px; background:var(--c); vertical-align:middle; margin-right:6px; border-radius:2px}
+.bv-caption {margin:6px 0 0; position:relative; font-size:13px; gap:5px}
+.bv-info {background:transparent; color:inherit; border:1px solid #939aa6; cursor:help; font:600 12px Georgia; border-radius:50%; padding:0; width:16px; height:16px}
+.bv-info span {display:none; position:absolute; z-index:5; left:0; top:calc(100% + 6px); background:var(--ink); color:white; border-radius:9px; padding:10px 14px; max-width:min(340px,100%); font:13px/1.65 var(--f-text); text-align:left}
+.bv-info:is(:hover,:focus-visible,[aria-expanded=true]) span {display:block}
+.bv-check {gap:5px; cursor:pointer; min-height:25px}
+.bv-check input {margin:0; width:15px; height:15px; accent-color:var(--ink)}
+.bv-legend {margin:12px 0 15px; gap:5px 16px; font-size:12.5px; color:var(--ink-2)}
+.bv-plot {position:relative; margin:0 58px 32px 0; height:clamp(154px,26cqw,223px); touch-action:pan-y; cursor:crosshair; outline-offset:4px}
+.bv-environment .bv-plot {height:clamp(125px,20cqw,165px); margin-bottom:35px}
+.bv-plot svg {display:block; width:100%; height:100%; overflow:hidden}
+.bv-plot path {vector-effect:non-scaling-stroke; fill:none}
+.bv-grid {stroke:#e2e5eb; stroke-width:1}
+.bv-base {stroke:#adb5c2; stroke-dasharray:3 4}
+.bv-line {stroke-width:1.85; stroke-linejoin:round}
+.bv-line.bv-total {stroke-width:2.2}
+.bv-line.bv-cash {stroke-dasharray:5 3}
+.bv-values {position:absolute; inset:0; font:11.5px var(--f-num); pointer-events:none}
+.bv-values span {position:absolute; right:-58px; white-space:nowrap; transform:translateY(-50%)}
+.bv-dates {position:absolute; top:calc(100% + 6px); left:0; right:0; font:11px var(--f-num); pointer-events:none}
+.bv-cursor {position:absolute; top:0; bottom:0; width:1px; background:#202533; pointer-events:none}
+.bv-tooltip {position:fixed; z-index:150; pointer-events:none; border:1px solid #e1e4ea; background:rgba(255,255,255,.98); border-radius:11px; padding:10px 13px; box-shadow:0 5px 24px #18223521; color:var(--ink); font:12.5px/1.8 var(--f-text); font-variant-numeric:tabular-nums; min-width:205px; max-width:calc(100vw - 12px)}
+.bv-tooltip div {display:flex; gap:5px; align-items:center; color:var(--ink-2)}
+.bv-tooltip .bv-dot {width:9px; margin:0}
+.bv-tooltip b {margin-left:auto; padding-left:10px; color:var(--ink); white-space:nowrap}
+.bv-tooltip hr {border:0; border-top:1px solid var(--line); margin:5px 0}
+.bv-controls {margin:14px 0 8px}
+.bv-phases {gap:16px}
+.bv-phases i {display:inline-block; border-radius:3px; width:15px; height:10px; margin-right:5px; vertical-align:middle; border:1px solid #0001}
+.bv-up {background:#fbe3e2; fill:#fbe3e2}
+.bv-down {background:#d9f3e7; fill:#d9f3e7}
+.bv-flat {background:white}
+.bv-missing {background:#eceef1; fill:#eceef1}
+.bv-foot {margin:9px 0 0}
+.bv-table .btw {margin-top:8px}
+.ba-panel .bv-table .ba-tab tr.on td {background:#edf3fb; color:#1d487d}
+.ba-panel .bv-table .ba-tab thead tr th:not(:first-child) {text-align:right!important}
+.ba-panel .bv-table .ba-tab thead tr th:first-child {text-align:left}
+.ba-panel .bv-table .ba-tab th {color:#626b78!important}
+.ba-panel .bmeth,.ba-dr .ba-adv {margin:14px 0; line-height:1.65}
+.ba-panel .bmeth summary {font-size:14px}
+.ba-panel .bv-method p {margin-top:8px}
+.ba-panel .ba-grid {grid-template-columns:minmax(0,1fr)}
+@container (max-width:520px) {
+ .bv-options {gap:4px}
+ .bv-top .bv-options .fbtn {padding:6px clamp(5px,2cqw,10px); font-size:12px}
+ .bv-range {font-size:11px}
+ .bv-metrics>div {padding:0 6%; font-size:clamp(10px,3.5cqw,13px)}
+ .bv-metrics .bv-dot {width:7px; margin-right:3px}
+ .bv-legend {gap:4px 9px; font-size:11px}
+ .bv-legend .bv-dot {width:10px; margin-right:4px}
+ .bv-dates {right:-40px; font-size:10px}
+ .bv-values {font-size:10px}
+ .bv-values span {right:-49px}
+ .bv-plot {margin-right:49px}
+ .ba-panel .ba-card {padding:12px 10px}
+ .ba-panel .bv-table .ba-tab :is(th,td) {font-size:clamp(9px,3cqw,12px); padding:8px 2px}
+ .bv-caption,.bv-check,.bv-foot,.bv-phases {font-size:11.5px}
+ .bv-controls {margin-top:9px}
+ .bv-top {gap:6px}
+ .ba-panel h3.bv-title {font-size:clamp(14px,4.45cqw,17px); margin:10px 0; text-wrap:balance}
+ .ba-panel .ba-row {font-size:11.5px; gap:5px; grid-template-columns:7em minmax(0,1fr) 5em}
+}
+html:not(.desk) #drawer {padding:20px 14px 32px}
+html:not(.desk) #drawer .dname {padding-right:34px}
+html:not(.desk) #drawer .dtab:not(.bax) {table-layout:fixed}
+html:not(.desk) #drawer :is(.dtab:not(.bax) td,.dtab:not(.bax) th,.dfacts span,.dev,.cl,.dm .nm) {overflow-wrap:anywhere; white-space:normal}
+html:not(.desk) #drawer .dev {flex-wrap:wrap}
+html.desk #drawer .ba-panel .bv-top {padding-right:39px}
+html.desk #drawer .ba-panel .bv-environment {scroll-margin-top:62px}
+html:not(.desk) #drawer.has-ba .dname {font-size:24px}

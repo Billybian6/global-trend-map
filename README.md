@@ -1,4 +1,4 @@
-# 全球趋势地图 · 独立工作版
+# 全球趋势地图 · 独立工作版 v34
 
 双击根目录 **index.html** 即可在浏览器中使用，断网也可以。不要直接打开 src/index.html，那是构建模板。无需账号、本地服务或安装依赖。可为下载的 HTML 建立浏览器书签，之后用新版覆盖同路径文件并刷新。窗口宽度达到 1100 像素时进入桌面版，跨断点后要重新加载；窄侧栏会显示移动版。
 
@@ -6,16 +6,23 @@
 
 ## 版本和入口
 
-- 本地 Git：main 和 v33-original 指向原版，workbench 用于继续迭代。没有配置远端、发布或自动同步。导出的 ZIP 不含 .git。
+- 本地 Git：main 和 v33-original 指向原版，workbench 用于继续迭代。没有配置远端、发布或自动同步。完整 Git 版压缩包包含独立的 .git，解压后可直接切换分支；压缩包和页面均不会自动同步。
 - 看板来源：用户提供的桌面导出文件（验收文件 v5.html），与 2026-12-20 留存的 v33 验收记录对照。根目录离线基线相对该导出只移除外部 Cloudflare 统计脚本，保留业务脚本、样式、布局和快照；不包含平台账号、分享工具栏或推广浮窗。
 - 原导出 SHA-256：c1021fe418605f1164e95096f8081d879b25ed16839480df27cbaac5bdcd143b
 - v33 app.js SHA-256：c0727d59b66acf7a816ad98e101e08c96aea6f0f70d9f8e3096c6bde79a889ca
 - v33 离线基线 SHA-256：68d93b7201758f24252923b787bfbc38fee844bb6ae42b315b4a49ad9edc5e92
 - 如需不改动工作区地另存原版：git show v33-original:index.html > v33.html
 
+## v34 · 债券详情
+
+- 点 SHY、IEF、TLT、TIP、LQD、HYG 或 EMB 进入详情。也可在离线文件地址末尾添加 #bond-SHY 后重新载入，代号可换为其他六只。上部默认近 1 年，支持 1/3/6 个月、1/3 年及全部。总收益按复权价格计算；分红贡献含再投资，不是票息；价格贡献按前一日复权净值加权。超额是收益率之差，单位为百分点，先算差再取整。
+- 下部环境图独立选择时间，默认全部。上图可切换累计收益与相对现金，下图对照代表期限美债收益率与联邦基金目标上限。信用债另列 OAS；TIP 展示实际收益率。图上悬停、手机横滑或聚焦后按方向键、Home/End 读数。模型估算、趋势度与方法保留在折叠项。
+- data/fomc.json 来源为美联储公开市场操作表与 FOMC 实施说明，2026-12-20 核对。rows 按决议日、实施日、目标下限、目标上限（%）排列，涵盖维持决议。具体原文地址用决议日替换 note 中的 YYYYMMDD。以本次上限相对上次的变化判定升降，从生效日到下次决议生效前，红升绿降、白色维持。不是跨暂停期合并的宏观周期。不使用月均有效利率来反推。
+- 政策数据只核至 2026-12-18。之后没有数据的日期标记缺失，不外推。若更新，先核对并追加全部决议（包括不变），更新 through、checked 后重建。回迁 UI 中的 app.js 含该公开利率表，但不含行情快照；生产日更不会自动扩充政策数据。
+
 ## 修改和重建
 
-改 src/index.html（页面）、src/style.css（样式）、src/app.js（交互、双语和计算）。主脚本可按 renderQuad / renderHeat / renderLong / renderTrack / renderMacro / drawBondCharts / dkRender 定位。长期回测 LONGBT 是脚本中的独立历史序列，不能假定随主快照更新。
+改 src/index.html（页面）、src/style.css（样式）、src/app.js（交互、双语和计算）、src/bond-view.js（v34 债券详情，构建时内嵌到 app.js）。主脚本可按 renderQuad / renderHeat / renderLong / renderTrack / renderMacro / drawBondCharts / dkRender 定位。长期回测 LONGBT 是脚本中的独立历史序列，不能假定随主快照更新。
 
 data/snapshot.json 是可信导出中的 window.SNAPSHOT 对象，不含赋值语句。基线保留 48 类资产、1008 个交易日、11 条观点、2 条回看。需要换数据时，换同结构、口径对齐的完整快照；行情、宏观、日历、观点、债券、译文的独立日期和缺失值需另行核对。不要只改日期。
 
@@ -35,6 +42,7 @@ data/snapshot.json 是可信导出中的 window.SNAPSHOT 对象，不含赋值�
 可选测试需要 Node.js、playwright-core 和 Chromium（CHROMIUM 可指定路径）。本工作区运行：
 
     NODE_PATH=/app/node_modules node tests/verify.cjs
+    NODE_PATH=/app/node_modules node tests/bonds.cjs
     NODE_PATH=/app/node_modules node tests/compare.cjs ../../artifacts/gtm-v33-qa
 
-第一条使用断网浏览器，检查中英目录、债券、观点、窗口与语言切换、布局断点、沙箱预览和模拟外部 data.js 接入。第二条是与本工作区线上留档 PNG 的可选对比，按当时相同内容区尺寸去掉 48px 平台顶栏；打开时间、悬停和底部推广浮窗可能产生差异。测试输出在 test-results/。保留原版已知的 390px 英文 LQD 抽屉横向溢出 31px，未混入债券改版。
+第一条使用断网浏览器，检查中英目录、债券、观点、窗口与语言切换、布局断点、沙箱预览和模拟外部 data.js 接入。第二条独立复核 7 只 ETF × 6 个区间的 5 项数据及悬停、触摸、利差缺数和联动。第三条是与本工作区线上留档 PNG 的可选对比，按当时相同内容区尺寸去掉 48px 平台顶栏；打开时间、悬停和底部推广浮窗可能产生差异。测试输出在 test-results/。v34 已修正 390px 英文 LQD 抽屉横向溢出。

@@ -1,0 +1,86 @@
+"""Build a single-file board and a UI-only handoff; standard library, no network."""
+import argparse
+import datetime
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import tempfile
+import zipfile
+
+ROOT = Path(__file__).resolve().parent
+SRC = ROOT / 'src'
+DIST = ROOT / 'dist'
+CSS = '<link rel="stylesheet" href="style.css">'
+DATA = '<script src="data.js"></script>'
+APP = '<script src="app.js"></script>'
+
+
+def require(ok, msg):
+    if not ok:
+        raise ValueError(msg)
+
+
+def load_data():
+    raw = (ROOT / 'data/snapshot.json').read_text(encoding='utf-8').strip()
+    snap = json.loads(raw, parse_constant=lambda x: require(False, '非法数值 '+x))
+    dates = snap['px']['dates']
+    keys = [a['k'] for a in snap['assets']]
+    require(snap['v'] in (3, 4), '不支持的快照结构')
+    require(dates and dates == sorted(set(dates)), '交易日为空、重复或乱序')
+    for d in dates:
+        datetime.date.fromisoformat(d)
+    require(dates[-1] == snap['asOf'], '行情末日与快照日期不一致')
+    require(keys and len(keys) == len(set(keys)), '资产代码重复或缺失')
+    for k in keys:
+        require(len(snap['px']['close'][k]) == len(dates), k+' 收盘价未对齐')
+    require('__proto__' not in raw, '快照不应包含 __proto__')
+    print(snap['asOf'], len(keys), 'assets,', len(dates), 'dates,',
+          len(snap.get('views', [])), 'views,', len(snap.get('reviews', [])), 'reviews')
+    return 'window.SNAPSHOT=' + raw.replace('<', r'\u003c') + ';'
+
+
+def render():
+    template, css, app = [(SRC / name).read_text(encoding='utf-8')
+                          for name in ('index.html', 'style.css', 'app.js')]
+    for token in (CSS, DATA, APP):
+        require(template.count(token) == 1, '缺少或重复的入口 '+token)
+    require(template.index(DATA) < template.index(APP), 'data.js 应先于 app.js 加载')
+    require('</style' not in css.lower() and '</script' not in app.lower(), '无法安全内嵌资源')
+    page = template.replace(CSS, '<style>'+css+'</style>')
+    require('window.SNAPSHOT=' not in page and 'window.SNAPSHOT=' not in app,
+            '回迁文件不应写入快照')
+    standalone = page.replace(APP, '<script>'+app+'</script>').replace(
+        DATA, '<script>'+load_data()+'</script>')
+    require(not re.search(r'<(?:script|iframe|img|link)\b[^>]*\s(?:src|href)\s*=',
+                          standalone, re.I), '发现未内嵌的资源')
+    return standalone.encode(), {'index.html': page.encode(), 'app.js': app.encode()}
+
+
+def save(path, body):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as tmp:
+        tmp.write(body)
+    os.replace(tmp.name, path)
+
+
+def build(check=False):
+    board, ui = render()
+    target = ROOT / 'index.html'
+    if check:
+        require(target.read_bytes() == board, 'index.html 过期，请先执行 python3 build.py')
+    else:
+        for name, body in ui.items():
+            save(DIST / 'driven' / name, body)
+        with zipfile.ZipFile(DIST / 'driven-ui.zip', 'w') as z:
+            for name, body in ui.items():
+                z.writestr(zipfile.ZipInfo(name), body, compress_type=zipfile.ZIP_DEFLATED)
+        save(target, board)
+    print(target.name, len(board), 'bytes', hashlib.sha256(board).hexdigest())
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--check', action='store_true', help='check index.html without writing')
+    build(parser.parse_args().check)

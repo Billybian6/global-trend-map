@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>全球趋势地图</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="style.css">
+<script>(function(){try{var q=new URLSearchParams(location.search).get("layout");if(q!=="mobile"&&(q==="desk"||(window.matchMedia&&window.matchMedia("(min-width: 1100px)").matches)))document.documentElement.classList.add("desk")}catch(e){}})();</script>
+</head>
+<body>
+<div class="progress" aria-hidden="true"><i id="bar"></i></div>
+<nav class="dots" id="dots" aria-label="分屏"></nav>
+<div class="ctrl" role="group" aria-label="窗口和颜色"><span class="lbl">窗口</span><span id="winBtns" class="wbtns"></span><span class="sep"></span><span class="mi"><button class="tone" id="tone" type="button" aria-pressed="false">红涨绿跌</button><button class="tone" id="lang" type="button">EN</button></span><button class="more" id="ctrlMore" type="button" aria-haspopup="true" aria-expanded="false" aria-label="更多设置">⋯</button></div>
+<div class="tip" id="tip" role="tooltip"></div>
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-label="资产详情" aria-hidden="true">
+  <button class="dclose" id="dclose" type="button" aria-label="关闭">×</button>
+  <div id="dbody"></div>
+</aside>
+
+<main id="app">
+  <section class="screen hero" id="s-hero" data-screen data-name="现在的市场">
+    <div class="wrap" id="heroWrap">
+      <p class="eyebrow" id="eyebrow">全球趋势地图</p>
+      <h1 class="h1" id="h1"></h1>
+      <div class="hero-grid">
+        <div>
+          <p class="tp-t">当前状态</p>
+          <p class="lead" id="lead"></p>
+          <ul class="reads" id="reads"></ul>
+          <p class="asof" id="asof"></p>
+        </div>
+        <div class="today" id="today" aria-live="polite"></div>
+      </div>
+      <div class="hero-groups">
+        <div class="gcards" id="states"></div>
+        <div class="scale" id="scaleHero"></div>
+      </div>
+      <div class="keys" id="keys" aria-label="主要数据" hidden></div>
+    </div>
+    <div class="cue" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 26 26"><path d="M6 10l7 7 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  </section>
+
+  <section class="screen" id="s-groups" data-screen data-name="股票和中国">
+    <div class="wrap">
+      <p class="eyebrow" data-reveal><b>01</b>股票和中国</p>
+      <h2 class="h2 h2m" id="g1Head" data-reveal></h2>
+      <div class="cols two" id="cols" data-reveal></div>
+      <p class="foot-note cy-note" id="cyNote"></p>
+    </div>
+  </section>
+
+  <section class="screen" id="s-groups2" data-screen data-name="美股行业、债券、商品、外汇">
+    <div class="wrap">
+      <p class="eyebrow" data-reveal><b>02</b>美股行业、债券、商品、外汇</p>
+      <h2 class="h2 h2m" id="g2Head" data-reveal></h2>
+      <div class="cols three" id="cols2" data-reveal></div>
+      <p class="foot-note" id="groupsNote"></p>
+    </div>
+  </section>
+
+  <section class="screen" id="s-bond" data-screen data-name="债券的收益来源" hidden>
+    <div class="wrap">
+      <p class="eyebrow" id="baEyebrow" data-reveal>债券的收益来源</p>
+      <h2 class="h2 h2m" id="baHead" data-reveal></h2>
+      <p class="sub" id="baSub" data-reveal></p>
+      <div class="rule-ctl" data-reveal><div class="filters" id="baEtf"></div><div class="filters ba-wins" id="baWin"></div></div>
+      <div id="baBox" data-reveal></div>
+      <details class="bmeth ba-adv"><summary id="baAdvT">高级分析：三种收益口径的趋势度（各自标准化，不能相减）</summary>
+        <h3 class="ba-h" id="bondHead"></h3>
+        <p class="sub" id="bondSub"></p>
+        <div class="rule-ctl"><div class="filters" id="bondBtns"></div></div>
+        <div id="bondBox"></div>
+        <div class="foot-note" id="bondNote"></div>
+      </details>
+    </div>
+  </section>
+
+  <section class="screen" id="s-news" data-screen data-name="发生了什么" hidden>
+    <div class="wrap">
+      <p class="eyebrow" id="newsEyebrow" data-reveal>发生了什么</p>
+      <h2 class="h2 h2m" id="newsHead" data-reveal></h2>
+      <div class="ngrid" id="newsGrid" data-reveal></div>
+      <p class="foot-note" id="newsNote"></p>
+    </div>
+  </section>
+
+  <section class="screen" id="s-quad" data-screen data-name="趋势象限">
+    <div class="wrap">
+      <p class="eyebrow" data-reveal><b>03</b>趋势象限</p>
+      <h2 class="h2" data-reveal>谁在一路向上，谁在掉头</h2>
+      <p class="sub" id="quadSub" data-reveal></p>
+      <div class="quad-grid">
+        <div data-reveal>
+          <div class="filters" id="qFilters"></div>
+          <div class="chart" id="quad"></div>
+        </div>
+        <div class="quad-r" data-reveal style="--d:.15s">
+          <div id="quadList"></div>
+          <p class="quad-note" id="quadNote"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" id="s-heat" data-screen data-name="过去三年">
+    <div class="wrap">
+      <p class="eyebrow" data-reveal><b>04</b>过去三年</p>
+      <h2 class="h2" data-reveal>每类资产每月的趋势度</h2>
+      <p class="sub" id="heatSub" data-reveal></p>
+      <div class="filters heat-tabs" id="heatTabs" data-reveal></div>
+      <div class="chart heat" id="heat" data-reveal></div>
+      <div class="grad" id="heatGrad"></div>
+    </div>
+  </section>
+
+  <section class="screen" id="s-climate" data-screen data-name="整体趋势度">
+    <div class="wrap">
+      <p class="eyebrow" data-reveal><b>05</b>整体趋势度</p>
+      <h2 class="h2" id="climHead" data-reveal></h2>
+      <p class="sub" id="climSub" data-reveal></p>
+      <div class="dist" id="dist" data-reveal></div>
+      <div class="chart clim" id="clim" data-reveal></div>
+    </div>
+  </section>
+
+  <section class="screen" id="s-macro" data-screen data-name="利率和宏观" hidden>
+    <div class="wrap">
+      <p class="eyebrow" data-reveal>利率和宏观</p>
+      <h2 class="h2 h2m" id="macHead" data-reveal></h2>
+      <p class="sub" id="macSub" data-reveal></p>
+      <div class="filters heat-tabs" id="macTabs" data-reveal></div>
+      <div class="mgrid" id="macGrid" data-reveal></div>
+      <p class="foot-note" id="macNote"></p>
+    </div>
+  </section>
+
+  <section class="screen" id="s-val" data-screen data-name="估值" hidden>
+    <div class="wrap">
+      <p class="eyebrow" data-reveal>估值</p>
+      <h2 class="h2 h2m" id="valHead" data-reveal></h2>
+      <p class="sub" id="valSub" data-reveal></p>
+      <div class="rule-ctl" data-reveal><div class="filters" id="valGroups"></div><div class="filters" id="valMetrics"></div></div>
+      <div class="vgrid" id="valGrid" data-reveal><div id="valList"></div><div class="chart" id="valChart"></div></div>
+      <p class="foot-note" id="valNote"></p>
+    </div>
+  </section>
+
+  <section class="screen" id="s-sent" data-screen data-name="期权和资金" hidden>
+    <div class="wrap">
+      <p class="eyebrow" data-reveal>期权和资金</p>
+      <h2 class="h2 h2m" id="sentHead" data-reveal></h2>
+      <p class="sub" id="sentSub" data-reveal></p>
+      <div class="filters heat-tabs" id="sentTabs" data-reveal></div>
+      <div class="sgrid" id="sentGrid" data-reveal><div id="optBox"></div><div id="flowBox"></div></div>
+      <p class="foot-note" id="sentNote"></p>
+    </div>
+  </section>
+
+  <section class="screen" id="s-table" data-screen data-name="体检表">
+    <div class="wrap">
+      <p class="eyebrow" data-reveal>体检表</p>
+      <h2 class="h2 h2m" id="tblHead" data-reveal></h2>
+      <p class="sub" id="tblSub" data-reveal></p>
+      <div class="rule-ctl" data-reveal><div class="filters" id="tblGroups"></div><div class="filters" id="tblSets"></div></div>
+      <div id="tblBox" data-reveal></div>
+      <p class="foot-note" id="tblNote"></p>
+    </div>
+  </section>
+
+  <section class="screen" id="s-cal" data-screen data-name="接下来两周" hidden>
+    <div class="wrap">
+      <p class="eyebrow" data-reveal>接下来两周</p>
+      <h2 class="h2 h2m" id="calHead" data-reveal></h2>
+      <p class="sub" id="calSub" data-reveal></p>
+      <div class="cgrid" data-reveal>
+        <div><h3 class="th" id="calPastT"></h3><div id="calPast"></div></div>
+        <div><h3 class="th" id="calNextT"></h3><div class="cup" id="calNext"></div></div>
+      </div>
+      <p class="foot-note" id="calNote"></p>
+    </div>
+  </section>
+
+  <section class="screen quote" id="s-op" data-screen data-name="Driven 怎么看" hidden>
+    <div class="wrap">
+      <p class="eyebrow" id="opEyebrow" data-reveal>Driven 怎么看</p>
+      <p class="q" id="opText" data-reveal></p>
+      <div class="calls" id="opCalls" data-reveal></div>
+      <p class="meta" id="opMeta" data-reveal></p>
+    </div>
+  </section>
+
+  <section class="screen" id="s-track" data-screen data-name="观点准不准" hidden>
+    <div class="wrap">
+      <p class="eyebrow" data-reveal>观点准不准</p>
+      <h2 class="h2 h2m" id="trackHead" data-reveal></h2>
+      <p class="sub" id="trackSub" data-reveal></p>
+      <div class="filters trk-btns" id="trackBtns" data-reveal></div>
+      <div class="ttiles" id="trackTiles" data-reveal></div>
+      <div class="tgrid" data-reveal>
+        <div><h3 class="th">上周回看</h3><div id="trackReview"></div><div id="trackLW"></div></div>
+        <div><h3 class="th">最近的观点</h3><div id="trackLog"></div></div>
+      </div>
+      <p class="foot-note" id="trackNote"></p>
+    </div>
+  </section>
+
+  <section class="screen" id="s-rule" data-screen data-name="规则回测">
+    <div class="wrap">
+      <p class="eyebrow" data-reveal>规则回测</p>
+      <h2 class="h2 h2m" id="ruleHead" data-reveal></h2>
+      <p class="sub" id="ruleSub" data-reveal></p>
+      <div class="rule-ctl" data-reveal><div class="filters" id="ruleBtns"></div><div class="legend-row" id="ruleLegend"></div></div>
+      <div class="chart rule-chart" id="ruleChart" data-reveal></div>
+      <p class="foot-note" id="ruleNote"></p>
+    </div>
+  </section>
+
+  <section class="screen" id="s-long" data-screen data-name="拉长到 20 年" hidden>
+    <div class="wrap">
+      <p class="eyebrow" id="longEyebrow" data-reveal>拉长到 20 年</p>
+      <h2 class="h2 h2m" id="longHead" data-reveal></h2>
+      <p class="sub" id="longSub" data-reveal></p>
+      <div class="rule-ctl" data-reveal><div class="filters" id="longBtns"></div><div class="legend-row" id="longLegend"></div></div>
+      <div class="chart rule-chart" id="longChart" data-reveal></div>
+      <p class="foot-note" id="longNote"></p>
+    </div>
+  </section>
+
+  <section class="screen" id="s-rules" data-screen data-name="怎么算的">
+    <div class="wrap">
+      <p class="eyebrow" data-reveal><b>06</b></p>
+      <h2 class="h2" data-reveal>怎么算的</h2>
+      <div class="rules" id="rules"></div>
+    </div>
+  </section>
+
+  <section class="screen foot" id="s-foot" data-screen data-name="更新记录">
+    <div class="wrap">
+      <p class="eyebrow" data-reveal><b>07</b></p>
+      <h2 class="h2" data-reveal style="font-size:clamp(28px,2.6vw,40px)">更新记录</h2>
+      <div class="list" id="updates" data-reveal></div>
+      <p class="last" id="last" data-reveal></p>
+    </div>
+  </section>
+</main>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

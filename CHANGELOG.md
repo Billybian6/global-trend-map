@@ -4,6 +4,13 @@
 
 界面版本、行情日期和 Driven 的平台版本是三件事。每次发布保留 Git 标签、相对上一版的改动、数据口径和 Driven 交付状态。标签链接指向该次提交，不随分支后续提交变动。
 
+## v35.1 · 2026-12-21 · 窄窗桌面布局
+
+[源码与离线版](https://github.com/Billybian6/global-trend-map/tree/v35.1-desk) · [与 v35 比较](https://github.com/Billybian6/global-trend-map/compare/v35-windows...v35.1-desk) · [Driven UI 包](https://raw.githubusercontent.com/Billybian6/global-trend-map/v35.1-desk/handoff/driven-ui.zip)
+
+- 修复强制桌面模式下窄窗口工具栏折行；方向分布独立成行，矩阵可在表内横向滚动。新增 910 像素中英文工具栏和自定义窗口测试。
+- 继承 v35（f05d006）全部功能，计算及快照不变。已重建 Driven 包，未发布到平台。
+
 ## v35 · 2026-12-21 · 观察与回测分离
 
 [源码与离线版](https://github.com/Billybian6/global-trend-map/tree/v35-windows) · [与 v34 比较](https://github.com/Billybian6/global-trend-map/compare/v34-bonds...v35-windows) · [Driven UI 包](https://raw.githubusercontent.com/Billybian6/global-trend-map/v35-windows/handoff/driven-ui.zip)

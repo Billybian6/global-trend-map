@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="gtm-version" content="v35">
+<meta name="gtm-version" content="v35.1">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>全球趋势地图</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -1093,6 +1093,28 @@ html.desk #mxBox .c-s button{white-space:nowrap}
   html:not(.desk) .ctrl{left:5px;right:5px}
   html:not(.desk) #winBtns .wbtn{font-size:11px;padding-inline:1px}
   #winForm{padding:16px}
+}
+
+/* v35.1 · desktop override in split-screen windows */
+html.desk #dkBar .ctrl{flex:none;white-space:nowrap}
+html.desk #dkBar .dk-crumb>*{overflow:hidden;text-overflow:ellipsis}
+@media(max-width:1099px){
+  html.desk #dkBar{gap:6px;padding-inline:10px}
+  html.desk #dkBar .lbl,html.desk #dkBar .full-win,html.desk #dkBar #dkCrG,html.desk #dkBar .dk-crumb i{display:none}
+  html.desk #dkBar .tiny-win{display:inline}
+  html.desk #dkBar .tone{padding-inline:6px}
+  html.desk #dkBar .wbtns{gap:3px}
+  html.desk #heroWrap .dk-r1,html.desk:lang(en) #heroWrap .dk-r1{grid-template-columns:1fr 1fr}
+  html.desk #heroWrap .dk-r1 #dkDist{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:0 18px;border-left:0;border-top:1px solid var(--line);padding-top:8px;margin-top:9px}
+  html.desk #dkDist .dk-dh{grid-column:1/-1}
+  html.desk #mxBox{overflow-x:auto}
+  html.desk #mxBox .mx-t{min-width:750px}
+}
+@media(max-width:890px){
+  html.desk #dkBar .dk-crumb{display:none}
+  html.desk #dkBar .ctrl{min-width:0;flex:0 1 auto;overflow-x:auto}
+  html.desk #dkBar .ctrl .mi{position:static;flex-direction:row}
+  html.desk #heroWrap :is(.dk-r2,.dk-r3),html.desk #heroWrap .dk-r1 #dkDist{grid-template-columns:1fr}
 }
 </style>
 <script>(function(){try{var q=new URLSearchParams(location.search).get("layout");if(q!=="mobile"&&(q==="desk"||(window.matchMedia&&window.matchMedia("(min-width: 1100px)").matches)))document.documentElement.classList.add("desk")}catch(e){}})();</script>

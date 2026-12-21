@@ -1,4 +1,4 @@
-# 全球趋势地图 · 独立工作版 v35
+# 全球趋势地图 · 独立工作版 v35.1
 
 [打开看板](https://billybian6.github.io/global-trend-map/?lang=zh) · [固定桌面版](https://billybian6.github.io/global-trend-map/?lang=zh&layout=desk) · [版本记录](CHANGELOG.md) · [Driven 交付](handoff/README.md)
 
@@ -15,6 +15,10 @@
 - v33 app.js SHA-256：c0727d59b66acf7a816ad98e101e08c96aea6f0f70d9f8e3096c6bde79a889ca
 - v33 离线基线 SHA-256：68d93b7201758f24252923b787bfbc38fee844bb6ae42b315b4a49ad9edc5e92
 - 如需不改动工作区地另存原版：git show v33-original:index.html > v33.html
+
+## v35.1 · 窄窗桌面布局
+
+固定桌面模式下，窄窗口保留单行观察工具栏，方向分布另起一行。默认桌面断点不变。
 
 ## v35 · 观察周期
 

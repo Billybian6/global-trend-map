@@ -116,6 +116,27 @@ async function test(width,height,lang,deep) {
     console.log(r);
   } finally {await p.context().close();}
 }
+async function splitScreen(lang) {
+  const p=await newPage(910,900,lang);
+  try {
+    await p.goto(url+'?layout=desk');
+    await p.locator('#dkSnap').waitFor();
+    const fits=await p.evaluate(()=>{
+      const bar=document.querySelector('#dkBar'), rect=bar.getBoundingClientRect();
+      return bar.scrollWidth<=bar.clientWidth && [...bar.querySelectorAll('button:not(#ctrlMore)')].every(b=>{
+        const r=b.getBoundingClientRect();
+        return r.width>0 && r.top>=rect.top && r.bottom<=rect.bottom && r.right<=innerWidth;
+      });
+    });
+    assert.ok(fits,'split screen toolbar: '+lang);
+    await p.screenshot({path:out+'/split-'+lang+'.png'});
+    await p.click('#customBtn');
+    await p.fill('#winCount','100');
+    await p.click('#winApply');
+    assert.match(await p.locator('#dkDate').textContent(),/100/);
+    console.log('910 desk',lang,'OK');
+  } finally {await p.context().close();}
+}
 async function sandbox() {
   const p = await newPage(1440,852);
   try {
@@ -155,6 +176,7 @@ async function handoff() {
   try {
     for (const args of [[1440,852,'zh',true],[1280,672,'en',true],[1100,812,'zh'],
                          [1099,812,'zh'],[390,796,'zh'],[390,796,'en']]) await test(...args);
+    await splitScreen('zh'); await splitScreen('en');
     await sandbox();
     await handoff();
     assert.deepEqual(errors,[]);

@@ -101,7 +101,7 @@
     return CALREG[m[1]] + per + ' ' + (Object.prototype.hasOwnProperty.call(CALEV, m[5]) ? CALEV[m[5]] : m[5]);
   }
   localize();
-  // Display markets are distinct, but historical China calls and six-bucket weighting stay intact.
+  // Display markets are distinct, but historical China calls and group weighting for China equities stay intact.
   const chinaGroups = ['A股','港股','中概'];
   Object.assign(DL,{'A股':'A-shares','港股':'Hong Kong','中概':'China ADRs'});
   S = {...S, assets:S.assets.map(a => {
@@ -130,10 +130,11 @@
   if (!WINS.some(w => w.key === '1w')) WINS.unshift({key:'1w', n:5, label:deskText('1 周','1W')});
   var KEYS = WINS.map(w => w.key);
   var LV_U = 0.5, LV_S = 1.25;
-  var GROUPS = [['股票', Tn('股票')], ...chinaGroups.map(g=>[g,Tn(g)]), ['行业', Tn('美股行业')], ['债券', Tn('债券')], ['商品', Tn('商品')], ['外汇', Tn('外汇')]];
+  /* INSERT_CHINA_DATA */
+  var GROUPS = [['股票', Tn('股票')], ...chinaGroups.map(g=>[g,Tn(g)]), ['行业', Tn('美股行业')], ['债券', deskText('海外债','Global bonds')], ...(cnReady?[['A债',deskText('A债','CNY bonds')]]:[]), ['商品', Tn('商品')], ['外汇', Tn('外汇')]];
   var COLS1 = [['股票'], chinaGroups];                                   /* 01 屏两列 */
-  var COLS2 = [['行业'], ['债券', '外汇'], ['商品']];                 /* 02 屏三列 */
-  var PANELS = [['股票', ...chinaGroups, '外汇'], ['行业', '债券', '商品']];   /* 04 屏热力图，一次看一组 */
+  var COLS2 = [['行业'], ['债券', 'A债'], ['商品', '外汇']];                 /* 02 屏三列 */
+  var PANELS = [['股票', ...chinaGroups, '外汇'], ['行业', '债券', 'A债', '商品']];   /* 04 屏热力图，一次看一组 */
   function gName(g) { var x = GROUPS.filter(function (y) { return y[0] === g; })[0]; return x ? (LANG === 'en' && DL[x[1]] ? DL[x[1]] : x[1]) : (LANG === 'en' && g === '中国' ? 'China' : g); }
 
   var TXT_ZH = {
@@ -214,7 +215,7 @@
         ['浮层里的数', '鼠标放在资产上，能看到每个窗口的涨跌和趋势度、离一年高点多远、半年直线度（过去半年的价格有多接近一条直线，100% 就是一条直线），还有过去一年的走势；点一下，右边滑出它的全部数字。'],
         ['今日变化和周期分歧', '今日变化：把最近两个交易日的收盘数据，按同一套窗口和五档规则各算一遍，找出状态变了的资产；方向反转和进出中性区排在前面，同方向的加强或减弱只在跨过 1.25 那条线、且分数变动不少于 0.1 时才列。周期分歧：每类资产右边五列是 1 周、1、3、6、12 个月各自的方向，按 ±0.5 判定；当前为中性、但各周期里既有向上又有向下的，标“周期分歧”，五个周期都在中性区的标“各周期均弱”，其余中性资产不标。方向分布按标的数，也可切到按大类等权（先算每个大类里上、中、下的占比，再对有数据的大类取算术平均）。'],
         ['状态持续了几期', '资产行第二行写当前状态已经连续了几期；今日变化里写旧状态此前维持了几期；详情里列最近几次状态变化的日期。只数这个资产实际有新收盘价的期，A股、港股指数休市时沿用的旧价不算新一期；两期之间有数据缺口时不往前推算，写“至少 N 期”。不改趋势评分和状态的判定。'],
-        ['资产和数据', n + ' 类资产。股票、美股行业、债券、商品、外汇用美国上市的 ETF，按含分红的复权价算；中国一组里，A股、港股用指数点位，不含分红，休市日沿用前一个收盘价，中概互联用 KWEB；人民币用美元兑离岸人民币的倒数，涨代表人民币走强。每个美股交易日收盘后更新。']
+        ['资产和数据', n + ' 类资产。股票、美股行业、海外债、商品、外汇用美国上市的 ETF，按含分红的复权价算；中国一组里，A股、港股用指数点位，不含分红，休市日沿用前一个收盘价，中概互联用 KWEB；人民币用美元兑离岸人民币的倒数，涨代表人民币走强。每个美股交易日收盘后更新。']
       ];
     },
     opDriven: 'Driven 怎么看', opMe: '我最近怎么看', opByDriven: 'Driven 按看板数据写', opByMe: '个人观点',
@@ -233,7 +234,7 @@
     },
     ruleSub: function (o) {
       return '同样一倍仓位、' + o.freq + '换仓、按波动配、不算成本：一直拿着 ' + o.c0 + '；按方向看涨看跌 ' + o.c1 + '，平均净仓位 ' + o.net + '%' +
-        (o.c1raw < o.c0raw && o.netRaw > 0.5 ? '，多数时候是净看涨，赚的主要是普涨' : '') + '；按排名看涨最强 3 类、看跌最弱 3 类 ' + o.c2 + '。Driven 的判断要做得比这几条线好，才算有用。';
+        (o.c1raw < o.c0raw && o.netRaw > 0.5 ? '，多数时候是净看涨，赚的主要是普涨' : '') + '；按排名看涨最强 3 类、看跌最弱 3 类 ' + o.c2 + '。';
     },
     ruleNote: '成交假设：趋势度只用本节回测窗口，多个窗口等权，与顶部观察周期无关。只用当天收盘时能看到的数据，信号和成交都用当天收盘价（理论结果）；每个仓位按过去一年的日波动配，波动大的少配，看涨看跌合计一倍仓位；不算交易成本、借券成本和现金利息。没做的对照：“下一可成交价”需要开盘价或日内价，快照里只有收盘价；“计入成本”需要明确的费率和冲击成本参数，现在没有。数据和参数补齐之前不模拟。',
     longEyebrow: function (y) { return '拉长到 ' + y + ' 年'; },
@@ -425,7 +426,7 @@
         ['Numbers in the pop-up', 'Hover over an asset to see each window’s return and trend strength, the distance from the one-year high, and half-year straightness (how close the past half year’s prices are to a straight line; 100% is a straight line), plus the past year’s chart. Click to slide out all its numbers on the right.'],
         ['Daily changes and window disagreement', 'Daily changes: we recompute the last two trading days’ closes with the same windows and five-level rules and find assets whose state changed. Direction reversals and entering or leaving the neutral zone come first; a strengthening or weakening in the same direction is listed only when it crosses the 1.25 line and the score moves by 0.1 or more. Window disagreement: the five columns on the right of each asset are the 1W and 1, 3, 6 and 12-month directions, judged at ±0.5; assets that are neutral on the current score but have both up and down windows are tagged “Windows disagree”, those with all five windows in the neutral zone are tagged “All windows weak”, other neutral assets are untagged. The direction mix counts assets and can be switched to equal weighting by group (first the share up, neutral and down within each group, then the arithmetic average across groups with data).'],
         ['How long a state has lasted', 'The second line of each asset row shows how many periods the current state has lasted; the daily changes show how many periods the previous state lasted; the drawer lists the dates of the last few state changes. Only periods in which the asset actually has a new close count: stale prices carried over on China A-share and Hong Kong index holidays do not count as a new period; with a data gap between two periods nothing is extrapolated and “at least N periods” is shown. This does not change the trend scores or the state rules.'],
-        ['Assets and data', n + ' assets. Equities, US sectors, bonds, commodities and FX use US-listed ETFs, priced with dividend-adjusted prices. In the China group, A-share and Hong Kong use index levels, excluding dividends, with the last close carried over on holidays; the China internet group uses KWEB; the renminbi is the inverse of USD/offshore CNY, so a rise means a stronger renminbi. Updated after every US trading day’s close.']
+        ['Assets and data', n + ' assets. Equities, US sectors, offshore bonds, commodities and FX use US-listed ETFs, priced with dividend-adjusted prices. In the China group, A-share and Hong Kong use index levels, excluding dividends, with the last close carried over on holidays; the China internet group uses KWEB; the renminbi is the inverse of USD/offshore CNY, so a rise means a stronger renminbi. Updated after every US trading day’s close.']
       ];
     },
     opDriven: 'Driven’s view', opMe: 'My latest view', opByDriven: 'Written by Driven from the board data', opByMe: 'Personal view',
@@ -444,7 +445,7 @@
     },
     ruleSub: function (o) {
       return 'Same 1x exposure, ' + o.freq + ' rebalance, volatility-weighted, before costs: buy and hold ' + o.c0 + '; by direction ' + o.c1 + ', average net exposure ' + o.net + '%' +
-        (o.c1raw < o.c0raw && o.netRaw > 0.5 ? ', net long most of the time, earning mostly from a broad rally' : '') + '; by ranking, bullish on the strongest 3 and bearish on the weakest 3, ' + o.c2 + '. Driven’s calls need to do better than these lines to be useful.';
+        (o.c1raw < o.c0raw && o.netRaw > 0.5 ? ', net long most of the time, earning mostly from a broad rally' : '') + '; by ranking, bullish on the strongest 3 and bearish on the weakest 3, ' + o.c2 + '.';
     },
     ruleNote: 'Execution assumptions: trend strength uses only the backtest windows above (equal weights), independently of the observation period, and only data visible at that day’s close; signals and trades both use that day’s close (theoretical result); each position is sized by the past year’s daily volatility, with volatile assets getting less, and bullish plus bearish positions total 1x exposure; no trading costs, borrowing costs or cash interest. Comparisons not done: “next tradable price” needs opening or intraday prices and the snapshot only has closes; “with costs” needs explicit fee and impact parameters, which we do not have. Nothing is simulated until the data and parameters are complete.',
     longEyebrow: function (y) { return 'Stretched to ' + y + ' years'; },
@@ -620,7 +621,7 @@
       if (rr[i] != null) { s1 += rr[i]; s2 += rr[i] * rr[i]; cnt++; }
       var j = i - VOLN;
       if (j >= 1 && rr[j] != null) { s1 -= rr[j]; s2 -= rr[j] * rr[j]; cnt--; }
-      if (i >= VOLN && cnt >= VOLN * 0.8) { var m = s1 / cnt; sd[i] = Math.sqrt(Math.max((s2 - cnt * m * m) / (cnt - 1), 1e-12)); }
+      if (i >= VOLN && cnt >= VOLN * (a.cnBond ? 1 : 0.8)) { var m = s1 / cnt; sd[i] = Math.sqrt(Math.max((s2 - cnt * m * m) / (cnt - 1), 1e-12)); }
     }
     var z = {};
     WINS.forEach(function (w) {
@@ -640,13 +641,13 @@
     for (i = Math.max(0, L - 251); i <= L; i++) spark.push(c[i]);
     var tail = [20, 15, 10, 5, 0].map(function (b) { var t = L - b, px = z[QX.key][t], py = z[QY.key][t]; return (px == null || py == null) ? null : [px, py]; });
     /* A股、港股指数有自己的休市日，脚本在那几天沿用前一个收盘价，所以价格和前一天完全相同才算沿用；美股上市的资产每个美股交易日都是新一期 */
-    var CARRY = a.supplement || /^\^|\.(SS|SZ|HK)$/.test(a.k);
+    var CARRY = a.cnBond || a.supplement || /^\^|\.(SS|SZ|HK)$/.test(a.k);
     var upd = new Array(N), brk = new Array(N), upos = new Array(N), ul = [], lastU = -1, gapSince = false;
     for (i = 0; i < N; i++) {
       upd[i] = false; brk[i] = false; upos[i] = -1;
       if (c[i] == null && lastU >= 0) gapSince = true;
       if (DGAP[i]) gapSince = true;
-      if (c[i] != null && (!CARRY || i === 0 || c[i - 1] == null || c[i] !== c[i - 1])) { upd[i] = true; brk[i] = lastU >= 0 && gapSince; upos[i] = ul.length; ul.push(i); lastU = i; gapSince = false; }
+      if (c[i] != null && (a.cnBond ? cnData.fresh[a.cnBond][i]==='1' : !CARRY || i === 0 || c[i - 1] == null || c[i] !== c[i - 1])) { upd[i] = true; brk[i] = lastU >= 0 && gapSince; upos[i] = ul.length; ul.push(i); lastU = i; gapSince = false; }
     }
     return {
       a: a, z: z, c: c, lp: lp, sd: sd, upd: upd, brk: brk, ul: ul, upos: upos,
@@ -756,7 +757,7 @@
 
   /* 宏观和市场指标：每条一个序列，d、v 等长，从早到晚 */
   var MACID = {};
-  var MAC = (Array.isArray(EXT.macro) ? EXT.macro : []).map(function (m) {
+  var MAC = (Array.isArray(EXT.macro) ? EXT.macro : []).concat(cnMacro()).map(function (m) {
     if (!m || !m.id || !m.name || !Array.isArray(m.d) || !Array.isArray(m.v)) return null;
     var d = [], v = [], i;
     for (i = 0; i < m.d.length && i < m.v.length; i++) {
@@ -862,13 +863,41 @@
 
   /* ---------- 规则回测：三种做法的累计曲线，加上排名规则每天的判断对错 ---------- */
   var NB = 3;
-  function ruleBacktest(keys) {
-    const R = A.map(x => ({a:x.a, ser:windowSeries(x,keys)}));
+  // These switches filter only their respective charts. The dashboard and
+  // track record always retain the current full-universe denominator.
+  function scoped(rows,scope) {
+    return scope==='all'?rows:rows.filter(x=>Boolean(x.a.cnBond)===(scope==='cn'));
+  }
+  let climateScope='all', ruleScope='all';
+  function scopeControl(id,select) {
+    if(!cnReady)return;
+    const el=$(id),t=deskText;
+    el.hidden=false;
+    const options=[['all',t('全球 · 含 A债','Global + CNY')],['cn',t('仅 A债','CNY only')],['base',t('全球 · 不含 A债','Ex CNY bonds')]];
+    btnRow(id,options,'all');
+    el.onclick=e=>{
+      const btn=e.target.closest('[data-o]');
+      if(!btn)return;
+      for(const b of el.children)b.setAttribute('aria-pressed',String(btn===b));
+      select(btn.dataset.o);
+    };
+  }
+  function showClimate(){
+    const rows=scoped(cur.R,climateScope), m=rows===cur.R?cur.M:market(rows);
+    renderDist(rows,m); renderClim(rows,m);
+  }
+  function showRules(){
+    cur.RB=ruleBacktest(ruleKeys);
+    cur.chartRB=ruleScope==='all'?cur.RB:ruleBacktest(ruleKeys,ruleScope);
+    renderRule(cur.chartRB);renderTrack();
+  }
+  function ruleBacktest(keys,scope='all') {
+    const R = scoped(A,scope).map(x => ({a:x.a, ser:windowSeries(x,keys)}));
     var calls = HZ.map(function () { return { n: 0, hits: 0, rel: 0 }; }), first = null, t;
     function score(tt) {
       var row = [];
       R.forEach(function (x) { var v = x.ser[tt]; if (v != null) row.push({ xi: KIDX[x.a.k], s: v }); });
-      return row.length >= NB * 2 + 2 ? row : null;
+      return row.length >= NB * 2 + (scope==='cn'?1:2) ? row : null;
     }
     /* 排名规则每天的判断：一周后、一个月后对了几成，跑赢平均几成 */
     for (t = START; t < N; t++) {
@@ -879,7 +908,8 @@
       var picks = row.slice(0, NB).map(function (y) { return [y.xi, 1]; }).concat(row.slice(-NB).map(function (y) { return [y.xi, -1]; }));
       HZ.forEach(function (h, hi) {
         if (t + h > N - 1) return;
-        var base = avgAll(t, t + h);
+        const returns=row.map(y=>retOf(y.xi,t,t+h)).filter(Number.isFinite);
+        const base=returns.length?returns.reduce((a,b)=>a+b,0)/returns.length:null;
         picks.forEach(function (p) {
           var r = retOf(p[0], t, t + h);
           if (r == null || base == null) return;
@@ -914,7 +944,7 @@
       }
       return { lines: out, net: np_ ? net / np_ : 0 };
     }
-    return { calls: calls, first: first, years: first == null ? 0 : Math.max(1, Math.round((N - first) / 252)), cv: { 5: curves(5), 21: curves(21) } };
+    return { size:R.length, scope, calls: calls, first: first, years: first == null ? 0 : Math.max(1, Math.round((N - first) / 252)), cv: { 5: curves(5), 21: curves(21) } };
   }
 
   /* ---------- 选窗口 ---------- */
@@ -1032,7 +1062,7 @@
     var dw = function (m) { return m >= LV_U ? Tn('向上') : (m <= -LV_U ? Tn('向下') : Tn('没有方向')); };
     var aa = avg(pick(['000016.SS', '000300.SS', '000905.SS', '000852.SS', '399006.SZ', '000688.SS'])), ha = avg(pick(['^HSI', '^HSCE', '^HSTECH']));
     if (aa != null && ha != null && (Math.abs(aa) >= LV_U || Math.abs(ha) >= LV_U)) out.push(dw(aa) === dw(ha) ? Tn('A股、港股整体') + dw(aa) + Tn('。') : Tn('A股整体') + dw(aa) + Tn('，港股整体') + dw(ha) + Tn('。'));
-    var eq = avg(R.filter(function (x) { return x.a.g === '股票'; })), bd = avg(R.filter(function (x) { return x.a.g === '债券'; }));
+    var eq = avg(R.filter(function (x) { return x.a.g === '股票'; })), bd = avg(R.filter(function (x) { return x.a.g === '债券' || x.a.g==='A债'; }));
     if (eq != null && bd != null) {
       if (eq >= 0.4 && bd <= -0.4) out.push(Tn('股强债弱。'));
       else if (eq <= -0.4 && bd >= 0.4) out.push(Tn('股弱债强。'));
@@ -1202,7 +1232,7 @@
     const rows=R.concat(cur.supplement);
     const scale=Math.max(maxAbs,...cur.supplement.map(x=>Math.abs(x.s)));
     $('cols').innerHTML = colsHtml(rows,[COLS1[0],COLS1[1].concat(cnExtraGroups)],scale);
-    $('g2Head').textContent = groupsHead(R, ['行业', '债券', '商品', '外汇']);
+    $('g2Head').textContent = groupsHead(R, ['行业', '债券', 'A债', '商品', '外汇']);
     $('cols2').innerHTML = colsHtml(R, COLS2.concat(extra), scale);
     $('groupsNote').textContent = TXT.groupsNote;
     $('cyNote').textContent = TXT.cyLegend + ' ' + TXT.durNote;
@@ -1250,14 +1280,17 @@
     });
   }
   function renderQuad(R) {
+    $('quadSub').textContent=quadSub(qGroup==='all'?R:R.filter(x=>x.a.g===qGroup));
     var box = $('quad');
     box.innerHTML = '';
     var W = Math.max(360, box.clientWidth), H = Math.round(Math.max(300, Math.min(540, window.innerHeight - 364)));
     var M = { l: 36, r: 10, t: 10, b: 26 }, iw = W - M.l - M.r, ih = H - M.t - M.b;
     var P = R.filter(function (x) { return x.x.q; });
     var lim = 2;
-    P.forEach(function (x) { lim = Math.max(lim, Math.abs(x.x.q.x), Math.abs(x.x.q.y)); });
-    lim = Math.ceil((lim + 0.35) * 2) / 2;
+    P.filter(x=>qGroup==='all'||x.a.g===qGroup).forEach(x=>{
+      for(const [a,b] of x.x.q.tail.filter(Boolean))lim=Math.max(lim,Math.abs(a),Math.abs(b));
+    });
+    lim = Math.ceil((lim + Math.max(.35,lim*54/(ih-54))) * 2) / 2;
     var X = function (v) { return M.l + (v + lim) / (2 * lim) * iw; }, Y = function (v) { return M.t + (lim - v) / (2 * lim) * ih; };
     var svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H, height: H, role: 'img', 'aria-label': Tn('趋势象限') });
     var qd = svgEl('defs', {}), qc = svgEl('clipPath', { id: 'quadClip' });
@@ -1280,7 +1313,7 @@
     });
     svg.appendChild(txt('text', { x: M.l + iw - 4, y: Y(0) - 7, 'text-anchor': 'end' }, QX.label + ' →'));
     svg.appendChild(txt('text', { x: X(0) + 7, y: M.t + 12, 'text-anchor': 'start' }, '↑ ' + QY.label));
-    var gT = svgEl('g', { 'clip-path': 'url(#quadClip)' }), gD = svgEl('g', {}), gL = svgEl('g', {});
+    var gT = svgEl('g', { 'clip-path': 'url(#quadClip)' }), gD = svgEl('g', {'clip-path':'url(#quadClip)'}), gL = svgEl('g', {});
     var on = function (x) { return qGroup === 'all' || x.a.g === qGroup; };
     var order = P.slice().sort(function (p1, p2) { return Math.hypot(p1.x.q.x, p1.x.q.y) - Math.hypot(p2.x.q.x, p2.x.q.y); });
     order.forEach(function (x, i) {
@@ -1294,7 +1327,7 @@
     var shown = P.filter(on).map(function (x) { return { x: X(x.x.q.x), y: Y(x.x.q.y), name: x.a.name, k: x.a.k, d: Math.hypot(x.x.q.x, x.x.q.y) }; });
     var cand = shown.slice().sort(function (p1, p2) { return p2.d - p1.d; });
     if (qGroup === 'all') cand = cand.slice(0, 10);
-    placeLabels(gL, cand, [M.l, M.t, M.l + iw, M.t + ih], shown);
+    placeLabels(gL, cand, [M.l, M.t + 24, M.l + iw, M.t + ih - 24], shown);
     svg.appendChild(gT); svg.appendChild(gD); svg.appendChild(gL);
     box.appendChild(svg);
   }
@@ -1308,7 +1341,7 @@
     $('quadList').innerHTML = Q.map(function (list, i) {
       list.sort(function (p1, p2) { return Math.hypot(p2.x.q.x, p2.x.q.y) - Math.hypot(p1.x.q.x, p1.x.q.y); });
       return '<div class="q"><h4>' + TXT.quadCorners[i] + '<em>' + list.length + '</em><small>' + desc[i] + '</small></h4><p>' +
-        (list.length ? list.slice(0, 4).map(function (x) { return '<span class="nw" data-k="' + esc(x.a.k) + '">' + esc(x.a.name) + '</span>'; }).join(Tn('、')) + (list.length > 4 ? Tn(' 等') : '') : '—') + '</p></div>';
+        (list.length ? list.slice(0, qGroup==='all'?4:list.length).map(function (x) { return '<span class="nw" data-k="' + esc(x.a.k) + '">' + esc(x.a.name) + '</span>'; }).join(Tn('、')) + (qGroup==='all' && list.length > 4 ? Tn(' 等') : '') : '—') + '</p></div>';
     }).join('');
     $('quadNote').textContent = TXT.quadNote(QX.label, QY.label);
   }
@@ -1350,6 +1383,7 @@
     box.innerHTML = '';
     var list = R.filter(function (x) { return x.a.g === heatGroup; });
     if (!list.length) return;
+    $('heatSub').textContent=heatSub(list);
     var cols = MONTHS.length, top = 24, labW = 104, pad = 3;
     var W = Math.max(520, box.clientWidth), cw = (W - labW - 44) / cols;
     var rowH = Math.round(Math.max(20, Math.min(34, cw, (window.innerHeight - 430) / list.length)));
@@ -1442,7 +1476,7 @@
       var b = e.target && e.target.closest ? e.target.closest('[data-dm]') : null;
       if (!b) return;
       distMode = b.getAttribute('data-dm') === 'g' ? 'g' : 'n';
-      renderDist(cur.R, cur.M); renderClim(cur.R, cur.M);
+      showClimate();
     });
   }
   function renderClim(R, M) {
@@ -1555,7 +1589,7 @@
       b.addEventListener('click', function () {
         ruleHold = +b.getAttribute('data-hold');
         all.forEach(function (x) { x.setAttribute('aria-pressed', String(+x.getAttribute('data-hold') === ruleHold)); });
-        renderRule(cur.RB); renderLong();
+        renderRule(cur.chartRB); renderLong();
       });
     });
   }
@@ -1565,12 +1599,12 @@
   function renderRule(RB) {
     var C = RB.first == null ? null : RB.cv[ruleHold];
     if (!C || C.lines[0].pts.length < 3) { $('s-rule').hidden = true; return; }
-    var L = C.lines, n = S.assets.length, names = TXT.stratName, best = null;
+    var L = C.lines, n = RB.size, names = TXT.stratName, best = null;
     [1, 2].forEach(function (i) { if (L[i].cum > L[0].cum && (best == null || L[i].cum > L[best].cum)) best = i; });
     $('ruleHead').textContent = TXT.ruleHead({ y: RB.years, n: n, best: best == null ? null : names[best] });
     $('ruleSub').textContent = TXT.ruleSub({ freq: ruleHold === 5 ? Tn('每周') : Tn('每月'), c0: pct(L[0].cum - 1, true), c1: pct(L[1].cum - 1, true), c2: pct(L[2].cum - 1, true),
       c0raw: L[0].cum, c1raw: L[1].cum, net: Math.round(C.net * 100), netRaw: C.net });
-    $('ruleNote').textContent = TXT.ruleNote;
+    $('ruleNote').textContent = (cnReady && RB.scope!=='base' ? deskText('A债按人民币计价，30 年国债 ETF 满 252 期收益后纳入。按各期有效标的换仓，休市沿用旧价，未模拟跨市场成交时差。','Local-currency returns; the 30Y CGB ETF enters after 252 returns. Holiday closes are carried forward. Execution lags across markets are not modeled. '):'')+TXT.ruleNote;
     var desc = TXT.stratDesc(n);
     $('ruleLegend').innerHTML = lineLegend(desc);
     var box = $('ruleChart');
@@ -1638,7 +1672,7 @@
     }
     var last = r3[r3.length - 1], sorted = r3.slice().sort(function (a, b) { return a - b; }), med = sorted[Math.floor(sorted.length / 2)];
     var below = r3.filter(function (v) { return v < last; }).length / r3.length;
-    $('longEyebrow').textContent = TXT.longEyebrow(y);
+    $('longEyebrow').textContent = TXT.longEyebrow(y) + deskText(' · 历史基准：原 48 项，不含 A债',' · Original 48-asset baseline, excludes CNY bonds');
     $('longHead').textContent = TXT.longHead({ y: y, r3: pct(last), med: pct(med), above: last > med, top: last >= sorted[sorted.length - 1], tenth: Math.floor(below * 10) });
     var s0 = +st.hold.sharpe.toFixed(2), s1 = +st.dir.sharpe.toFixed(2);
     var h08 = yr.hold['2008'], d08 = yr.dir['2008'], h09 = yr.hold['2009'], d09 = yr.dir['2009'];
@@ -1787,7 +1821,9 @@
     );
   }
   function renderRules() {
-    $('rules').innerHTML = TXT.rules(S.assets.length).map(function (r, i) {
+    const items=TXT.rules(S.assets.length);
+    if(cnReady) items.push([deskText('A债','CNY bonds'),deskText('Wind WSD · 8 只境内 ETF 按人民币后复权收盘价计收益。沿主表日期取当日或此前最近值，休市不增加状态期数。满 252 期收益后才计入信号、分布、排名和规则回测；大类等权时与海外债分开。利率卡使用 Wind EDB，利差按同日相减，不作为价格信号。','Wind WSD · Adjusted CNY ETF closes on or before board dates. Holidays do not advance state counts. Signals, distributions, rankings and rule tests require 252 returns. CNY bonds have their own group weight. Yield cards use Wind EDB, not ETF returns.')]);
+    $('rules').innerHTML = items.map(function (r, i) {
       return '<div class="rule" data-reveal style="--d:' + (i * 0.05).toFixed(2) + 's"><div class="i">' + (i + 1) + '</div><div><h3>' + r[0] + '</h3><p>' + r[1] + '</p></div></div>';
     }).join('');
   }
@@ -1901,15 +1937,21 @@
     var gs = [];
     MAC.forEach(function (m) { if (gs.indexOf(m.grp) < 0) gs.push(m.grp); });
     if (gs.indexOf(macGrp) < 0) macGrp = gs[0];
-    btnRow('macTabs', gs.map(function (g) { return [g, g]; }), macGrp);
+    btnRow('macTabs', gs.map(g=>[g,LANG==='en'?(DL[g]||Tn(g)):g]), macGrp);
     $('macTabs').hidden = gs.length < 2;
     var lg = MAC.filter(function (m) { return days(m.d[0], m.d[m.L]) >= 330; });
     if (lg.length) {
       var hi = maxBy(lg, function (m) { return m.below / m.v.length; }), lo = maxBy(lg, function (m) { return -m.below / m.v.length; });
       $('macHead').textContent = TXT.macHead(lo === hi ? [hi] : [hi, lo]);
     } else $('macHead').textContent = TXT.macHead0;
+    const us=MACID.us10y, cn=MACID.cn10y;
+    if (macGrp==='利率' && us && cn && us.d[us.L]===cn.d[cn.L]) {
+      const spread=sgnFmt((cn.v[cn.L]-us.v[us.L])*100,0)+' bp';
+      $('macHead').textContent=deskText('10 年期国债：中国 '+macVal(cn,cn.v[cn.L])+'，美国 '+macVal(us,us.v[us.L])+'，中美利差 '+spread,
+        '10Y yields: China '+macVal(cn,cn.v[cn.L])+', US '+macVal(us,us.v[us.L])+' · China − US '+spread);
+    }
     $('macSub').textContent = TXT.macSub(macMovers());
-    var list = MAC.filter(function (m) { return m.grp === macGrp; }).slice(0, 8), grid = $('macGrid');
+    var list = MAC.filter(function (m) { return m.grp === macGrp; }), grid = $('macGrid');
     grid.innerHTML = list.map(function (m) {
       var pos = Math.max(0, Math.min(100, m.below / (m.v.length - 1) * 100));
       return '<div class="mc" data-mac="' + esc(m.id) + '"><div class="mn"><b>' + esc(m.name) + '</b><span>' + esc(macDate(m, m.d[m.L])) + '</span></div>' +
@@ -1917,6 +1959,13 @@
         '<div class="mch">' + esc(chgLab(m) + ' ' + macChg(m, m.v[m.back], m.v[m.L])) + '</div><div class="msp"></div>' +
         '<div class="mp"><span class="tk"><i style="left:' + pos.toFixed(1) + '%"></i></span><span>' + esc(macPos(m)) + '</span></div></div>';
     }).join('');
+    grid.classList.toggle('rates-grid',macGrp==='利率' && cnReady);
+    const cnFirst=grid.querySelector('[data-mac="cn1y"]');
+    if(cnFirst) {
+      const groupTitle=title=>'<h3 class="rate-title">'+title+'</h3>';
+      if(cnFirst!==grid.firstElementChild)grid.insertAdjacentHTML('afterbegin',groupTitle(deskText('美国利率','US rates')));
+      cnFirst.insertAdjacentHTML('beforebegin',groupTitle(deskText('中债 · 到期收益率与利差','China · yields and spreads')));
+    }
     var sh = 64, spark = function () { grid.querySelectorAll('.msp').forEach(function (el, i) { el.innerHTML = macSpark(list[i], Math.max(80, Math.floor(el.clientWidth)), sh); }); };
     spark();
     var srcs = [];
@@ -1996,7 +2045,7 @@
     [[M.l + 8, M.t + 16, 'start', 0], [M.l + iw - 8, M.t + 16, 'end', 1], [M.l + 8, M.t + ih - 10, 'start', 2], [M.l + iw - 8, M.t + ih - 10, 'end', 3]].forEach(function (c) {
       svg.appendChild(txt('text', { x: c[0], y: c[1], 'text-anchor': c[2], 'class': 'qcorner' }, TXT.valCorners[c[3]]));
     });
-    var on = function (x) { return x.a.g === valG; }, gD = svgEl('g', {}), gL = svgEl('g', {}), pts = [];
+    var on = function (x) { return x.a.g === valG; }, gD = svgEl('g', {'clip-path':'url(#quadClip)'}), gL = svgEl('g', {}), pts = [];
     P.filter(function (x) { return x.s != null; }).sort(function (a, b) { return (on(a) ? 1 : 0) - (on(b) ? 1 : 0); }).forEach(function (x) {
       var cx = X(xp(x)), cy = Y(Math.max(-lim, Math.min(lim, x.s)));
       gD.appendChild(svgEl('circle', { cx: cx.toFixed(1), cy: cy.toFixed(1), r: on(x) ? 6.5 : 5, fill: DOT[x.lv], 'class': 'qdot' + (on(x) ? '' : ' dim'), 'data-k': x.a.k }));
@@ -2086,6 +2135,7 @@
   }
   function renderTable(R) {
     var sets = ['价格'].concat(SECS.filter(function (s) { return MD.defs.some(function (d) { return d.sec === s; }); }));
+    if (tblG==='A债') sets=['价格'];
     if (sets.indexOf(tblSet) < 0) tblSet = '价格';
     var gs = GROUPS.filter(function (g) { return R.some(function (x) { return x.a.g === g[0]; }); });
     if (!gs.some(function (g) { return g[0] === tblG; })) tblG = gs[0][0];
@@ -2095,7 +2145,7 @@
     // A blend is a score, not an investable holding period. Use score leaders there.
     const blend = sel.length > 1;
     const metric = blend ? x => x.s : isCustom() ? x => customReturn(x.x) : x => x.x.st.r[sel[0]];
-    const rr = R.filter(x => metric(x) != null);
+    const rr = R.filter(x => (tblG!=='A债'||x.a.cnBond) && metric(x) != null);
     $('tblHead').textContent = winLabel(sel);
     if (rr.length >= 2) {
       const best = maxBy(rr, metric), worst = maxBy(rr, x => -metric(x));
@@ -2106,7 +2156,7 @@
     }
     var cnt = {};
     MD.defs.forEach(function (d) { cnt[d.sec] = (cnt[d.sec] || 0) + 1; });
-    $('tblSub').textContent = TXT.tblSub(cnt);
+    $('tblSub').textContent = tblG==='A债'?deskText('A债 · 境内 ETF 后复权收益，按人民币计。','CNY bonds · Adjusted domestic ETF returns in CNY.'):TXT.tblSub(cnt);
     var cols = tblCols(), sc = tblSort ? cols.filter(function (c) { return c.id === tblSort.c; })[0] : null, dir = sc ? tblSort.d : -1;
     var get = sc ? sc.get : function (x) { return x.s; };
     var rows = R.filter(function (x) { return x.a.g === tblG; }).sort(function (p, q) {
@@ -2235,6 +2285,7 @@
     }).join('') + '</div>');
     if (BXD && hasOwn(BXD.by, a.k)) out.push('<details class="bmeth ba-history"><summary>' +
       bt('趋势度与历史信号', 'Trend scores and past signals') + '</summary>' + bondDrawerHtml(a.k) + '</details>');
+    if (a.cnBond) out.push('<p class="dnote">'+deskText('Wind WSD · 人民币 ETF 后复权收盘价，走势从首个有效收盘归一为 100。计入全球信号和规则回测。','Wind WSD · CNY ETF adjusted close, rebased to 100. Included in global signals and rule backtests.')+'</p>');
     if (a.supplement) out.push('<p class="dnote">'+deskText('Wind · 走势按首日 100 归一化。补充观察，不计入全球统计与回测。','Wind · Rebased to 100. Supplement only, outside global totals and tests.')+'</p>');
     out.push('<p class="dnote">' + TXT.dNote + '</p>');
     return out.join('');
@@ -2482,7 +2533,7 @@
     lens: { tr: '总收益趋势', er: '超额收益趋势', rt: '利率驱动趋势', os: '利差驱动趋势' },
     lensShort: { tr: '总收益', er: '超额收益', rt: '利率驱动', os: '利差驱动' },
     lensDesc: { tr: '复权价格，含票息和分红再投资', er: '相对 SGOV 的净值，扣掉现金收益', rt: '−久期 × 收益率变化，不含票息', os: '−久期 × 信用利差变化' },
-    colAsset: '资产', colState: '综合状态', ref: '参考，不计入 48 类', na: '数据不足',
+    colAsset: '资产', colState: '综合状态', ref: '参考，不计入主样本', na: '数据不足',
     states: { bull: ['全面债券牛市', '总收益、超额收益、利率驱动都向上'], coupon: ['票息支撑型上涨', '总收益向上，但利率驱动向下，靠票息撑着'], short: ['久期收益不足', '总收益为正，但跑不赢现金'], improve: ['利率环境改善', '利率驱动向上，总收益或超额收益还没跟上'], bear: ['全面债券熊市', '三套趋势都向下'], mixed: ['趋势分化或震荡', '没有形成共振'] },
     head: function (c) {
       var s = '债券的趋势要拆开看：' + c.n + ' 只里，总收益向上 ' + c.tr + ' 只，超额收益向上 ' + c.er + ' 只，利率驱动向上 ' + c.rt + ' 只。';
@@ -2503,7 +2554,7 @@
     legETF: 'ETF 复权价格', legCash: '现金 SGOV', legER: '超额收益净值', legY: '收益率', legOAS: 'OAS', legTR: '总收益', legRT: '利率驱动', legOS: '利差驱动', legER2: '超额收益',
     dDiv: '三套趋势出现分歧的区间', dDivNone: '这段历史里没有持续 5 个交易日以上的分歧（一套向上、另一套向下）。', dDivDays: function (n, tot) { return '分歧的交易日占 ' + n + ' / ' + tot + '；下面是持续 5 日以上的区间，组合是区间最后一天的方向（总收益 / 超额 / 利率驱动）。'; },
     dChg: '综合状态的变化', dChgNone: '这段历史里综合状态没有变化。',
-    refG: '债券 · 参考，不计入 48 类', refNote: 'IEI 只用于债券三口径对照，不在 48 类资产里，其他屏和观点打分都不包含它。',
+    refG: '债券 · 参考，不计入主样本', refNote: 'IEI 只用于债券三口径对照，不在主样本里，其他屏和观点打分都不包含它。',
     dir: { '1': '↑', '0': '—', '-1': '↓' },
     mapTxt: { SHY: '2 年期', IEI: '5 年期', IEF: '7 年期与 10 年期的平均', TLT: '20 年期与 30 年期的平均', TIP: '5 年期与 10 年期实际收益率的平均', LQD: '10 年期', HYG: '3 年期', EMB: '7 年期' },
     oasTxt: { LQD: 'ICE BofA 美国投资级企业债 OAS', HYG: 'ICE BofA 美国高收益债 OAS', EMB: 'ICE BofA 新兴市场企业债 OAS（代理，不是 EMB 的实际基准）' },
@@ -2532,7 +2583,7 @@
     lens: { tr: 'Total-return trend', er: 'Excess-return trend', rt: 'Rate-driven trend', os: 'Spread-driven trend' },
     lensShort: { tr: 'Total return', er: 'Excess return', rt: 'Rate-driven', os: 'Spread-driven' },
     lensDesc: { tr: 'Adjusted price, includes coupons and reinvested distributions', er: 'Net value relative to SGOV, cash return removed', rt: '−duration × yield change, excludes coupons', os: '−duration × credit-spread change' },
-    colAsset: 'Asset', colState: 'Combined state', ref: 'Reference, not one of the 48', na: 'Not enough data',
+    colAsset: 'Asset', colState: 'Combined state', ref: 'Reference, outside the main universe', na: 'Not enough data',
     states: { bull: ['Broad bond bull market', 'Total return, excess return and rate-driven trends all up'], coupon: ['Carry-supported gain', 'Total return up while the rate-driven trend is down: coupons are carrying it'], short: ['Duration payoff lacking', 'Total return is positive but it is not beating cash'], improve: ['Rate backdrop improving', 'Rate-driven trend up; total or excess return has not followed yet'], bear: ['Broad bond bear market', 'All three trends are down'], mixed: ['Divergent or range-bound', 'No agreement among the three'] },
     head: function (c) {
       var s = 'Bond trends need to be split: of ' + c.n + ' bond funds, total return is up for ' + c.tr + ', excess return for ' + c.er + ', and the rate-driven trend for ' + c.rt + '. ';
@@ -2553,7 +2604,7 @@
     legETF: 'ETF adjusted price', legCash: 'Cash SGOV', legER: 'Excess-return net value', legY: 'Yield', legOAS: 'OAS', legTR: 'Total return', legRT: 'Rate-driven', legOS: 'Spread-driven', legER2: 'Excess return',
     dDiv: 'Periods when the three trends disagree', dDivNone: 'No disagreement (one trend up, another down) lasted 5 trading days or more in this history.', dDivDays: function (n, tot) { return 'Disagreement on ' + n + ' of ' + tot + ' days; below are the stretches of 5 days or more, with the directions on the last day (total / excess / rate-driven).'; },
     dChg: 'Changes in the combined state', dChgNone: 'The combined state has not changed in this history.',
-    refG: 'Bonds · reference, not one of the 48', refNote: 'IEI is used only for the three-lens comparison; it is not one of the 48 assets and no other screen or view scoring includes it.',
+    refG: 'Bonds · reference, outside the main universe', refNote: 'IEI is used only for the three-lens comparison; it is not in the main universe and no other screen or view scoring includes it.',
     dir: { '1': '↑', '0': '—', '-1': '↓' },
     mapTxt: { SHY: '2-year', IEI: '5-year', IEF: 'average of 7-year and 10-year', TLT: 'average of 20-year and 30-year', TIP: 'average of 5-year and 10-year real yields', LQD: '10-year', HYG: '3-year', EMB: '7-year' },
     oasTxt: { LQD: 'ICE BofA US corporate OAS', HYG: 'ICE BofA US high yield OAS', EMB: 'ICE BofA emerging-markets corporate OAS (a proxy, not the actual EMB benchmark)' },
@@ -3183,7 +3234,7 @@ function baTrendViews(e) { /* 视角一在 L（观测截止），视角二在 M�
     var box = $('mxBox'); if (!box) return;
     var v = R.filter(function (x) { return x.s != null; }), U = v.filter(function (x) { return x.dir === 1; }).length, Dn = v.filter(function (x) { return x.dir === -1; }).length;
     $('mxHead').textContent = DKT.mxHead(v.length, U, v.length - U - Dn, Dn); $('mxSub').textContent = winLabel(sel) + ' · ' + DKT.mxSub;
-    if (cur.supplement.length) $('mxSub').textContent+=deskText(' A股风格与中债另列，不计入以上统计。',' Style and CNY bonds are supplemental and excluded from totals.');
+    if (cur.supplement.length) $('mxSub').textContent+=deskText(' A股风格另列，不计入以上统计。',' Style indices are supplemental and excluded from totals.');
     $('mxCtl').innerHTML = DKT.f.map(function (f) { return '<button class="fbtn' + (dk.f === f[0] ? ' on' : '') + '" type="button" data-dkf="' + f[0] + '" aria-pressed="' + (dk.f === f[0]) + '">' + esc(f[1]) + '</button>'; }).join('');
     var pass = function (x) { return dk.f === 'all' || (dk.f === 'up' && x.dir === 1) || (dk.f === 'dn' && x.dir === -1) || (dk.f === 'flat' && x.dir === 0) || (dk.f === 'chg' && x.changed); };
     var nc = 2 + WINS.length + 1, ar = function (z) { var d = dir3(z); return z == null ? '<span class="mx-na">' + esc(DKT.miss) + '</span>' : '<i class="mx-dot lv-' + lvl(z) + '"></i><b>' + (d > 0 ? '↑' : d < 0 ? '↓' : '–') + '</b><small>' + fS(z) + '</small>'; };
@@ -3195,6 +3246,12 @@ function baTrendViews(e) { /* 视角一在 L（观测截止），视角二在 M�
       var list = all.filter(pass); if (dk.sort !== 'def') list.sort(function (a, b) { if (a.s == null || b.s == null) return Number(a.s == null) - Number(b.s == null); return dk.sort === 'h' ? b.s - a.s : a.s - b.s; });
       var u = all.filter(function (x) { return x.dir === 1; }).length, d = all.filter(function (x) { return x.dir === -1; }).length, f = all.filter(function (x) { return x.dir === 0; }).length;
       h += '<tbody id="dk-g-' + gi + '"><tr class="mx-gh"><th colspan="' + nc + '">' + esc(gName(g[0])) + '<span>' + (gi>=GROUPS.length ? deskText('补充观察 · ','Supplement · '):'') + esc(DKT.cnt(all.length)) + ' · ' + esc(DKT.up) + ' ' + u + ' · ' + esc(DKT.flat) + ' ' + f + ' · ' + esc(DKT.dn) + ' ' + d + '</span></th></tr>';
+      if (g[0] === 'A债') {
+        const scores=all.filter(x=>x.s!=null).sort((a,b)=>b.s-a.s);
+        const term=x=>x.a.name+' '+fS(x.s);
+        const lead=scores.length?deskText('趋势度最高：','Strongest: ')+term(scores[0])+deskText('，最低：',' · weakest: ')+term(scores.at(-1))+deskText('。 ','. '):'';
+        h+='<tr class="mx-note"><td colspan="'+nc+'">'+esc(lead+deskText('按人民币 ETF 后复权价计算，点行看走势与历史信号。','CNY adjusted ETF closes. Select a row for the chart and signals.'))+'</td></tr>';
+      }
       if (g[0] === '债券') { var bl = dkBaText(); if (bl) h += '<tr class="mx-note"><td colspan="' + nc + '">' + esc(bl) + '</td></tr>'; }
       list.forEach(function (x) { any = true;
         var fl = []; if (x.tag) fl.push('<i class="tg tg-' + x.tag + '">' + esc(x.tag === 'div' ? TXT.tagDiv : TXT.tagWeak) + '</i>'); if (x.changed) fl.push('<i class="tg mx-chg">' + esc(DKT.chgT) + '</i>');
@@ -3359,21 +3416,18 @@ function baTrendViews(e) { /* 视角一在 L（观测截止），视角二在 M�
     cur.R.concat(cur.supplement).forEach(function (x) { RK[x.a.k] = x; });
     renderHero(cur.R, cur.M);
     renderGroups(cur.R);
-    $('quadSub').textContent = quadSub(cur.R);
     renderQuad(cur.R); renderQuadList(cur.R);
-    $('heatSub').textContent = heatSub(cur.R);
     renderHeat(cur.R);
-    renderDist(cur.R, cur.M); renderClim(cur.R, cur.M);
-    if (!cur.RB) {
-      cur.RB = ruleBacktest(ruleKeys);
-      renderRule(cur.RB); renderTrack();
-    }
+    showClimate();
+    if (!cur.RB) showRules();
     renderNews(cur.R); renderVal(cur.R); renderSent(cur.R); renderTable(cur.R); renderBond(cur.R); renderCal();
     dkRender(cur.R);
     renderChina();
     if (drK) openDrawer(drK);
     if (window.__ctrlMeasure) window.__ctrlMeasure();
   }
+  scopeControl('climScope',s=>{climateScope=s;showClimate()});
+  scopeControl('ruleScope',s=>{ruleScope=s;showRules()});
   setupDist(); setupTrack(); setupCtrl(); setupLang(); setupBond();
   renderWinBtns(); renderFilters(); renderHeatTabs(); renderRuleBtns(); renderFail(); renderOpinion(); renderRules(); renderFoot(); renderKeys(); setupExt();
   renderMacro();
@@ -3382,6 +3436,6 @@ function baTrendViews(e) { /* 视角一在 L（观测截止），视角二在 M�
   if (location.hash === '#s-china') requestAnimationFrame(()=> $('s-china').scrollIntoView({behavior:'instant'}));
   paintBg(); setupReveal(); setupScroll(); setupDots(); setupTone(); setupTips();
   var rz;
-  window.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(function () { renderQuad(cur.R); renderHeat(cur.R); renderClim(cur.R, cur.M); renderRule(cur.RB); renderLong(); renderTrack();
+  window.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(function () { renderQuad(cur.R); renderHeat(cur.R); showClimate(); renderRule(cur.chartRB); renderLong(); renderTrack();
     renderMacro(); renderNews(cur.R); renderVal(cur.R); renderCal(); dkRender(cur.R); if (drK) { drawDChart(RK[drK]); if (BXD && hasOwn(BXD.by, drK)) drawBondCharts(drK); } }, 180); });
 })();

@@ -1403,3 +1403,22 @@ html:not(.desk) #s-china{padding-top:32px}
   html.desk #mxBox .c-t .tg{display:inline-block;max-width:132px;white-space:normal;overflow-wrap:anywhere;margin-block:2px}
   html.desk #mxBox .c-w{padding-inline:3px}
 }
+
+/* Keep the onshore row immediately below offshore bonds, including small desktops. */
+html.desk .dash-last{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.12fr);gap:10px}
+html.desk #cnQuick{grid-template-columns:1fr}
+html.desk #cnQuick .cn-quick-group{grid-template-columns:auto 1fr 1fr}
+.cn-map{grid-template-rows:none;grid-auto-rows:1fr}
+.cn-row{grid-template-columns:60px repeat(var(--count),minmax(0,1fr))}
+.cn-row strong{overflow-wrap:anywhere}
+.rate-title{grid-column:1/-1;font-size:14px;color:var(--ink-2);font-weight:600;line-height:1.4;margin:5px 0 -4px}
+#macGrid .mc .mn b{white-space:normal;overflow-wrap:anywhere}
+.cn-scope:not([hidden]){display:flex;flex-wrap:wrap;margin:8px 0 14px;gap:6px}
+@media(min-width:1100px){
+  .mgrid.rates-grid{grid-template-columns:repeat(20,minmax(0,1fr));gap:10px}
+  .rates-grid .mc{grid-column:span 4;padding:10px 9px}
+  .rates-grid .mc[data-mac^="cn"]{grid-column:span 5}
+  .rates-grid .mc .mp,.rates-grid .mc .mn{flex-wrap:wrap}
+  .rates-grid .mc .mp .tk{min-width:30px}
+  .rates-grid .rate-title{margin-bottom:0}
+}

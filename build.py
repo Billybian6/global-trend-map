@@ -36,7 +36,19 @@ def load_data():
     for k in keys:
         require(len(snap['px']['close'][k]) == len(dates), k+' 收盘价未对齐')
     require('__proto__' not in raw, '快照不应包含 __proto__')
-    print(snap['asOf'], len(keys), 'assets,', len(dates), 'dates,',
+    cn = json.loads((ROOT / 'data/china.json').read_text())
+    require(cn['axis']==dates and cn['asOf']==dates[-1], '中国市场与主表日期不匹配')
+    bonds = cn['fresh']
+    require(len(bonds)==8 and len(set(keys+[cn['wsd'][k] for k in bonds]))==len(keys)+8, 'A债数量或代码异常')
+    for k,mask in bonds.items():
+        prices = cn['indexed'][k]
+        require(len(prices)==len(mask)==len(dates) and set(mask)<={'0','1'}, k+' 日历异常')
+        start = next(i for i,v in enumerate(prices) if v is not None)
+        require(len(prices)-start>=253 and all(v and v>0 for v in prices[start:]), k+' 历史不足或缺失')
+        for w in cn['periods'].values():
+            change = 100*(prices[-1]/prices[dates.index(w['start'])]-1)
+            require(abs(change-w['returns'][k])<1e-6, k+' 区间收益异常')
+    print(snap['asOf'], len(keys)+len(bonds), 'assets incl. 8 CNY bond ETFs,', len(dates), 'dates,',
           len(snap.get('views', [])), 'views,', len(snap.get('reviews', [])), 'reviews')
     return 'window.SNAPSHOT=' + raw.replace('<', r'\u003c') + ';'
 
@@ -55,11 +67,13 @@ def render():
     app = app.replace('/* INSERT_WINDOWS */', (SRC / 'windows.js').read_text(encoding='utf-8'))
     require(app.count('/* INSERT_DASHBOARD */') == 1, '缺少桌面总览模块入口')
     app = app.replace('/* INSERT_DASHBOARD */', (SRC / 'dashboard.js').read_text(encoding='utf-8'))
-    china = (SRC / 'china.js').read_text(encoding='utf-8')
+    require(app.count('/* INSERT_CHINA */') == 1, '缺少中国市场图表入口')
+    app = app.replace('/* INSERT_CHINA */', (SRC / 'china.js').read_text(encoding='utf-8'))
+    china = (SRC / 'china-data.js').read_text(encoding='utf-8')
     cn = json.loads((ROOT / 'data/china.json').read_text())
-    require(app.count('/* INSERT_CHINA */') == china.count('/* CHINA_JSON */ null') == 1,
+    require(app.count('/* INSERT_CHINA_DATA */') == china.count('/* CHINA_JSON */ null') == 1,
             '缺少中国市场模块入口')
-    app = app.replace('/* INSERT_CHINA */', china.replace('/* CHINA_JSON */ null', json.dumps(cn)))
+    app = app.replace('/* INSERT_CHINA_DATA */', china.replace('/* CHINA_JSON */ null', json.dumps(cn)))
     panel = (SRC / 'bond-view.js').read_text(encoding='utf-8')
     require(app.count('/* INSERT_BOND_VIEW */') == panel.count('/* FOMC_JSON */ null') == 1,
             '缺少债券模块或政策数据入口')

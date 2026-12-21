@@ -177,7 +177,6 @@
       ruleKeys = toggleKey(ruleKeys,b.dataset.w);
       setPref(RULE_PREF,ruleKeys);
       paintRules();
-      cur.RB = ruleBacktest(ruleKeys);
-      renderRule(cur.RB); renderTrack();
+      showRules();
     });
   }

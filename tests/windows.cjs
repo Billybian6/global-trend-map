@@ -33,9 +33,9 @@ async function test(browser,width,lang,full) {
   const globalAssets=assets.slice();
   const cn=require('../data/china.json');
   if (cn.asOf===px.dates.at(-1)) {
-    for (const id of ['growth','value','cdb','cgb']) {
+    for (const id of ['growth','value',...Object.keys(cn.fresh)]) {
       const k=cn.wsd[id];
-      assets.push({k}); px.close[k]=cn.indexed[id];
+      assets.push({k}); if(cn.fresh[id]) globalAssets.push({k}); px.close[k]=cn.indexed[id];
     }
   }
   const d=px.dates,L=d.length-1;
@@ -56,6 +56,9 @@ async function test(browser,width,lang,full) {
     }
     for(const [k,value,cells] of rows) {
       assert.equal(cells,5);
+      if (periods.some(n=>px.close[k].at(-1-n)==null)) {
+        assert.match(value,/—|缺数据|不足|No data|n.a/i);continue;
+      }
       const expected=score(px.close[k],assets.find(a=>a.k===k).inv,periods);
       const actual=Number(value.replace('−','-'));
       assert.ok(Math.abs(actual-expected)<0.005001,k+' '+periods+' '+value+' vs '+expected);

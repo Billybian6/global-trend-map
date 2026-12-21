@@ -1,4 +1,4 @@
-# 全球趋势地图 · 独立工作版 v38
+# 全球趋势地图 · 独立工作版 v39
 
 [打开看板](https://billybian6.github.io/global-trend-map/?lang=zh) · [固定桌面版](https://billybian6.github.io/global-trend-map/?lang=zh&layout=desk) · [版本记录](CHANGELOG.md) · [Driven 交付](handoff/README.md)
 
@@ -15,6 +15,14 @@
 - v33 app.js SHA-256：c0727d59b66acf7a816ad98e101e08c96aea6f0f70d9f8e3096c6bde79a889ca
 - v33 离线基线 SHA-256：68d93b7201758f24252923b787bfbc38fee844bb6ae42b315b4a49ad9edc5e92
 - 如需不改动工作区地另存原版：git show v33-original:index.html > v33.html
+
+## v39 · [A债和全球趋势](https://billybian6.github.io/global-trend-map/?lang=zh&v=39)
+
+- 海外债下方单列 A债：国债 5/10/30 年（511010、511260、511090），0–3 年国开债（159650）、5 年地方债（511060）、中高等级公司债利差因子（511030）、城投债（511220）、可转债及可交换债（511380）。使用人民币 ETF 后复权收盘价，不用到期收益率代替收益。股债区保留平价债估算，新增期限、信用、地方与城投、转债与股票比较。
+- 原 48 项加 8 项 A债，成长与价值仍为补充。A债单独计大类权重。分布、变化、历史强度和分位、矩阵、趋势象限、月末热图、体检和规则回测共用同一主样本。整体趋势和规则曲线分别可比较含 A债、仅 A债、剔除 A债。观点原文不改，规则对照用完整样本。20 年图只有原 48 项预计算结果，不与新曲线拼接。
+- 2026-12-21 15:40–15:42 北京时间查询 Wind WSD（CLOSE，PriceAdj=B），2022-12-13 至 2026-12-18，WSS 显式指定 tradeDate=20261218 复核末值及基金名称；EDB 及股票沿用当日 14:58 核对的 v38 输入。八张利率卡使用 64 个主表日期、21 期变动；利差为 10Y−1Y 和 3Y AAA−3Y 国债。主快照不改写。
+- 构建前运行 china_snapshot.py，按 PRICES 和 RATES 提供与主表同区间的 Wind 导出，代码不得重复。indexed 仅允许上市前的前置空值；fresh 为每只 ETF 在两次主表收盘间是否有新报价的 0/1 串。沿用旧价不增加状态期数；价格不变但有新报价则计入。满 252 期收益后纳入；30 年国债 ETF 首个有效价在 2023-06-13，首个信号在 2024-06-13。跨市休市、成交时间和成本未模拟。数据源文件不上传。
+- 运行 `NODE_PATH=/app/node_modules node tests/cny.cjs` 独立校验五周期逐日分数、历史强度、三种样本周/月回测路径、收益率和过期快照降级。下方为各版历史说明。
 
 ## v38 · [中国市场趋势与收益](https://billybian6.github.io/global-trend-map/?lang=zh&v=38#s-china)
 

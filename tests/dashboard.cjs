@@ -16,7 +16,7 @@ async function check(browser,width,height,lang) {
     await page.goto(url+'?layout=desk');
     await page.evaluate(()=>document.fonts.ready);
     const first = await page.textContent('#dashView');
-    const count = await page.evaluate(()=>SNAPSHOT.assets.length);
+    const count = await page.evaluate(()=>SNAPSHOT.assets.length)+Object.keys(require('../data/china.json').fresh).length;
     assert.equal(await page.locator('.dash-fold[open]').count(),0);
     assert.equal(await page.locator('#winBtns [data-w][aria-pressed=true]').getAttribute('data-w'),'3m');
     for (const key of ['3m','1w','6m','12m','1m']) {

@@ -172,6 +172,7 @@
   }
 
   function dashboardName(a) {
+    if (a.cnBond) return esc((LANG==='en'?{cdb:'CDB 0–3Y',corp:'Corp.',convert:'Conv.'}:{cdb:'国开债',local:'地方债'})[a.cnBond]||a.name);
     if (LANG !== 'en') return esc(a.name);
     const short = {
       QQQ:'Nasdaq 100', IWM:'US small', EWY:'Korea', EEM:'EM stocks', '399006.SZ':'ChiNext',
@@ -193,7 +194,7 @@
   function dashboardTiles(R, events) {
     const t = deskText, changed = new Set(events.list.map(e => e.x.a.k));
     const names = {'股票':t('全球股市','Global'),'A股':t('A股','A-share'),'港股':t('港股','HK'),'中概':t('中概','ADR'),'行业':t('美股行业','Sectors'),
-      '债券':t('海外债','Bonds'),'商品':t('商品','Cmdty'),'外汇':t('外汇','FX')};
+      '债券':t('海外债','Global FI'),'A债':t('A债','CNY FI'),'商品':t('商品','Cmdty'),'外汇':t('外汇','FX')};
     const groups = [...new Set([...GROUPS.map(g => g[0]), ...R.map(x => x.a.g)])];
     $('dashTotal').textContent = R.length;
     const groupHTML = g => {
@@ -204,8 +205,8 @@
     };
     $('dashTiles').innerHTML = groups.map(g => g === 'A股'
       ? '<div class="cn-split">'+chinaGroups.map(groupHTML).join('')+'</div>'
-      : chinaGroups.includes(g) ? '' : groupHTML(g)).join('');
-    $('dashTiles').insertAdjacentHTML('beforeend','<div id="cnQuick"></div>');
+      : chinaGroups.includes(g) ? '' : g==='外汇' && cnReady
+        ? '<div class="dash-last">'+groupHTML(g)+'<div id="cnQuick"></div></div>' : groupHTML(g)).join('');
     cnHome();
     $('dashFocus').disabled = !changed.size;
     if (!changed.size) dk.highlight = false;

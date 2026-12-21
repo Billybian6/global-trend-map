@@ -34,7 +34,7 @@ function verifyRow(cells,i,s){
       await p.waitForFunction(()=>document.querySelector('#cnTitle').getBoundingClientRect().top<180);
       if(width>=1100)await p.locator('#dkToc a.on[data-t=s-china]').waitFor();
       assert.deepEqual(await p.locator('#cols .col:nth-child(2) h3').evaluateAll(rows=>rows.map(r=>r.querySelector('span').textContent)),
-        lang==='zh'?['A股','港股','中概','A股风格','中债']:['A-shares','Hong Kong','China ADRs','Style','CNY bonds']);
+        lang==='zh'?['A股','港股','中概','A股风格']:['A-shares','Hong Kong','China ADRs','Style']);
       assert.equal(await p.locator('#cnWindows [aria-pressed=true]').getAttribute('data-cn'),'3m');
       await p.screenshot({path:'test-results/cn-'+width+'.png'});
       const n=cn.axis.indexOf(cn.periods['3m'].start), eq=cn.indexed.eq.slice(n-cn.axis.length), bonds=cn.indexed.cgb.slice(n);
@@ -45,7 +45,7 @@ function verifyRow(cells,i,s){
       assert.equal(pins.length,2);
       for(const pos of pins)near(pos,100*leads.indexOf(peak)/(leads.length-1),.001);
       await p.click('.cn-details summary');
-      assert.equal(await p.locator('#cnTrends [data-k]').count(),13);
+      assert.equal(await p.locator('#cnTrends [data-k]').count(),19);
       assert.equal(await p.locator('#cnBody .bv-plot').count(),3);
       const view=(type,i)=>p.click('[data-view="'+type+'"][data-i="'+i+'"]');
       for(const [key,s] of Object.entries(cn.periods)){
@@ -65,7 +65,7 @@ function verifyRow(cells,i,s){
         const r=s.returns;
         for(const diff of [r.large-r.small,r.growth-r.value,r.cgb-r.eq,s.bp[5]-s.bp[1]])assert.ok(state.cards.includes(Math.abs(diff).toFixed(2)));
       }
-      for(const [kind,n] of [['pair',5],['rates',3],['term',6]]){
+      for(const [kind,n] of [['pair',9],['rates',3],['term',6]]){
         for(let i=0;i<n;i++){
           await view(kind,i);
           const section=p.locator('article:has([data-view="'+kind+'"])');
@@ -86,8 +86,9 @@ function verifyRow(cells,i,s){
       await p.click('#cnTrends [data-k="^HSI"]');
       await p.locator('#drawer.on .dchart svg').waitFor();
       await p.keyboard.press('Escape');
-      const source=width>=1100?'#cnQuick':'#cnHand';
-      for(const id of ['growth','value','cgb','cdb']){
+
+      for(const id of ['growth','value',...Object.keys(cn.fresh)]){
+        const source=width>=1100?(cn.fresh[id]?'#dashTiles':'#cnQuick'):'#cnHand';
         const target=' [data-k="'+cn.wsd[id]+'"]';
         const value=await p.locator(source+target+' b').innerText();
         assert.equal(await p.locator('#cnTrends'+target+' b').innerText(),value);
@@ -106,7 +107,7 @@ function verifyRow(cells,i,s){
         assert.deepEqual(await p.locator('.cn-split .dash-group').evaluateAll(els=>els.map(e=>e.querySelectorAll('button').length)),[6,3,1]);
         await p.click('#dashWeights [data-weight=group]');
         await p.locator('[data-dm=g]').evaluate(e=>e.click());
-        assert.equal(await p.locator('#dist .dr').count(),6);
+        assert.equal(await p.locator('#dist .dr').count(),7);
         await p.click('.dash-tile[data-k="000300.SS"]');
         assert.match(await p.locator('#dbody .dg').first().innerText(),/A股|A-shares/);
         await p.keyboard.press('Escape');

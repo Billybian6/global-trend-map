@@ -4,6 +4,13 @@
 
 界面版本、行情日期和 Driven 的平台版本是三件事。每次发布保留 Git 标签、相对上一版的改动、数据口径和 Driven 交付状态。标签链接指向该次提交，不随分支后续提交变动。
 
+## v39 · 2026-12-21 · A债进入主样本
+
+[看板](https://billybian6.github.io/global-trend-map/?lang=zh&v=39) · [源码](https://github.com/Billybian6/global-trend-map/tree/v39-cn-bonds) · [Driven UI 包](https://raw.githubusercontent.com/Billybian6/global-trend-map/v39-cn-bonds/handoff/driven-ui.zip)
+
+- 境内 8 只债券 ETF 独立成组，合计 56 项主资产、2 项风格观察。重算全局趋势、变化、象限、月末热图、量化信号及规则曲线，新增三个样本切换和八张中债利率卡。
+- 数据截至 2026-12-18。上市前和波动窗口不足不补信号，20 年静态历史仍为原 48 项基准。已生成 UI 包，未同步到 Driven。
+
 ## v38 · 2026-12-21 · 中国市场与全球资产共用趋势组件
 
 [直达专页](https://billybian6.github.io/global-trend-map/?lang=zh&v=38#s-china) · [源码](https://github.com/Billybian6/global-trend-map/tree/v38-china-trends) · [Driven UI 包](https://raw.githubusercontent.com/Billybian6/global-trend-map/v38-china-trends/handoff/driven-ui.zip)

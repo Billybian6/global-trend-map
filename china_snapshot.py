@@ -7,8 +7,10 @@ from pathlib import Path
 import sys
 
 RATES = ['M0048266','M0048268','M0048269','M0048271','M0048274','M1005929']
+BONDS = {'cgb5':'511010.SH','cgb':'511260.SH','cgb30':'511090.SH','cdb':'159650.SZ',
+         'local':'511060.SH','corp':'511030.SH','lgfv':'511220.SH','convert':'511380.SH'}
 PRICES = {'large':'000300.SH','small':'000852.SH','growth':'000918.CSI','value':'000919.CSI',
-          'cdb':'159650.SZ','cgb':'511260.SH','eq':'510300.SH'}
+          **BONDS,'eq':'510300.SH'}
 
 
 def read_series(files):
@@ -25,6 +27,7 @@ def read_series(files):
 
 
 def compile_windows(data, snap, checked):
+    data = data.copy()
     dates = snap['px']['dates']
     end = dates[-1]
     if end != snap['asOf'] or dt.datetime.fromisoformat(checked).date().isoformat() < end:
@@ -57,14 +60,35 @@ def compile_windows(data, snap, checked):
                 raise ValueError(f'Missing history {code} {d}')
             values.append(get(code, available[i]))
         return values
+    # All ETF exports use WSD PriceAdj=B. Leading nulls are pre-listing,
+    # never a zero return. Reject holes after the first valid quotation.
+    for code in BONDS.values():
+        series = data[code]
+        if set(series) != set(data['000300.SH']):
+            raise ValueError('Inconsistent onshore calendar '+code)
+        first = min(d for d,v in series.items() if v is not None)
+        data[code] = {d:get(code,d) for d in series if d>=first}
     indexed = {}
-    for key in ['growth','value','cdb','cgb','eq']:
-        values = aligned(PRICES[key], dates if key!='eq' else dates[-253:])
-        indexed[key] = [round(100*x/values[0], 9) for x in values]
+    fresh = {}
+    for key in ['growth','value',*BONDS,'eq']:
+        code = PRICES[key]
+        axis = dates if key!='eq' else dates[-253:]
+        first = min(data[code])
+        start = next((i for i,d in enumerate(axis) if d>=first), len(axis))
+        if (start and key not in BONDS) or len(axis)-start<253:
+            raise ValueError('Insufficient history '+code)
+        values = aligned(code, axis[start:])
+        indexed[key] = [None]*start + [round(100*x/values[0], 9) for x in values]
+        if key in BONDS:
+            # A flat onshore close is still a session. A holiday carry isn't.
+            obs = sorted(data[code])
+            pos = [bisect_right(obs,d) for d in axis]
+            fresh[key] = ''.join('1' if n and (not i or n!=pos[i-1]) else '0'
+                                 for i,n in enumerate(pos))
     shifts = [[round(100*(v-get(code,end)), 5) for v in aligned(code,dates[-253:])]
               for code in RATES]
     return dict(asOf=end,checked=checked,edb=RATES,wsd=PRICES,
-                axis=dates, indexed=indexed, shifts=shifts,
+                axis=dates, fresh=fresh, indexed=indexed, shifts=shifts,
                 yields=[get(c,end) for c in RATES],periods=periods)
 
 

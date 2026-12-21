@@ -55,6 +55,11 @@ def render():
     app = app.replace('/* INSERT_WINDOWS */', (SRC / 'windows.js').read_text(encoding='utf-8'))
     require(app.count('/* INSERT_DASHBOARD */') == 1, '缺少桌面总览模块入口')
     app = app.replace('/* INSERT_DASHBOARD */', (SRC / 'dashboard.js').read_text(encoding='utf-8'))
+    china = (SRC / 'china.js').read_text(encoding='utf-8')
+    cn = json.loads((ROOT / 'data/china.json').read_text())
+    require(app.count('/* INSERT_CHINA */') == china.count('/* CHINA_JSON */ null') == 1,
+            '缺少中国市场模块入口')
+    app = app.replace('/* INSERT_CHINA */', china.replace('/* CHINA_JSON */ null', json.dumps(cn)))
     panel = (SRC / 'bond-view.js').read_text(encoding='utf-8')
     require(app.count('/* INSERT_BOND_VIEW */') == panel.count('/* FOMC_JSON */ null') == 1,
             '缺少债券模块或政策数据入口')

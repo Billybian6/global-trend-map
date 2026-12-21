@@ -1,0 +1,77 @@
+// NODE_PATH=/app/node_modules node tests/china.cjs [path to page]
+const {chromium}=require('playwright-core');
+const {pathToFileURL}=require('node:url');
+const path=require('node:path'), fs=require('node:fs'),assert=require('node:assert/strict');
+const cn=require('../data/china.json');
+const url=pathToFileURL(path.resolve(process.argv[2]||'index.html')).href;
+const terms=[1,3,5,10,30,3];
+const numeric=s=>parseFloat(s.replace('−','-'));
+function near(a,b,tol){assert.ok(Math.abs(a-b)<tol,a+' != '+b)}
+function verifyRow(cells,i,s){
+  const [y,delta,coupon,price,duration,total]=cells.map(numeric);
+  near(y,cn.yields[i],.00005);
+  near(delta,s.bp[i],.005);
+  const age=(Date.parse(cn.asOf)-Date.parse(s.start))/86400000/365;
+  const c=(y-s.bp[i]/100)/100, n=terms[i], remaining=Math.max(0,n-Math.floor(age));
+  const pv=rate=>remaining ? ((1-(1+rate)**(-remaining))*c/rate+(1+rate)**(-remaining))*(1+rate)**(age%1) : 1;
+  const expected=(pv(y/100)-1+Math.min(n,Math.floor(age))*c)*100;
+  const eps=1e-6, dur=(pv(c+eps)-pv(c-eps))/(2*eps)*s.bp[i]/100;
+  near(total,expected,.00051);
+  near(duration,dur,.00051);
+  near(coupon,c*Math.min(n,age)*100,.00051);
+  near(price+coupon,total,.0011);
+}
+(async()=>{
+  const b=await chromium.launch({executablePath:process.env.CHROMIUM||'/usr/bin/chromium'});
+  const errors=[];
+  fs.mkdirSync('test-results',{recursive:true});
+  try {
+    for(const [width,lang] of [[1440,'zh'],[1100,'en'],[390,'zh'],[320,'en']]){
+      const p=await b.newPage({viewport:{width,height:900},offline:true,reducedMotion:'reduce'});
+      p.setDefaultTimeout(5000);
+      p.on('pageerror',e=>errors.push(e.message));
+      await p.goto(url+'?lang='+lang+'#s-china');
+      await p.waitForFunction(()=>document.querySelector('#cnTitle').getBoundingClientRect().top<180);
+      if(width>=1100)await p.locator('#dkToc a.on[data-t=s-china]').waitFor();
+      assert.deepEqual(await p.locator('#cols .col:nth-child(2) h3').evaluateAll(rows=>rows.map(r=>r.querySelector('span').textContent)),
+        lang==='zh'?['A股','港股','中概']:['A-shares','Hong Kong','China ADRs']);
+      assert.equal(await p.locator('#cnWindows [aria-pressed=true]').getAttribute('data-cn'),'3m');
+      await p.screenshot({path:'test-results/cn-'+width+'.png'});
+      for(const [key,s] of Object.entries(cn.periods)){
+        await p.click('[data-cn="'+key+'"]');
+        const state=await p.evaluate(()=>({
+          dates:document.querySelector('.cn-sub').innerText,
+          rows:[...document.querySelectorAll('.cn-table tbody tr')].map(r=>[...r.cells].slice(1).map(c=>c.textContent)),
+          cards:document.querySelector('.cn-cards').innerText,
+          right:document.documentElement.scrollWidth,
+          over:[...document.querySelectorAll('#s-china article,.cn-panel,.cn-table td,#cnWindows')].filter(e=>e.scrollWidth>e.clientWidth+1).length,
+        }));
+        assert.equal(state.right,width);
+        assert.equal(state.over,0);
+        assert.ok(state.dates.includes(s.start+' → '+cn.asOf));
+        assert.equal(state.rows.length,6);
+        state.rows.forEach((cells,i)=>verifyRow(cells,i,s));
+        const r=s.returns;
+        for(const diff of [r.large-r.small,r.growth-r.value,r.cgb-r.eq,s.bp[5]-s.bp[1]])assert.ok(state.cards.includes(Math.abs(diff).toFixed(2)));
+      }
+      await p.click('#winBtns [data-w="1m"]');
+      assert.equal(await p.locator('[data-cn="1m"]').getAttribute('aria-pressed'),'true');
+      await p.click('#mixBtn');
+      assert.match(await p.locator('.cn-sub').first().innerText(),/本区独立|Separate/);
+      await p.click(width>=1100?'#cnStrip':'#cnMobile');
+      await p.waitForFunction(()=>document.querySelector('#cnTitle').getBoundingClientRect().top<180);
+      if(width>=1100){
+        assert.deepEqual(await p.locator('.cn-split .dash-group').evaluateAll(els=>els.map(e=>e.querySelectorAll('button').length)),[6,3,1]);
+        await p.click('#dashWeights [data-weight=group]');
+        await p.locator('[data-dm=g]').evaluate(e=>e.click());
+        assert.equal(await p.locator('#dist .dr').count(),6);
+        await p.click('.dash-tile[data-k="000300.SS"]');
+        assert.match(await p.locator('#dbody .dg').first().innerText(),/A股|A-shares/);
+        await p.keyboard.press('Escape');
+      }
+      console.log(width,lang,'groups, navigation, 6 windows, 36 model rows OK');
+      await p.close();
+    }
+    assert.deepEqual(errors,[]);
+  }finally{await b.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});

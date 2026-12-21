@@ -58,7 +58,7 @@ async function test(width,height,lang,deep) {
       await shot('detail');
     } else {
       const ids = await p.locator(toc).evaluateAll(aa=>aa.map(a=>a.dataset.t));
-      assert.equal(new Set(ids).size,17);
+      assert.equal(new Set(ids).size,18);
       assert.equal(await p.locator('#mxBox tr[data-k]').count(),snapshot.assets.length);
       if (deep) {
         for (const id of ids) await go(id);

@@ -76,7 +76,12 @@ async function check(browser,width,height,lang) {
     await page.click('#dashFocus');
     assert.ok(await page.locator('.dash-tile:not(.changed)').first().evaluate(b=>Number(getComputedStyle(b).opacity)<1));
     await page.click('#dashFocus');
-    await page.locator('.dash-move').first().hover();
+    // In stacked layouts scrolling dismisses tooltips. Finish scrolling before moving the pointer.
+    const move = page.locator('.dash-move').first();
+    await page.mouse.move(0,0);
+    await move.scrollIntoViewIfNeeded();
+    await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+    await move.hover();
     await page.locator('#tip.on').waitFor();
     assert.equal(await page.locator('.dash-tile.linked.changed').count(),1);
     await page.locator('.dash-move').first().click();

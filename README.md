@@ -1,4 +1,4 @@
-# 全球趋势地图 · 独立工作版 v36
+# 全球趋势地图 · 独立工作版 v37
 
 [打开看板](https://billybian6.github.io/global-trend-map/?lang=zh) · [固定桌面版](https://billybian6.github.io/global-trend-map/?lang=zh&layout=desk) · [版本记录](CHANGELOG.md) · [Driven 交付](handoff/README.md)
 
@@ -15,6 +15,13 @@
 - v33 app.js SHA-256：c0727d59b66acf7a816ad98e101e08c96aea6f0f70d9f8e3096c6bde79a889ca
 - v33 离线基线 SHA-256：68d93b7201758f24252923b787bfbc38fee844bb6ae42b315b4a49ad9edc5e92
 - 如需不改动工作区地另存原版：git show v33-original:index.html > v33.html
+
+## v37 · [A股、港股与中债](https://billybian6.github.io/global-trend-map/?lang=zh&v=37#s-china)
+
+- 桌面首页在热力图下方点击浅蓝色中债栏，或点击目录「A股、港股与中债」。手机用首页同名入口。单选 1 周、1/3/6/12 个月或年初至今时跟随顶部；复合和其他自定义周期没有单一对应区间，本栏显示独立选择器（默认 3 个月）。区间标出两端日期。解读按数据生成，不是新增 Driven 原文。
+- A 股 6 项、港股 3 项和中概互联单列；大类等权和历史「中国整组」判断仍合并这 10 项。国债曲线、企业债和国开债均为参考，不把收益率当价格塞进原 48 项或回测。国债与 3 年 AAA 企业债按年付息平价债估算，资本利得已含久期贡献；国开债用 0–3 年国开债 ETF。股债强弱用两只 ETF 后复权涨跌幅之差，不拿不含分红的指数与债券 ETF 比较。
+- data/china.json 仅存区间统计和期末曲线。2026-12-21 北京时间查询 Wind EDB、WSD（CLOSE，PriceAdj=B），数据截至 2026-12-18。标的及代码见该文件；港股取主快照。沪深300和中证1000端点对照主快照；[300成长](https://oss-ch.csindex.com.cn/static/html/csindex/public/uploads/indices/detail/files/zh_CN/000918factsheet.pdf)和[300价值](https://oss-ch.csindex.com.cn/static/html/csindex/public/uploads/indices/detail/files/zh_CN/000919factsheet.pdf)对照中证 2026-11-30 单张（当月、近三月、年初至今）。不提交原始行情导出。
+- 更新时在仓库根目录执行 python3 china_snapshot.py 查询时间ISO格式 各输入JSON文件路径，再运行构建。输入为按代码分组的 Wind CLI 返回值，覆盖主表 5、21、63、126、252 个交易日前、上年末及末日；仅接收匹配的端点，缺失时停止。src/china.js 优先读取 SNAPSHOT.china，也可使用构建时的区间统计；与主表不同时提示未对齐，不滚动沿用旧值。
 
 ## v36 · 桌面首页
 
@@ -68,6 +75,7 @@ data/snapshot.json 是可信导出中的 window.SNAPSHOT 对象，不含赋值�
     NODE_PATH=/app/node_modules node tests/bonds.cjs
     NODE_PATH=/app/node_modules node tests/windows.cjs
     NODE_PATH=/app/node_modules node tests/dashboard.cjs
+    NODE_PATH=/app/node_modules node tests/china.cjs
     NODE_PATH=/app/node_modules node tests/compare.cjs ../../artifacts/gtm-v33-qa
 
-第一条使用断网浏览器，检查中英目录、债券、观点、窗口与语言切换、布局断点、沙箱预览和模拟外部 data.js 接入。第二条独立复核 7 只 ETF × 6 个区间的 5 项数据及悬停、触摸、利差缺数和联动。第三条独立复算观察分数、日期边界、刷新记忆和回测隔离；也可在命令末尾传入搭配外部 data.js 的页面路径。第四条检查桌面热力图及交互，可传入解压后的页面路径。第五条是与本工作区线上留档 PNG 的可选对比，按当时相同内容区尺寸去掉 48px 平台顶栏；打开时间、悬停和底部推广浮窗可能产生差异。测试输出在 test-results/。v34 已修正 390px 英文 LQD 抽屉横向溢出。
+第一条使用断网浏览器，检查中英目录、债券、观点、窗口与语言切换、布局断点、沙箱预览和模拟外部 data.js 接入。第二条独立复核 7 只 ETF × 6 个区间的 5 项数据及悬停、触摸、利差缺数和联动。第三条独立复算观察分数、日期边界、刷新记忆和回测隔离；也可在命令末尾传入搭配外部 data.js 的页面路径。第四条检查桌面热力图及交互，可传入解压后的页面路径。第五条复算六个区间的股债差值及模拟债券的票息、价格和久期并检查直达定位。第六条是与本工作区线上留档 PNG 的可选对比，按当时相同内容区尺寸去掉 48px 平台顶栏；打开时间、悬停和底部推广浮窗可能产生差异。测试输出在 test-results/。v34 已修正 390px 英文 LQD 抽屉横向溢出。

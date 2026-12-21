@@ -22,6 +22,7 @@
             <div class="dash-key">${legend}</div>
           </div>
           <div id="dashTiles"></div>
+          <a id="cnStrip" href="#s-china" data-dkgo="s-china"></a>
           <div class="dash-caption"><span>● ${t('状态有变化　 ·　 色块内为趋势度','State changed　 ·　 Trend scores')}</span>
             <button id="dashFocus" type="button" aria-controls="dashTiles"></button>
           </div>
@@ -184,11 +185,11 @@
 
   function dashboardTiles(R, events) {
     const t = deskText, changed = new Set(events.list.map(e => e.x.a.k));
-    const names = {'股票':t('全球股市','Global'),'中国':t('中国市场','China'),'行业':t('美股行业','Sectors'),
-      '债券':t('债券','Bonds'),'商品':t('商品','Cmdty'),'外汇':t('外汇','FX')};
+    const names = {'股票':t('全球股市','Global'),'A股':t('A股','A-share'),'港股':t('港股','HK'),'中概':t('中概','ADR'),'行业':t('美股行业','Sectors'),
+      '债券':t('海外债','Bonds'),'商品':t('商品','Cmdty'),'外汇':t('外汇','FX')};
     const groups = [...new Set([...GROUPS.map(g => g[0]), ...R.map(x => x.a.g)])];
     $('dashTotal').textContent = R.length;
-    $('dashTiles').innerHTML = groups.map(g => {
+    const groupHTML = g => {
       const rows = R.filter(x => x.a.g === g);
       if (!rows.length) return '';
       return `<div class="dash-group"><strong>${esc(names[g] || g)}</strong>
@@ -198,7 +199,10 @@
           return `<button type="button" data-k="${esc(a.k)}" aria-label="${esc(label)}" class="dash-tile heat-${x.lv}${mark?' changed':''}">
             <span>${dashboardName(a)}</span><b>${score}${stale?'*':''}</b></button>`;
         }).join('')}</div></div>`;
-    }).join('');
+    };
+    $('dashTiles').innerHTML = groups.map(g => g === 'A股'
+      ? '<div class="cn-split">'+chinaGroups.map(groupHTML).join('')+'</div>'
+      : chinaGroups.includes(g) ? '' : groupHTML(g)).join('');
     $('dashFocus').disabled = !changed.size;
     if (!changed.size) dk.highlight = false;
     dashboardHighlight();

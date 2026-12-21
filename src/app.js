@@ -101,6 +101,16 @@
     return CALREG[m[1]] + per + ' ' + (Object.prototype.hasOwnProperty.call(CALEV, m[5]) ? CALEV[m[5]] : m[5]);
   }
   localize();
+  // Display markets are distinct, but historical China calls and six-bucket weighting stay intact.
+  const chinaGroups = ['A股','港股','中概'];
+  Object.assign(DL,{'A股':'A-shares','港股':'Hong Kong','中概':'China ADRs'});
+  S = {...S, assets:S.assets.map(a => {
+    if (a.g !== '中国') return a;
+    const g = /\.(SS|SZ)$/.test(a.k) ? 'A股' : /^(\^|.*\.HK$)/.test(a.k) ? '港股' : '中概';
+    return {...a,g,baseGroup:a.g};
+  })};
+  function inGroup(a,g){return a.g === g || a.baseGroup === g;}
+
   function setupLang() {
     var b = $('lang'); if (!b) return;
     b.textContent = LANG === 'en' ? '中文' : 'EN'; b.setAttribute('aria-label', LANG === 'en' ? 'Switch to Chinese' : 'Switch to English');
@@ -120,11 +130,11 @@
   if (!WINS.some(w => w.key === '1w')) WINS.unshift({key:'1w', n:5, label:deskText('1 周','1W')});
   var KEYS = WINS.map(w => w.key);
   var LV_U = 0.5, LV_S = 1.25;
-  var GROUPS = [['股票', '股票'], ['中国', '中国'], ['行业', '美股行业'], ['债券', '债券'], ['商品', '商品'], ['外汇', '外汇']];
-  var COLS1 = [['股票'], ['中国']];                                   /* 01 屏两列 */
+  var GROUPS = [['股票', Tn('股票')], ...chinaGroups.map(g=>[g,Tn(g)]), ['行业', Tn('美股行业')], ['债券', Tn('债券')], ['商品', Tn('商品')], ['外汇', Tn('外汇')]];
+  var COLS1 = [['股票'], chinaGroups];                                   /* 01 屏两列 */
   var COLS2 = [['行业'], ['债券', '外汇'], ['商品']];                 /* 02 屏三列 */
-  var PANELS = [['股票', '中国', '外汇'], ['行业', '债券', '商品']];   /* 04 屏热力图，一次看一组 */
-  function gName(g) { var x = GROUPS.filter(function (y) { return y[0] === g; })[0]; return x ? (LANG === 'en' && DL[x[1]] ? DL[x[1]] : x[1]) : g; }
+  var PANELS = [['股票', ...chinaGroups, '外汇'], ['行业', '债券', '商品']];   /* 04 屏热力图，一次看一组 */
+  function gName(g) { var x = GROUPS.filter(function (y) { return y[0] === g; })[0]; return x ? (LANG === 'en' && DL[x[1]] ? DL[x[1]] : x[1]) : (LANG === 'en' && g === '中国' ? 'China' : g); }
 
   var TXT_ZH = {
     word: { su: '强势向上', u: '向上', f: '没有方向', d: '向下', sd: '强势向下', na: '缺数据' },
@@ -662,7 +672,7 @@
   var REVIEWS = (S.reviews || []).filter(function (r) { return r && r.date && r.text; });
   var HZ = [5, 21];
   var GMEM = {};   /* 组 -> 组里各类资产的下标 */
-  A.forEach(function (x, i) { (GMEM[x.a.g] = GMEM[x.a.g] || []).push(i); });
+  A.forEach(function (x, i) { (GMEM[x.a.g] = GMEM[x.a.g] || []).push(i); if(x.a.baseGroup) (GMEM[x.a.baseGroup] ||= []).push(i); });
   function validCalls(v) {
     return (v.calls || []).filter(function (c) {
       return c && (c.d === 1 || c.d === -1) && (c.k != null ? hasOwn(KIDX, c.k) : (c.g != null && hasOwn(GMEM, c.g)));
@@ -975,7 +985,7 @@
       var t = 0, m = 0, u = 0, d = 0, gc = {};
       for (var j = 0; j < R.length; j++) {
         var v = R[j].ser[i]; if (v == null) continue; t += Math.abs(v); m++; if (v >= LV_U) u++; else if (v <= -LV_U) d++;
-        var gg = gc[R[j].a.g] = gc[R[j].a.g] || { n: 0, u: 0, d: 0 }; gg.n++; if (v >= LV_U) gg.u++; else if (v <= -LV_U) gg.d++;
+        var bucket = R[j].a.baseGroup || R[j].a.g, gg = gc[bucket] = gc[bucket] || { n: 0, u: 0, d: 0 }; gg.n++; if (v >= LV_U) gg.u++; else if (v <= -LV_U) gg.d++;
       }
       T[i] = m ? t / m : null; U[i] = u; Dn[i] = d; F[i] = m - u - d;
       /* 按大类等权：先在每个大类里算上、下占比，再对有数据的大类取算术平均 */
@@ -1187,7 +1197,7 @@
     R.forEach(function (x) { if (x.s != null) maxAbs = Math.max(maxAbs, Math.abs(x.s)); });
     var known = COLS1.concat(COLS2).reduce(function (a, c) { return a.concat(c); }, []);
     var extra = GROUPS.filter(function (g) { return known.indexOf(g[0]) < 0; }).map(function (g) { return [g[0]]; });
-    $('g1Head').textContent = groupsHead(R, ['股票', '中国']);
+    $('g1Head').textContent = groupsHead(R, ['股票', ...chinaGroups]);
     $('cols').innerHTML = colsHtml(R, COLS1, maxAbs);
     $('g2Head').textContent = groupsHead(R, ['行业', '债券', '商品', '外汇']);
     $('cols2').innerHTML = colsHtml(R, COLS2.concat(extra), maxAbs);
@@ -1397,8 +1407,10 @@
   function renderDist(R, M) {
     var el = $('dist');
     if (!el) return;
-    var rows = GROUPS.map(function (g) {
-      var l = R.filter(function (x) { return x.a.g === g[0] && x.s != null; });
+    const buckets = distMode !== 'g' ? GROUPS :
+      GROUPS.flatMap(g=>g[0]==='A股' ? [['中国',gName('中国')]] : chinaGroups.includes(g[0]) ? [] : [g]);
+    var rows = buckets.map(function (g) {
+      var l = R.filter(function (x) { return inGroup(x.a,g[0]) && x.s != null; });
       if (!l.length) return null;
       var u = l.filter(function (x) { return x.dir === 1; }).length, d = l.filter(function (x) { return x.dir === -1; }).length;
       return { name: g[1], n: l.length, u: u, d: d, f: l.length - u - d };
@@ -1804,7 +1816,7 @@
       '<i class="md" style="left:' + F(h[2]).toFixed(1) + '%"></i><i class="cv lv-' + lv + '" style="left:' + F(v).toFixed(1) + '%"></i></span>';
   }
   function pTrack(p, lv) { return '<span class="pt"><i class="lv-' + lv + '" style="left:' + p + '%"></i></span>'; }
-  function grpLv(g) { return lvl(avg(cur.R.filter(function (x) { return x.a.g === g; }))); }
+  function grpLv(g) { return lvl(avg(cur.R.filter(function (x) { return inGroup(x.a,g); }))); }
   function streakTxt(x) { return x.dir == null ? '' : durTxt(x); }
   function vol1y(x) { var s = x.x.sd[N - 1]; return s ? s * Math.sqrt(252) : null; }
   function ma200(x) {
@@ -2207,12 +2219,12 @@
       if (rv != null) rows.splice(ii + 1, 0, '<div class="dm"><span class="nm" title="' + TXT.dRvT + '">' + TXT.dRv + '</span><span class="v">' + rv.toFixed(1) + '</span><span></span><span class="p"></span></div>');
       out.push('<div class="dsec"><h4>' + esc(sec) + '</h4>' + rows.join('') + '</div>');
     });
-    var nw = NEWS ? NEWS.items.filter(function (it) { return it.isG ? it.g === a.g : it.k === a.k; }) : [];
+    var nw = NEWS ? NEWS.items.filter(function (it) { return it.isG ? inGroup(a,it.g) : it.k === a.k; }) : [];
     if (nw.length) out.push('<div class="dsec"><h4>' + esc(TXT.newsEyebrow(NEWS.date)) + '</h4>' + nw.map(function (it) { return '<p class="dp">' + (it.isG ? '<b>' + esc(gName(it.g)) + Tn('整组：</b>') : '') + esc(it.text) + '</p>' + srcHtml(it.src); }).join('') + '</div>');
-    var sp = calSplit(), ev = sp ? sp.next.filter(function (e) { return e.ks.indexOf(a.k) >= 0 || e.gs.indexOf(a.g) >= 0; }).slice(0, 6) : [];
+    var sp = calSplit(), ev = sp ? sp.next.filter(function (e) { return e.ks.indexOf(a.k) >= 0 || e.gs.some(g=>inGroup(a,g)); }).slice(0, 6) : [];
     if (ev.length) out.push('<div class="dsec"><h4>' + TXT.calNext + '</h4>' + ev.map(function (e) { return '<div class="dev"><span class="dt">' + mmdd(e.d) + ' ' + wday(e.d) + (e.t ? ' ' + e.t : (DESK?' '+DKT.tbd:'')) + '</span><span>' + esc(DESK?(dkEv(e).cty+' '+dkEv(e).name):e.name) + '</span></div>'; }).join('') + '</div>');
     var vs = [];
-    VIEWS.forEach(function (v) { validCalls(v).forEach(function (c) { if (c.k === a.k || (c.k == null && c.g === a.g)) vs.push({ v: v, c: c }); }); });
+    VIEWS.forEach(function (v) { validCalls(v).forEach(function (c) { if (c.k === a.k || (c.k == null && inGroup(a,c.g))) vs.push({ v: v, c: c }); }); });
     if (vs.length) out.push('<div class="dsec"><h4>' + TXT.dViews + '</h4>' + vs.slice(-6).reverse().map(function (o) {
       var i0 = dateIdx(o.v.date), s = i0 >= 0 ? scoreCall(i0, o.c)[0] : null;
       return '<div class="dev"><span class="dt">' + esc(o.v.date.slice(5)) + ' · ' + (o.v.by === 'me' ? Tn('我') : 'Driven') + '</span><span class="cl ' + (o.c.d > 0 ? 'up' : 'dn') + (o.c.k == null ? ' grp' : '') + '">' +
@@ -2323,7 +2335,7 @@
       (ex.length ? '<div class="m">' + ex.join(' · ') + '</div>' : '') + sparkSvg(st.spark) + '<div class="m">' + TXT.clickHint + '</div>';
   }
   function groupTip(g) {
-    var list = cur.R.filter(function (x) { return x.a.g === g; }).sort(function (a, b) { return (b.s == null ? -99 : b.s) - (a.s == null ? -99 : a.s); });
+    var list = cur.R.filter(function (x) { return inGroup(x.a,g); }).sort(function (a, b) { return (b.s == null ? -99 : b.s) - (a.s == null ? -99 : a.s); });
     var u = list.filter(function (x) { return x.dir === 1; }).length, d = list.filter(function (x) { return x.dir === -1; }).length;
     return '<div class="t">' + esc(gName(g)) + Tn('</div><div class="m">向上 ') + u + Tn(' · 没有方向 ') + (list.length - u - d) + Tn(' · 向下 ') + d + '</div><table>' + list.map(function (x) { return '<tr><td><i class="sw lv-' + x.lv + '"></i>' + esc(x.a.name) + '</td><td class="num">' + fS(x.s) + '</td></tr>'; }).join('') + '</table>';
   }
@@ -2355,6 +2367,7 @@
       if (t) {
         var g = t.getAttribute('data-grp') || t.getAttribute('data-ogrp');
         closeDrawer();
+        if(g==='中国'){if(DESK)dkGo('s-china');else $('s-china').scrollIntoView();return;}
         if(DESK){
           var gi=GROUPS.findIndex(function(x){return x[0]===g});
           if(gi>=0){var sub=document.querySelector('#dkToc .dk-sub');if(sub.getAttribute('aria-expanded')!=='true')sub.click();dkGo('dk-g-'+gi)}
@@ -2947,7 +2960,7 @@ function baTrendViews(e) { /* 视角一在 L（观测截止），视角二在 M�
   var DESK = document.documentElement.classList.contains('desk');
   var DKT_ZH = {
     brand: '全球趋势地图', toc: '目录', tocHide: '收起目录', tocShow: '展开目录', sub: '展开分类',
-    groups: [['今日速览', [['市场总览', 's-hero'], ['最新观点', 'dk-a-views'], ['新闻与日历', 'dk-a-news']]],
+    groups: [['今日速览', [['市场总览', 's-hero'], ['最新观点', 'dk-a-views'], ['新闻与日历', 'dk-a-news'], ['A股、港股与中债','s-china']]],
       ['资产趋势', [['全球资产', 's-matrix'], ['整体趋势度', 's-climate'], ['趋势象限', 's-quad'], ['三年热力图', 's-heat'], ['资产体检表', 's-table']]],
       ['市场环境', [['利率和宏观', 's-macro'], ['估值', 's-val'], ['期权和资金', 's-sent']]],
       ['观点与验证', [['Driven 怎么看', 's-op'], ['观点准不准', 's-track'], ['规则回测', 's-rule'], ['20 年历史', 's-long']]],
@@ -2973,7 +2986,7 @@ function baTrendViews(e) { /* 视角一在 L（观测截止），视角二在 M�
   };
   var DKT_EN = {
     brand: 'Global Trend Map', toc: 'Contents', tocHide: 'Hide contents', tocShow: 'Show contents', sub: 'Show groups',
-    groups: [['Today', [['Market overview', 's-hero'], ['Latest views', 'dk-a-views'], ['News & calendar', 'dk-a-news']]],
+    groups: [['Today', [['Market overview', 's-hero'], ['Latest views', 'dk-a-views'], ['News & calendar', 'dk-a-news'], ['China markets','s-china']]],
       ['Asset trends', [['Global assets', 's-matrix'], ['Overall trend', 's-climate'], ['Trend quadrant', 's-quad'], ['3-year heatmap', 's-heat'], ['Asset check-up', 's-table']]],
       ['Market backdrop', [['Rates & macro', 's-macro'], ['Valuation', 's-val'], ['Options & flows', 's-sent']]],
       ['Views & validation', [["Driven's view", 's-op'], ['Track record', 's-track'], ['Rule backtest', 's-rule'], ['20-year history', 's-long']]],
@@ -3022,7 +3035,7 @@ function baTrendViews(e) { /* 视角一在 L（观测截止），视角二在 M�
     $('dkNewsBox').appendChild($('s-news')); $('dkCalBox').appendChild($('s-cal'));
     var mx = dkMk('section', 's-matrix', 'screen', '<div class="wrap"><p class="eyebrow">' + esc(DKT.mxT) + '</p><h2 class="h2 h2m" id="mxHead"></h2><p class="sub" id="mxSub"></p><div id="mxStates"></div><div class="mx-ctl" id="mxCtl"></div><div class="mx" id="mxBox"></div></div>');
     mx.setAttribute('data-screen', ''); mx.setAttribute('data-name', DKT.mxT);
-    par.insertBefore(mx, hero.nextSibling);
+    par.insertBefore(mx, $('s-china').nextSibling);
     var hgr = hw.querySelector('.hero-groups'); if (hgr) $('mxStates').appendChild(hgr);
     ['s-climate', 's-quad', 's-heat', 's-table', 's-macro', 's-val', 's-sent', 's-op', 's-track', 's-rule', 's-long', 's-rules', 's-foot'].forEach(function (id) { var s = $(id); if (s) par.appendChild(s); });
     /* 目录和顶栏 */
@@ -3123,6 +3136,7 @@ function baTrendViews(e) { /* 视角一在 L（观测截止），视角二在 M�
     $('mxCtl').addEventListener('click', function (e) { var b = e.target.closest('[data-dkf]'); if (b) { dk.f = b.getAttribute('data-dkf'); dkMatrix(cur.R); } });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && dk.lastRow) { var r = document.querySelector('#mxBox tr[data-k="' + dk.lastRow + '"]'); if (r) setTimeout(function () { try { r.focus({ preventScroll: true }); } catch (x) { r.focus(); } }, 0); } });
   }
+  /* INSERT_CHINA */
   /* INSERT_DASHBOARD */
   /* ---- 最近五期观点：同作者最近五个有记录的交易日；变化按资产/整组独立匹配 ---- */
   function dkKey(c) { return c.k != null ? 'k:' + c.k : 'g:' + c.g; }
@@ -3349,6 +3363,7 @@ function baTrendViews(e) { /* 视角一在 L（观测截止），视角二在 M�
     }
     renderNews(cur.R); renderVal(cur.R); renderSent(cur.R); renderTable(cur.R); renderBond(cur.R); renderCal();
     dkRender(cur.R);
+    renderChina();
     if (drK) openDrawer(drK);
     if (window.__ctrlMeasure) window.__ctrlMeasure();
   }
@@ -3357,6 +3372,7 @@ function baTrendViews(e) { /* 视角一在 L（观测截止），视角二在 M�
   renderMacro();
   refresh(); renderLong(); if(DESK){dkTocSync();dkSpy();}
   if (/^#bond-[A-Z]+$/.test(location.hash) && BA_ORDER.indexOf(location.hash.slice(6)) >= 0) openDrawer(location.hash.slice(6));
+  if (location.hash === '#s-china') requestAnimationFrame(()=> $('s-china').scrollIntoView({behavior:'instant'}));
   paintBg(); setupReveal(); setupScroll(); setupDots(); setupTone(); setupTips();
   var rz;
   window.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(function () { renderQuad(cur.R); renderHeat(cur.R); renderClim(cur.R, cur.M); renderRule(cur.RB); renderLong(); renderTrack();

@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="gtm-version" content="v36">
+<meta name="gtm-version" content="v37">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>全球趋势地图</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -46,12 +46,20 @@
         <div class="today" id="today" aria-live="polite"></div>
       </div>
       <div class="hero-groups">
+        <a href="#s-china" id="cnMobile"></a>
         <div class="gcards" id="states"></div>
         <div class="scale" id="scaleHero"></div>
       </div>
       <div class="keys" id="keys" aria-label="主要数据" hidden></div>
     </div>
     <div class="cue" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 26 26"><path d="M6 10l7 7 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  </section>
+
+  <section class="screen" id="s-china" data-screen data-name="A股、港股与中债">
+    <div class="wrap">
+      <div class="cn-head"><h2 id="cnTitle"></h2><div id="cnWindows" role="group"></div></div>
+      <div id="cnBody"></div>
+    </div>
   </section>
 
   <section class="screen" id="s-groups" data-screen data-name="股票和中国">

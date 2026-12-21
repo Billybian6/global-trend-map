@@ -29,25 +29,168 @@
     const price=100*(dirty-1-c*(age%1)), carry=c*age*100;
     return [carry,price,-duration*dy*100,carry+price];
   }
-  function cnCurve(prior,now) {
-    const t=deskText, a=prior.slice(0,5), b=now.slice(0,5);
-    const lo=Math.floor(Math.min(...a,...b)*5)/5, hi=Math.ceil(Math.max(...a,...b)*5)/5;
-    const x=i=>47+i*83, y=v=>130-107*(v-lo)/(hi-lo||1);
-    const line=(values,color,dash)=>`<polyline points="${values.map((v,i)=>x(i)+','+y(v)).join(' ')}" stroke="${color}" stroke-dasharray="${dash}" stroke-width="2.5" fill="none"/>
-      ${values.map((v,i)=>`<circle cx="${x(i)}" cy="${y(v)}" r="4" stroke="white" fill="${color}"><title>${cnTerms[i]}Y · ${v.toFixed(4)}%</title></circle>`).join('')}`;
-    return `<svg viewBox="0 0 414 165" role="img" aria-label="${t('国债收益率曲线，期限等距','CGB yields, categorical tenors')}">
-      ${[lo,(hi+lo)/2,hi].map(v=>`<path d="M38 ${y(v)}h359" stroke="#d8e3ef"/><text x="0" y="${y(v)+4}">${v.toFixed(1)}%</text>`).join('')}
-      ${line(a,'#8496af','5 4')}${line(b,'#1861b7','none')}
-      ${b.map((v,i)=>`<text x="${x(i)}" y="154" text-anchor="middle">${cnTerms[i]}${t('年','Y')}</text>
-        <text class="cn-point" x="${x(i)}" y="${y(v)+(v<a[i]?17:-10)}" text-anchor="middle">${v.toFixed(2)}%</text>`).join('')}
-      </svg>`;
+  // Use the very same history, scores, tooltips and drawers as the global map.
+  // Keep these securities outside A, the universe for breadth, calls and backtests.
+  const cnSupplement = [
+    ['growth','300成长','300 Growth','A股风格','Style'],
+    ['value','300价值','300 Value','A股风格','Style'],
+    ['cgb','10年国债','10Y CGB','中债','CNY bonds'],
+    ['cdb','国开债','CDB','中债','CNY bonds']
+  ];
+  const cnHistories = (()=>{
+    const d=cnData;
+    if(d?.asOf!==S.asOf || d.axis?.length!==N || !D.every((day,i)=>day===d.axis[i]) ||
+      !d.wsd || !d.indexed || !Array.isArray(d.shifts) || d.shifts.length!==6 ||
+      cnSupplement.some(([id])=>!d.wsd[id] || hasOwn(KIDX,d.wsd[id])) ||
+      !d.shifts.every(a=>Array.isArray(a) && a.length===253 && a.every(Number.isFinite) && a[252]===0) ||
+      !['growth','value','cdb','cgb','eq'].every(k=>Array.isArray(d.indexed[k]) && d.indexed[k].length===(k==='eq'?253:N) &&
+        d.indexed[k].every(v=>Number.isFinite(v)&&v>0))) return [];
+    return cnSupplement.map(([id,zh,en,group,groupEn])=>{
+      const bond=id==='cgb'||id==='cdb';
+      const name=deskText(zh,en), ticker=d.wsd[id];
+      return trendHistory({k:ticker,supplement:id,g:deskText(group,groupEn),
+        name:name+(bond?' ETF':''),
+        rep:ticker+' · '+(bond?deskText(id==='cdb'?'0–3年国开债 ETF 后复权':'10年国债 ETF 后复权',
+          id==='cdb'?'0–3Y CDB ETF, adjusted':'10Y CGB ETF, adjusted'):deskText('价格指数','Price index'))},d.indexed[id]);
+    });
+  })();
+  const cnExtraGroups=[...new Set(cnHistories.map(x=>x.a.g))];
+  const cnMatrixGroups=GROUPS.concat(cnExtraGroups.map(g=>[g,g]));
+  const cnState={pair:0,rates:0,term:3};
+  function cnHome() {
+    const t=deskText, rows=cur.supplement;
+    const add=(i,group)=>`<div class="cn-quick-group"><strong>${group}</strong>${rows.slice(i,i+2).map(x=>
+      heatButton(x,false,'cn-tile',dashboardName(x.a))).join('')}</div>`;
+    const html=rows.length?add(0,t('风格','Style'))+add(2,t('中债','CNY')):'';
+    $('cnHand').innerHTML=html;
+    $('cnHand').onclick=openHeatTile;
+    $('cnMobile').textContent=t('A股、港股与中债 · 股债对比 →','China markets · Compare →');
+    if($('cnQuick')) {
+      $('cnQuick').innerHTML=html;
+      $('cnQuick').hidden=!html;
+      $('cnStrip').textContent=t('股债对比与归因 →','China charts →');
+    }
+    const note=t('风格与中债为补充观察，不计入全球统计','Style and CNY bonds are outside global totals');
+    if($('cnQuick')) $('cnQuick').title=note;
+    if($('dashTotal')) $('dashTotal').textContent=cur.R.length+(rows.length?t(' + 4 补充',' + 4 extra'):'');
+  }
+  function cnTabs(type,labels) {
+    return '<div class="cn-tabs">'+labels.map((s,i)=>`<button class="fbtn" type="button" data-view="${type}" data-i="${i}" aria-pressed="${cnState[type]===i}">${s}</button>`).join('')+'</div>';
+  }
+  function cnTrendMap() {
+    const t=deskText;
+    const row=(name,rows)=>`<div class="cn-row" style="--count:${rows.length}"><strong>${name}</strong>${rows.map(x=>
+      heatButton(x,false,'cn-tile',dashboardName(x.a))).join('')}</div>`;
+    const group=g=>cur.R.filter(x=>x.a.g===g);
+    const a=group('A股'),hk=group('港股');
+    return `<div class="cn-bar"><h3>${t('中国资产趋势度','China trends')}</h3><span>${esc(winLabel(sel))} · ${t('点色块看详情','Tap for detail')}</span></div>
+      <div class="cn-map">${row(t('A股','A-shares'),a.slice(0,3))}${row('',a.slice(3))}
+      ${row(t('港股','HK'),hk)}
+      ${row(t('风格','Style'),cur.supplement.slice(0,2))}
+      ${row(t('中债','CNY'),cur.supplement.slice(2))}</div>
+      <div class="cn-key">${['sd','d','f','u','su'].map(l=>`<span><i class="heat-${l}"></i>${esc(TXT.stName[l])}</span>`).join('')}</div>`;
+  }
+  function cnPlot(el,title,dates,series,fmt,zero=true,extra=()=> '',highlight) {
+    el.innerHTML=baPlot(title,dates,series,fmt,null,zero,highlight);
+    baTrack(el,dates,i=>series.map(s=>baRow(s.label,fmt(s.values[i]),s.key)).join('')+extra(i));
+  }
+  function cnMetrics(items) {
+    return '<div class="bv-metrics">'+items.map(([label,value,key])=>baRow(label,value,key)).join('')+'</div>';
+  }
+  function cnComparison(el,idx) {
+    const t=deskText, dates=D.slice(idx), paths=cnData.indexed;
+    const tabs=t(['股债','大小盘','成长价值','港股','国债与国开债'],['Stocks / bonds','Size','Style','HK','CGB / CDB']);
+    const [first,second,one,two]=[
+      [paths.eq,paths.cgb,t('沪深300 ETF','CSI 300 ETF'),t('10年国债 ETF','10Y CGB ETF')],
+      [CL['000300.SS'],CL['000852.SS'],t('沪深300','CSI 300'),t('中证1000','CSI 1000')],
+      [paths.growth,paths.value,t('300成长','Growth'),t('300价值','Value')],
+      [CL['^HSI'],CL['^HSTECH'],t('恒生指数','HSI'),t('恒生科技','HS Tech')],
+      [paths.cgb,paths.cdb,t('10年国债 ETF','10Y CGB ETF'),t('0–3年国开债 ETF','0–3Y CDB ETF')]
+    ][cnState.pair];
+    const path=a=>{const v=a?.slice(-dates.length)||Array(dates.length).fill(null);return v.map(x=>x>0&&v[0]>0?(x/v[0]-1)*100:null)};
+    const left=path(first),right=path(second),a=left.at(-1),b=right.at(-1);
+    // Tell the reader how the lead changed, not just who finished ahead.
+    const gap=a==null||b==null?null:a-b, diff=t('期末差距','End gap');
+    const winner=gap>0?one:two, loser=gap>0?two:one;
+    const leads=left.map((v,i)=>v==null||right[i]==null?0:(v-right[i])*Math.sign(gap));
+    const peak=Math.max(...leads), trough=Math.min(...leads);
+    let story=cnPair(one,two,gap), highlight;
+    if(Math.abs(gap)>=.005) {
+      const date=i=>t(+dates[i].slice(5,7)+'月'+ +dates[i].slice(8)+'日',dates[i]);
+      if(-trough>Math.max(.01,peak-Math.abs(gap))) {
+        highlight=leads.indexOf(trough);
+        story=t(winner+' 在'+date(highlight)+'落后 '+(-trough).toFixed(2)+' 个百分点，期末反超',
+          winner+' trailed by '+(-trough).toFixed(2)+' pp on '+date(highlight)+' but finished ahead');
+      } else if(peak-Math.abs(gap)>=.01) {
+        highlight=leads.indexOf(peak);
+        story=t(winner+' 仍领先，差距较'+date(highlight)+'收窄 '+(peak-Math.abs(gap)).toFixed(2)+' 个百分点',
+          winner+' led, but its lead shrank by '+(peak-Math.abs(gap)).toFixed(2)+' pp since '+date(highlight));
+      } else if(a<0&&b<0) {
+        story=t(winner+' 比'+loser+'少跌 '+Math.abs(gap).toFixed(2)+' 个百分点',story);
+      }
+    }
+    const title=t('累计涨跌幅','Cumulative returns');
+    el.innerHTML=`<div class="cn-bar"><h3>${title}</h3>${cnTabs('pair',tabs)}</div>
+      <div class="cn-lead">${story}</div>
+      ${cnMetrics([[one,cnFmt(a),'price'],[two,cnFmt(b),'dist'],[diff,a==null||b==null?'—':Math.abs(a-b).toFixed(2)+' pp']])}
+      <div class="cn-chart"></div>`;
+    cnPlot(el.lastElementChild,title,dates,[{key:'price',label:one,values:left},{key:'dist',label:two,values:right}],
+      v=>cnFmt(v),true,i=>left[i]!=null&&right[i]!=null?'<hr>'+baRow(t('前者 − 后者','First − second'),cnPP(left[i]-right[i])):'',highlight);
+  }
+  function cnRates(el,ctx) {
+    const t=deskText,{prior,end,bp,names,dates,ys}=ctx;
+    const tab=cnState.rates, title=t('中债收益率','CNY yields');
+    const tabs=t(['曲线','期限走势','信用利差'],['Curve','History','Credit']);
+    const delta=d=>Math.abs(d)<.005?t('持平',' flat'):t(d>0?'走阔 ':'收窄 ',d>0?' widened ':' narrowed ')+Math.abs(d).toFixed(2)+' bp';
+    const change=tab===2?bp[5]-bp[1]:bp[3]-bp[0];
+    const credit=ys[5].map((v,i)=>(v-ys[1][i])*100);
+    const head=tab===2?t('3年 AAA 企业债利差','3Y AAA spread'):t('10年与1年国债利差','10Y–1Y spread');
+    const spread=tab===2?credit.at(-1):(end[3]-end[0])*100;
+    el.innerHTML=`<div class="cn-bar"><h3>${title}</h3>${cnTabs('rates',tabs)}</div>
+      <div class="cn-lead">${head}${delta(change)}${t('，至 ',' to ')}${spread.toFixed(2)} bp</div><div class="cn-chart"></div>`;
+    const plot=el.lastElementChild;
+    if(tab===0) {
+      plot.innerHTML=`<div class="bv-legend"><span>${baDot('cash')}${t('期初','Start')} · ${dates[0]}</span>
+        <span>${baDot('price')}${t('期末','End')} · ${S.asOf}</span></div>${cnCurve(prior,end)}`;
+      baTrack(plot,names.slice(0,5),i=>baRow(dates[0],prior[i].toFixed(4)+'%','cash')+
+        baRow(S.asOf,end[i].toFixed(4)+'%','price')+baRow(t('变化','Change'),cnBP(bp[i])));
+    } else if(tab===1) cnPlot(plot,title,dates,[0,3,4].map((j,i)=>({key:['total','price','dist'][i],label:names[j],values:ys[j]})),v=>v.toFixed(2)+'%',false);
+    else cnPlot(plot,title,dates,[{key:'spread',label:t('3年 AAA 企业债 − 3年国债','3Y AAA corporate − 3Y CGB'),values:credit}],v=>v.toFixed(1)+' bp',false);
+    el.insertAdjacentHTML('beforeend',`<p class="cn-foot">${t('10年国债','10Y CGB')} <b>${end[3].toFixed(4)}%</b> (${cnBP(bp[3])})　·　${t('3年 AAA 利差','3Y AAA spread')} <b>${credit.at(-1).toFixed(2)} bp</b> (${cnBP(bp[5]-bp[1])})</p>`);
+  }
+  function cnBond(el,ctx) {
+    const t=deskText, {dates,prior,ys,names,attr}=ctx;
+    const j=cnState.term;
+    const values=dates.map((d,i)=>cnAttribution(cnTerms[j],ys[j][i],(ys[j][i]-prior[j])*100,(Date.parse(d)-Date.parse(dates[0]))/86400000/365));
+    const items=[[3,t('估算总收益','Est. return'),'total'],[0,t('票息','Coupon'),'dist'],[1,t('资本利得','Price'),'price']];
+    const title=t('中债收益归因','Bond attribution');
+    el.innerHTML=`<div class="cn-bar"><h3>${title}</h3>${cnTabs('term',names.slice(0,5).concat(t('3年AAA','AAA 3Y')))}</div>
+      ${cnMetrics(items.map(([k,label,color])=>[label,cnFmt(attr[j][k], '%',3),color]))}
+      <div class="cn-chart"></div>
+      <p class="cn-foot">${t('平价债模型估算 · 资本利得含久期贡献 ','Par model · Price includes duration ')}<b>${cnFmt(attr[j][2], '%',3)}</b></p>`;
+    cnPlot(el.querySelector('.cn-chart'),title,dates,items.map(([k,label,key])=>({key,label,values:values.map(v=>v[k])})),v=>cnFmt(v,'%',3),
+      true,i=>baRow(t('其中：久期','Of which: duration'),cnFmt(values[i][2],'%',3)));
+  }
+
+  function cnCurve(prior,end) {
+    const t=deskText,a=prior.slice(0,5),b=end.slice(0,5);
+    const lo=Math.min(...a,...b),hi=Math.max(...a,...b);
+    const y=v=>85-70*(v-lo)/(hi-lo||1);
+    const line=(values,key)=>`<polyline points="${values.map((v,i)=>25*i+','+y(v)).join(' ')}" vector-effect="non-scaling-stroke" stroke="${baColors[key]}" stroke-dasharray="${key==='cash'?'5 4':'none'}" stroke-width="2.5" fill="none"/>`;
+    return `<div class="bv-plot cn-curve" tabindex="0" role="img" aria-label="${t('国债曲线，左右键查看各期限','CGB curve; use arrows for tenor data')}">
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      ${[15,50,85].map(v=>`<path class="bv-grid" d="M0 ${v}h100"/>`).join('')}
+      ${line(a,'cash')}${line(b,'price')}</svg>
+      ${b.map((v,i)=>`<i style="left:${i*25}%;top:${y(a[i])}%;background:${baColors.cash}"></i>
+        <i style="left:${i*25}%;top:${y(v)}%;background:${baColors.price}"><b class="${v<a[i]?'below':''}">${v.toFixed(2)}%</b></i>
+        <span style="left:${i*25}%">${cnTerms[i]}${t('年','Y')}</span>`).join('')}<div class="bv-cursor" hidden></div></div>`;
   }
   function renderChina(key) {
-    const t=deskText, body=$('cnBody'), strip=$('cnStrip'), mobile=$('cnMobile'), controls=$('cnWindows');
+    const t=deskText, body=$('cnBody'), controls=$('cnWindows');
     const title=t('A股、港股与中债','China markets');
     $('cnTitle').textContent=title;
     $('s-china').dataset.name=title;
-    mobile.textContent=title+t(' · 股债对比与收益归因 →',' · Returns and attribution →');
+    if(!DESK) cnHome();
     const sig=winLabel(sel);
     if (key) cnKey=key;
     else if (cnObservation!==sig) {
@@ -58,75 +201,85 @@
     const p=cnData?.periods?.[cnKey], idx=D.indexOf(p?.start);
     const names=t(['1年','3年','5年','10年','30年','3年企业债 AAA'],['1Y','3Y','5Y','10Y','30Y','AAA corp. 3Y']);
     const label=cnLabels[cnKeys.indexOf(cnKey)];
-    const heading=t('中债','CNY bonds');
     const need=['large','small','growth','value','eq','cgb','cdb'];
     const expected=cnKey==='ytd' ? ytdBase : N-1-WINS.find(w=>w.key===cnKey)?.n;
-    const valid=cnData?.asOf===S.asOf && idx===expected && idx>=0 && idx<N-1 &&
+    const valid=cnHistories.length===4 && p && N-idx<=253 && cnData?.asOf===S.asOf && idx===expected && idx>=0 && idx<N-1 &&
       Array.isArray(cnData.edb) && cnData.wsd && typeof cnData.checked==='string' &&
       [cnData.yields,p.bp].every(v=>Array.isArray(v)&&v.length===6&&v.every(Number.isFinite)) &&
       need.every(k=>Number.isFinite(p.returns?.[k]));
     if (!valid) {
       const unavailable=t('中债与风格数据未对齐本期，暂不比较。','No matching rates and style snapshot for this date.');
       controls.innerHTML='';
-      if(strip) strip.textContent=heading+' · '+unavailable;
+
       body.textContent=unavailable;
       return;
     }
     controls.setAttribute('aria-label',t('中国市场区间','China period'));
     if(!controls.childElementCount) controls.innerHTML=cnKeys.map((k,i)=>
-      `<button type="button" data-cn="${k}">${cnLabels[i]}</button>`).join('');
+      `<button class="fbtn" type="button" data-cn="${k}">${cnLabels[i]}</button>`).join('');
     for(const btn of controls.children) btn.setAttribute('aria-pressed',btn.dataset.cn===cnKey);
-    controls.onclick=e=>{if(e.target.dataset.cn)renderChina(e.target.dataset.cn)};
+    controls.onclick=e=>{const k=e.target.dataset.cn;
+      if(!k)return;
+      if(mixing || (isCustom() && custom.kind!=='ytd'))renderChina(k);
+      else selectPreset(k);};
     const r=p.returns, bp=p.bp, end=cnData.yields, prior=end.map((v,i)=>v-bp[i]/100);
     const at=k=>{const a=CL[k];return a?.[idx]>0 && a[N-1]>0 ? (a[N-1]/a[idx]-1)*100 : null};
     const hsi=at('^HSI'), tech=at('^HSTECH'), hsc=at('^HSCE');
-    const spread=(end[5]-end[1])*100, widening=bp[5]-bp[1], steep=bp[3]-bp[0];
-    const leader=cnPair(t('沪深300 ETF','CSI 300 ETF'),t('10年国债 ETF','10Y CGB ETF'),r.eq-r.cgb);
-    const slope=t('10年与1年利差','10Y–1Y spread');
-    const delta=(d)=>t(d>=0?'走阔 ':'收窄 ',d>=0?' widened ':' narrowed ')+Math.abs(d).toFixed(2)+' bp';
-    if(strip) strip.innerHTML=`<strong>${heading} · ${label}</strong><span>${t('10年国债','10Y CGB')} <b>${end[3].toFixed(2)}%</b>　${cnBP(bp[3])}</span>
-      <span class="cn-extra">${t('30年','30Y')} ${cnBP(bp[4])}</span><span>${t('国开债 ETF','CDB ETF')} ${cnFmt(r.cdb)}</span><b>${t('股债对比与归因','Compare')} →</b>`;
-    const sizeNote=r.large<0 && r.small<0 ? t('大小盘都下跌，','Both size indices fell. ') : '';
-    const hkNote=tech<0 && hsi<0 && hsc<0 ? t('三大指数均下跌，','All three fell. ') : '';
-    const creditNote=bp[5]>0 && bp[1]<0 ? t('同期限国债收益率下降，企业债收益率反而上升。','Corporate yields rose as 3Y CGB yields fell.') : '';
-    const card=(name,head,note)=>`<article><h3>${name}</h3><strong>${head}</strong><p>${note}</p></article>`;
-    const metric=(name,value)=>`<div><span>${name}</span><b>${cnFmt(value)}</b></div>`;
-    const section=(name,content)=>`<div class="cn-panel"><h3>${name}</h3>${content}</div>`;
     const age=(Date.parse(S.asOf)-Date.parse(p.start))/86400000/365;
     const attr=cnTerms.map((n,i)=>cnAttribution(n,end[i],bp[i],age));
     const heads=t(['品种','期末收益率','区间变化','票息','资本利得','其中：久期','估算总收益'],
       ['Bond','End yield','Change','Coupon','Price','Of which: duration','Est. total']);
-    const methodOpen=body.querySelector('details')?.open;
-    const independent=!(sel.length===1 && (sel[0]===cnKey || (isCustom() && custom.kind==='ytd' && cnKey==='ytd')));
-    body.innerHTML=`<p class="cn-sub">${p.start} → ${S.asOf}　·　${t('量化解读，非 Driven 原文','Quantitative review, not Driven commentary')}
-      ${independent?t(' · 本区独立显示 '+label+'，不折算复合或自定义收益',' · Separate '+label+' period; no blended or custom returns'):''}</p>
-      <div class="cn-cards">
-      ${card(t('A股','A-shares'),sizeNote+cnPair(t('大盘','Large caps'),t('小盘','Small caps'),r.large-r.small),
-        cnPair(t('300成长','Growth'),t('300价值','Value'),r.growth-r.value)+t('。','.'))}
-      ${card(t('港股','Hong Kong'),t('恒生指数 ','HSI ')+cnFmt(hsi),
-        hkNote+(tech!=null&&hsi!=null?cnPair(t('恒生科技','Tech'),t('恒指','HSI'),tech-hsi):'—')+t('；恒生国企 ','; HSCEI ')+cnFmt(hsc)+t('。','.'))}
-      ${card(heading,t('10年国债收益率'+(bp[3]<0?'下行':'上行')+' '+Math.abs(bp[3]).toFixed(2)+' bp','10Y CGB yield '+cnBP(bp[3])),slope+delta(steep)+t('，3年 AAA 企业债利差','; 3Y AAA spread')+delta(widening)+t('。','. ')+creditNote)}
-      ${card(t('股债相对强弱','Stocks vs bonds'),leader,t('沪深300 ETF ','CSI 300 ETF ')+cnFmt(r.eq)+t('，10年国债 ETF ','; 10Y CGB ETF ')+cnFmt(r.cgb)+t('。','.'))}
-      </div>
+
+    const methodOpen=body.querySelector('.cn-method')?.open, detailOpen=body.querySelector('.cn-details')?.open;
+    const independent=mixing || (isCustom() && custom.kind!=='ytd');
+    const dates=D.slice(idx), ys=cnData.shifts.map((a,j)=>a.slice(-dates.length).map(v=>end[j]+v/100));
+    const ctx={prior,end,bp,names,dates,ys,attr};
+    const eqDown=r.large<0 && hsi<0, eqUp=r.large>0 && hsi>0;
+    const equities=hsi==null?t('恒指区间数据不足','HSI unavailable'):eqDown?t('沪深300和恒指下跌','CSI 300 and HSI fell'):eqUp?t('沪深300和恒指上涨','CSI 300 and HSI rose'):t('沪深300与恒指分化','CSI 300 and HSI diverged');
+    const bondMove=r.cgb>=0?t('10年国债 ETF 上涨','10Y CGB ETF gained'):t('10年国债 ETF 下跌','10Y CGB ETF fell');
+    const headline='<span>'+equities+t('，','; ')+'</span>'+'<span>'+bondMove+' '+Math.abs(r.cgb).toFixed(2)+'%</span>';
+    const size=cnPair(t('大盘','Large caps'),t('小盘','Small caps'),r.large-r.small);
+    const style=cnPair(t('300成长','Growth'),t('300价值','Value'),r.growth-r.value);
+    const hk=tech==null||hsi==null?'—':cnPair(t('恒生科技','HS Tech'),t('恒指','HSI'),tech-hsi);
+    const spread=(end[5]-end[1])*100;
+    hideBondTip();
+    body.innerHTML=`<h2 class="h2">${headline}</h2>
+      <p class="cn-sub">${p.start} → ${S.asOf}　·　${t('量化解读，非 Driven 原文','Quantitative review, not Driven commentary')}
+      ${independent?t(' · 本区独立显示 '+label+' 收益，趋势度跟随顶部',' · Separate '+label+' returns; trend scores follow toolbar'):''}</p>
       <div class="cn-grid">
-        ${section(t('指数与债券 ETF · 区间涨跌','Indices & bond ETFs · returns'),
-          `<div class="cn-pairs">${metric(t('沪深300','CSI 300'),r.large)}${metric(t('中证1000','CSI 1000'),r.small)}
-          ${metric(t('300成长','300 Growth'),r.growth)}${metric(t('300价值','300 Value'),r.value)}
-          ${metric(t('恒生指数','HSI'),hsi)}${metric(t('恒生科技','HS Tech'),tech)}
-          ${metric(t('0–3年国开债 ETF','0–3Y CDB ETF'),r.cdb)}${metric(t('10年国债 ETF','10Y CGB ETF'),r.cgb)}</div>`)}
-        ${section(t('国债收益率曲线','CGB yield curve'),
-          `<div class="cn-legend">${t('┄ 期初　','┄ Start　')}<b>${t('━ 期末','━ End')}</b></div>${cnCurve(prior,end)}`)}
+        <article class="cn-panel" id="cnCompare"></article>
+        <article class="cn-panel" id="cnTrends">${cnTrendMap()}</article>
+        <div class="cn-cards">
+          <div><b>${t('A股','A-shares')}</b><span>${size}${t('，', '; ')}${style}${t('。','.')}</span></div>
+          <div><b>${t('港股','HK')}</b><span>${hk}${t('，恒生国企指数 ','; HSCEI ')}${cnFmt(hsc)}${t('。','.')}</span></div>
+        </div>
+        <article class="cn-panel" id="cnYields"></article>
+        <article class="cn-panel" id="cnAttribution"></article>
       </div>
-      <div class="cn-attr"><h3>${t('中债收益归因 · 平价债模型估算','Bond attribution · par bond estimates')}</h3>
-      <p>${t('票息 + 资本利得 = 估算总收益。久期贡献已计入资本利得，不重复相加。','Coupon + price = estimated return. Duration is included in price, not added again.')}</p></div>
+      <details class="cn-details" ${detailOpen?'open':''}><summary>${t('各期限收益归因明细 · 平价债模型估算','Attribution by tenor · par bond estimates')}</summary>
+      <p>${t('票息 + 资本利得 = 估算总收益。久期贡献已计入资本利得，不重复相加。','Coupon + price = estimated return. Duration is included in price, not added again.')}</p>
       <table class="cn-table"><thead><tr>${heads.map(h=>'<th>'+h+'</th>').join('')}</tr></thead>
       <tbody>${attr.map((a,i)=>`<tr><th scope="row">${i===5?names[i]:t('国债 ','CGB ')+names[i]}</th>
       ${[end[i].toFixed(4)+'%',cnBP(bp[i]),...a.map(v=>cnFmt(v,'%',3))].map((v,j)=>`<td data-label="${heads[j+1]}">${v}</td>`).join('')}</tr>`).join('')}</tbody></table>
       <p class="cn-sub">${t('3年 AAA 企业债相对同期限国债利差 ','3Y AAA corporate spread to CGBs ')}${spread.toFixed(2)} bp · ${t('国开债以 ETF 复权收益观察，不推算其票息。','CDB exposure uses ETF returns, without inferred coupons.')}
       ${age>=1?t('1年模拟债到期后持有现金，余期不计息。','The matured 1Y bond is held in cash without interest.'):''}</p>
+      </details>
       <details class="cn-method" ${methodOpen?'open':''}><summary>${t('数据来源、区间与估算假设','Sources, periods & assumptions')}</summary>
-      <p>${t('Wind WSD 后复权收盘价：沪深300 ETF 510300、10年国债 ETF 511260、国开债 ETF 159650。大小盘用沪深300和中证1000；成长、价值用沪深300风格指数。港股用 Driven 快照。指数不含分红，各按本币计算。','Wind WSD adjusted closes: CSI 300 ETF 510300, 10Y CGB ETF 511260, CDB ETF 159650. Size: CSI 300 vs CSI 1000. Style: CSI 300 growth vs value. Hong Kong: Driven snapshot. Local price indices exclude dividends.')}</p>
+      <p>${t('Wind WSD 后复权收盘价：沪深300 ETF 510300、10年国债 ETF 511260、国开债 ETF 159650。大小盘用沪深300和中证1000；成长、价值用沪深300风格指数。A股宽基和港股走势图用 Driven 快照。指数不含分红，各按本币计算。','Wind WSD adjusted closes: CSI 300 ETF 510300, 10Y CGB ETF 511260, CDB ETF 159650. Size: CSI 300 vs CSI 1000. Style: CSI 300 growth vs value. Broad A-share and HK charts: Driven snapshot. Local price indices exclude dividends.')}</p>
       <p>${t('Wind EDB：国债 1、3、5、10、30 年及 3 年 AAA 企业债到期收益率（按表序）','Wind EDB: CGB 1/3/5/10/30Y and 3Y AAA corporate yields in table order')} · ${esc(cnData.edb.join(', '))} · WSD ${esc(Object.values(cnData.wsd).join(', '))} · ${t('查询','Checked')} ${esc(cnData.checked)}</p>
-      <p>${t('本区跟随单选标准周期或年初至今；复合和其他自定义改用独立区间，默认3个月。按主表交易日取两端收盘，差值先计算再取整。原48项评分、大类等权和回测不加入中债；大类等权仍合并中国股票。','Follows single presets and YTD. Blend and other custom periods use an independent window, initially 3M. Uses board closing dates, rounded after differencing. China bonds are outside the 48 scores and backtests; China equities retain a single group weight.')}</p>
+      <p>${t('本区跟随单选标准周期或年初至今；复合和其他自定义改用独立区间，默认3个月。按主表交易日取两端收盘，差值先计算再取整。风格和中债色块使用同一趋势公式，以主表日期当日或之前最近收盘计算，补充四项不参与全球统计、今日变化或回测；大类等权仍合并中国股票。','Follows single presets and YTD. Blend and other custom periods use an independent window, initially 3M. Uses board closing dates, rounded after differencing. Four supplemental trends use the same formula on the most recent close at or before each board date, outside global totals, changes and backtests; China equities retain a single group weight.')}</p>
       <p>${t('假设期初按面值买入，年付息，票面利率等于期初收益率，按实际天数/365计息，不再投资。用期末同期限收益率折现剩余现金流，扣应计利息后得到净价变动。久期项为剩余现金流在期初利率处的价格一阶变化，其余含凸性和计息差。不含曲线滚降、违约和费用，不是指数或 ETF 实际归因。','Annual par coupons at the opening yield, ACT/365, no reinvestment. Discount remaining flows at the closing constant-tenor yield and deduct accrued interest. Duration is the first-order price change at the opening yield; residual includes convexity and accrual effects. Excludes roll-down, default and fees. Not realized index or ETF attribution.')}</p></details>`;
+
+    $('cnTrends').onclick=openHeatTile;
+    const views={pair:()=>cnComparison($('cnCompare'),idx),rates:()=>cnRates($('cnYields'),ctx),term:()=>cnBond($('cnAttribution'),ctx)};
+    Object.values(views).forEach(draw=>draw());
+    body.onclick=e=>{
+      const btn=e.target.closest('[data-view]');
+      if(!btn)return;
+      const {view,i}=btn.dataset;
+      hideBondTip();
+      cnState[view]=Number(i);
+      views[view]();
+      body.querySelector(`[data-view="${view}"][data-i="${i}"]`).focus({preventScroll:true});
+    };
   }

@@ -4,6 +4,14 @@
 
 界面版本、行情日期和 Driven 的平台版本是三件事。每次发布保留 Git 标签、相对上一版的改动、数据口径和 Driven 交付状态。标签链接指向该次提交，不随分支后续提交变动。
 
+## v38 · 2026-12-21 · 中国市场与全球资产共用趋势组件
+
+[直达专页](https://billybian6.github.io/global-trend-map/?lang=zh&v=38#s-china) · [源码](https://github.com/Billybian6/global-trend-map/tree/v38-china-trends) · [Driven UI 包](https://raw.githubusercontent.com/Billybian6/global-trend-map/v38-china-trends/handoff/driven-ui.zip)
+
+- 首页热力图、全球矩阵、移动分组和资产详情增加四项风格与债券 ETF 观察，统计与回测仍按原 48 项。
+- 用可交互的相对走势、热力图、期限与利差图、逐日平价债收益拆解替代文字卡和常驻表格。原六个区间的股债差和归因口径不变。
+- Wind 与 Driven 快照截至 2026-12-18。Driven 原站未替换。
+
 ## v37 · 2026-12-21 · 中国市场与中债归因
 
 [直达专页](https://billybian6.github.io/global-trend-map/?lang=zh&v=37#s-china) · [源码](https://github.com/Billybian6/global-trend-map/tree/v37-china) · [Driven UI 包](https://raw.githubusercontent.com/Billybian6/global-trend-map/v37-china/handoff/driven-ui.zip)

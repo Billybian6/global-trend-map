@@ -608,8 +608,8 @@
   /* 期：这个资产实际有新收盘价的交易日。休市时脚本沿用前一个收盘价，价格和前一个完全相同就不算新一期；
      缺口：两期之间这个资产出现过空值，或者美股交易日历里缺了日子（相邻日期隔了 4 天以上），那就不跨过去判断连续 */
   var DGAP = D.map(function (d, i) { return i > 0 && days(D[i - 1], d) > 4; });
-  var A = S.assets.map(function (a) {
-    var c0 = CL[a.k] || [], c = a.inv ? c0.map(function (v) { return (v != null && v > 0) ? 1 / v : null; }) : c0;
+  function trendHistory(a, c0) {
+    var c = a.inv ? c0.map(function (v) { return (v != null && v > 0) ? 1 / v : null; }) : c0;
     var lp = new Array(N), rr = new Array(N), sd = new Array(N), last = null, i;
     for (i = 0; i < N; i++) { var v = c[i]; if (v != null && v > 0) last = Math.log(v); lp[i] = last; }
     rr[0] = null;
@@ -640,7 +640,7 @@
     for (i = Math.max(0, L - 251); i <= L; i++) spark.push(c[i]);
     var tail = [20, 15, 10, 5, 0].map(function (b) { var t = L - b, px = z[QX.key][t], py = z[QY.key][t]; return (px == null || py == null) ? null : [px, py]; });
     /* A股、港股指数有自己的休市日，脚本在那几天沿用前一个收盘价，所以价格和前一天完全相同才算沿用；美股上市的资产每个美股交易日都是新一期 */
-    var CARRY = /^\^|\.(SS|SZ|HK)$/.test(a.k);
+    var CARRY = a.supplement || /^\^|\.(SS|SZ|HK)$/.test(a.k);
     var upd = new Array(N), brk = new Array(N), upos = new Array(N), ul = [], lastU = -1, gapSince = false;
     for (i = 0; i < N; i++) {
       upd[i] = false; brk[i] = false; upos[i] = -1;
@@ -653,7 +653,8 @@
       st: { r: r, dd: (hi && c[L] != null) ? c[L] / hi - 1 : null, r2: (k > 60 && cxx > 0 && cyy > 0) ? (cxy * cxy) / (cxx * cyy) : null, spark: spark },
       q: tail[4] ? { x: tail[4][0], y: tail[4][1], tail: tail } : null
     };
-  });
+  }
+  var A = S.assets.map(a=>trendHistory(a, CL[a.k] || []));
 
   var MONTHS = (function () {
     var out = [];
@@ -960,8 +961,8 @@
   }
 
   /* ---------- 按选中的窗口算趋势度 ---------- */
-  function compute() {
-    return A.map(function (x) {
+  function compute(universe=A) {
+    return universe.map(function (x) {
       var ser = windowSeries(x,sel), i;
       var s = ser[N - 1], dir = dir3(s), dirP = dir3(ser[N - 2]), n = 0;
       i = N - 1;
@@ -1198,9 +1199,11 @@
     var known = COLS1.concat(COLS2).reduce(function (a, c) { return a.concat(c); }, []);
     var extra = GROUPS.filter(function (g) { return known.indexOf(g[0]) < 0; }).map(function (g) { return [g[0]]; });
     $('g1Head').textContent = groupsHead(R, ['股票', ...chinaGroups]);
-    $('cols').innerHTML = colsHtml(R, COLS1, maxAbs);
+    const rows=R.concat(cur.supplement);
+    const scale=Math.max(maxAbs,...cur.supplement.map(x=>Math.abs(x.s)));
+    $('cols').innerHTML = colsHtml(rows,[COLS1[0],COLS1[1].concat(cnExtraGroups)],scale);
     $('g2Head').textContent = groupsHead(R, ['行业', '债券', '商品', '外汇']);
-    $('cols2').innerHTML = colsHtml(R, COLS2.concat(extra), maxAbs);
+    $('cols2').innerHTML = colsHtml(R, COLS2.concat(extra), scale);
     $('groupsNote').textContent = TXT.groupsNote;
     $('cyNote').textContent = TXT.cyLegend + ' ' + TXT.durNote;
   }
@@ -2189,7 +2192,7 @@
     if (!drK) return;
     hideBondTip();
     drK = null;
-    if (DESK && dk.homeTrigger) {
+    if (dk.homeTrigger) {
       dk.homeTrigger.focus({preventScroll:true});
       dk.homeTrigger = null;
     }
@@ -2232,6 +2235,7 @@
     }).join('') + '</div>');
     if (BXD && hasOwn(BXD.by, a.k)) out.push('<details class="bmeth ba-history"><summary>' +
       bt('趋势度与历史信号', 'Trend scores and past signals') + '</summary>' + bondDrawerHtml(a.k) + '</details>');
+    if (a.supplement) out.push('<p class="dnote">'+deskText('Wind · 走势按首日 100 归一化。补充观察，不计入全球统计与回测。','Wind · Rebased to 100. Supplement only, outside global totals and tests.')+'</p>');
     out.push('<p class="dnote">' + TXT.dNote + '</p>');
     return out.join('');
   }
@@ -3043,7 +3047,7 @@ function baTrendViews(e) { /* 视角一在 L（观测截止），视角二在 M�
       return '<div class="dk-grp" data-gi="' + gi + '"><button class="dk-gh" type="button" aria-expanded="true">' + DK_ICON[gi] + '<span>' + esc(g[0]) + '</span><i class="dk-car" aria-hidden="true"></i></button><ul class="dk-ul">' +
         g[1].map(function (it) {
           return '<li data-t="' + it[1] + '"><div class="dk-row"><a class="dk-it" href="#' + it[1] + '" data-t="' + it[1] + '">' + esc(it[0]) + '</a>' + (it[1] === 's-matrix' ? '<button class="dk-sub" type="button" aria-expanded="false" aria-label="' + esc(DKT.sub) + '"><i class="dk-car" aria-hidden="true"></i></button>' : '') + '</div>' +
-            (it[1] === 's-matrix' ? '<ul class="dk-subl" hidden>' + GROUPS.map(function (gg, ii) { return '<li><a class="dk-it dk-si" href="#dk-g-' + ii + '" data-t="dk-g-' + ii + '">' + esc(gName(gg[0])) + '</a></li>'; }).join('') + '</ul>' : '') + '</li>';
+            (it[1] === 's-matrix' ? '<ul class="dk-subl" hidden>' + cnMatrixGroups.map(function (gg, ii) { return '<li><a class="dk-it dk-si" href="#dk-g-' + ii + '" data-t="dk-g-' + ii + '">' + esc(gName(gg[0])) + '</a></li>'; }).join('') + '</ul>' : '') + '</li>';
         }).join('') + '</ul></div>'; }).join(''));
     toc.setAttribute('aria-label', DKT.toc);
     var bar = dkMk('div', 'dkBar', null, '<button class="dk-tog" id="dkTog" type="button" aria-expanded="true" aria-controls="dkToc" aria-label="' + esc(DKT.tocHide) + '"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>' +
@@ -3179,16 +3183,18 @@ function baTrendViews(e) { /* 视角一在 L（观测截止），视角二在 M�
     var box = $('mxBox'); if (!box) return;
     var v = R.filter(function (x) { return x.s != null; }), U = v.filter(function (x) { return x.dir === 1; }).length, Dn = v.filter(function (x) { return x.dir === -1; }).length;
     $('mxHead').textContent = DKT.mxHead(v.length, U, v.length - U - Dn, Dn); $('mxSub').textContent = winLabel(sel) + ' · ' + DKT.mxSub;
+    if (cur.supplement.length) $('mxSub').textContent+=deskText(' A股风格与中债另列，不计入以上统计。',' Style and CNY bonds are supplemental and excluded from totals.');
     $('mxCtl').innerHTML = DKT.f.map(function (f) { return '<button class="fbtn' + (dk.f === f[0] ? ' on' : '') + '" type="button" data-dkf="' + f[0] + '" aria-pressed="' + (dk.f === f[0]) + '">' + esc(f[1]) + '</button>'; }).join('');
     var pass = function (x) { return dk.f === 'all' || (dk.f === 'up' && x.dir === 1) || (dk.f === 'dn' && x.dir === -1) || (dk.f === 'flat' && x.dir === 0) || (dk.f === 'chg' && x.changed); };
     var nc = 2 + WINS.length + 1, ar = function (z) { var d = dir3(z); return z == null ? '<span class="mx-na">' + esc(DKT.miss) + '</span>' : '<i class="mx-dot lv-' + lvl(z) + '"></i><b>' + (d > 0 ? '↑' : d < 0 ? '↓' : '–') + '</b><small>' + fS(z) + '</small>'; };
     var h = '<table class="mx-t"><thead><tr><th class="c-a">' + esc(DKT.colA) + '</th><th class="c-s"><button type="button" data-dks="1">' + esc(dk.sort === 'h' ? DKT.sortH : dk.sort === 'l' ? DKT.sortL : DKT.colS) + (dk.sort === 'def' ? ' ⇅' : '') + '</button></th>' +
       WINS.map(function (w) { return '<th class="c-w' + (sel.indexOf(w.key) < 0 ? ' off' : ' selected-win') + '">' + esc(wShort(w)) + '</th>'; }).join('') + '<th class="c-t">' + esc(DKT.colT) + '</th></tr></thead>', any = false;
-    GROUPS.forEach(function (g, gi) {
-      var all = R.filter(function (x) { return x.a.g === g[0]; }); if (!all.length) return;
+    const matrixRows=R.concat(cur.supplement);
+    cnMatrixGroups.forEach(function (g, gi) {
+      var all = matrixRows.filter(function (x) { return x.a.g === g[0]; }); if (!all.length) return;
       var list = all.filter(pass); if (dk.sort !== 'def') list.sort(function (a, b) { if (a.s == null || b.s == null) return Number(a.s == null) - Number(b.s == null); return dk.sort === 'h' ? b.s - a.s : a.s - b.s; });
       var u = all.filter(function (x) { return x.dir === 1; }).length, d = all.filter(function (x) { return x.dir === -1; }).length, f = all.filter(function (x) { return x.dir === 0; }).length;
-      h += '<tbody id="dk-g-' + gi + '"><tr class="mx-gh"><th colspan="' + nc + '">' + esc(gName(g[0])) + '<span>' + esc(DKT.cnt(all.length)) + ' · ' + esc(DKT.up) + ' ' + u + ' · ' + esc(DKT.flat) + ' ' + f + ' · ' + esc(DKT.dn) + ' ' + d + '</span></th></tr>';
+      h += '<tbody id="dk-g-' + gi + '"><tr class="mx-gh"><th colspan="' + nc + '">' + esc(gName(g[0])) + '<span>' + (gi>=GROUPS.length ? deskText('补充观察 · ','Supplement · '):'') + esc(DKT.cnt(all.length)) + ' · ' + esc(DKT.up) + ' ' + u + ' · ' + esc(DKT.flat) + ' ' + f + ' · ' + esc(DKT.dn) + ' ' + d + '</span></th></tr>';
       if (g[0] === '债券') { var bl = dkBaText(); if (bl) h += '<tr class="mx-note"><td colspan="' + nc + '">' + esc(bl) + '</td></tr>'; }
       list.forEach(function (x) { any = true;
         var fl = []; if (x.tag) fl.push('<i class="tg tg-' + x.tag + '">' + esc(x.tag === 'div' ? TXT.tagDiv : TXT.tagWeak) + '</i>'); if (x.changed) fl.push('<i class="tg mx-chg">' + esc(DKT.chgT) + '</i>');
@@ -3349,7 +3355,8 @@ function baTrendViews(e) { /* 视角一在 L（观测截止），视角二在 M�
     cur.R = compute();
     cur.M = market(cur.R);
     RK = {};
-    cur.R.forEach(function (x) { RK[x.a.k] = x; });
+    cur.supplement = compute(cnHistories);
+    cur.R.concat(cur.supplement).forEach(function (x) { RK[x.a.k] = x; });
     renderHero(cur.R, cur.M);
     renderGroups(cur.R);
     $('quadSub').textContent = quadSub(cur.R);

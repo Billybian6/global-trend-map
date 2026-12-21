@@ -22,9 +22,8 @@
             <div class="dash-key">${legend}</div>
           </div>
           <div id="dashTiles"></div>
-          <a id="cnStrip" href="#s-china" data-dkgo="s-china"></a>
           <div class="dash-caption"><span>● ${t('状态有变化　 ·　 色块内为趋势度','State changed　 ·　 Trend scores')}</span>
-            <button id="dashFocus" type="button" aria-controls="dashTiles"></button>
+            <a id="cnStrip" href="#s-china" data-dkgo="s-china"></a><button id="dashFocus" type="button" aria-controls="dashTiles"></button>
           </div>
         </div>
         <div class="dk-card dash-side">
@@ -77,14 +76,16 @@
       changes.scrollTop = end ? 0 : changes.scrollTop + changes.clientHeight - 36;
     };
     if (window.ResizeObserver) new ResizeObserver(dashboardScroll).observe(changes);
-    document.querySelector('.dash-main').onclick = e => {
-      const button = e.target.closest('button[data-k]');
-      if (!button) return;
-      dk.lastRow = null;
-      dk.homeTrigger = button;
-      openDrawer(button.dataset.k);
-      $('dclose').focus({preventScroll:true});
-    };
+    document.querySelector('.dash-main').onclick = openHeatTile;
+  }
+
+  function openHeatTile(e) {
+    const button = e.target.closest('button[data-k]');
+    if (!button) return;
+    dk.lastRow = null;
+    dk.homeTrigger = button;
+    openDrawer(button.dataset.k);
+    $('dclose').focus({preventScroll:true});
   }
 
   function dashboardBreadth(M) {
@@ -183,6 +184,12 @@
     return esc(short[a.k] || a.name);
   }
 
+  function heatButton(x,mark,cls,name,inner='') {
+    const a=x.a, score=fS(x.s), stale=x.s!=null && !x.x.upd[N-1];
+    const label=[a.name,TXT.stName[x.lv] || DKT.miss,score,mark && TXT.todayT,stale && DKT.stale].filter(Boolean).join(' · ');
+    return `<button type="button" data-k="${esc(a.k)}" aria-label="${esc(label)}" class="${cls} heat-${x.lv}${mark?' changed':''}">
+      <span>${name}</span>${inner}<b>${score}${stale?'*':''}</b></button>`;
+  }
   function dashboardTiles(R, events) {
     const t = deskText, changed = new Set(events.list.map(e => e.x.a.k));
     const names = {'股票':t('全球股市','Global'),'A股':t('A股','A-share'),'港股':t('港股','HK'),'中概':t('中概','ADR'),'行业':t('美股行业','Sectors'),
@@ -193,16 +200,13 @@
       const rows = R.filter(x => x.a.g === g);
       if (!rows.length) return '';
       return `<div class="dash-group"><strong>${esc(names[g] || g)}</strong>
-        <div style="--cols:${Math.min(rows.length,11)}">${rows.map(x => {
-          const a = x.a, score = fS(x.s), mark = changed.has(a.k), stale = x.s != null && !x.x.upd[N-1];
-          const label = [a.name,TXT.stName[x.lv] || DKT.miss,score,mark && TXT.todayT,stale && DKT.stale].filter(Boolean).join(' · ');
-          return `<button type="button" data-k="${esc(a.k)}" aria-label="${esc(label)}" class="dash-tile heat-${x.lv}${mark?' changed':''}">
-            <span>${dashboardName(a)}</span><b>${score}${stale?'*':''}</b></button>`;
-        }).join('')}</div></div>`;
+        <div style="--cols:${Math.min(rows.length,11)}">${rows.map(x=>heatButton(x,changed.has(x.a.k),'dash-tile',dashboardName(x.a))).join('')}</div></div>`;
     };
     $('dashTiles').innerHTML = groups.map(g => g === 'A股'
       ? '<div class="cn-split">'+chinaGroups.map(groupHTML).join('')+'</div>'
       : chinaGroups.includes(g) ? '' : groupHTML(g)).join('');
+    $('dashTiles').insertAdjacentHTML('beforeend','<div id="cnQuick"></div>');
+    cnHome();
     $('dashFocus').disabled = !changed.size;
     if (!changed.size) dk.highlight = false;
     dashboardHighlight();

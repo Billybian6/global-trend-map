@@ -33,7 +33,7 @@
   });
 
   // Draw only valid consecutive observations. SVG paths stretch; text and hit targets do not.
-  function baPlot(title, dates, series, fmt, phases, zero) {
+  function baPlot(title, dates, series, fmt, phases, zero, highlight) {
     let lo = zero ? 0 : Infinity, hi = zero ? 0 : -Infinity, valid = false;
     for (const s of series) for (const v of s.values) if (baFinite(v)) {
       lo=Math.min(lo,v); hi=Math.max(hi,v); valid=true;
@@ -68,7 +68,16 @@
       svg+='<path class="bv-line bv-'+s.key+'" stroke="'+color+'" d="'+path+'"/>';
       legend+='<span>'+baDot(s.key)+esc(s.label)+'</span>';
     }
-    const ticks=[0,Math.floor(last/2),last].map(i=>'<span>'+dates[i]+'</span>').join('');
+    // Optional comparison marker. Coordinates share the plot's price scale.
+    const marked=highlight>0 && highlight<last && series.every(s=>baFinite(s.values[highlight]));
+    if(marked){
+      const xx=x(highlight);
+      svg+='<path class="bv-base" d="M'+xx+' 0V180"/>';
+      for (const s of series) labels+='<i class="cn-pin" style="background:'+baColors[s.key]+';left:'+xx/10+'%;top:'+y(s.values[highlight])/1.8+'%"></i>';
+    }
+    const middle=marked && highlight/last>.22 && highlight/last<.78 ? highlight : Math.floor(last/2);
+    const ticks=[0,middle,last].map((i,j)=>marked && j===1 ?
+      '<span class="cn-tick" style="left:'+x(i)/10+'%">'+dates[i]+'</span>':'<span>'+dates[i]+'</span>').join('');
     return '<div class="bv-legend">'+legend+'</div><div class="bv-plot" tabindex="0" role="img" aria-label="'+
       esc(title+bt('，左右键查看每日数据',', use arrow keys for daily values'))+'">'+
       '<svg viewBox="0 0 1000 180" preserveAspectRatio="none" aria-hidden="true">'+svg+'</svg>'+

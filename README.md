@@ -1,4 +1,4 @@
-# 全球趋势地图 · 独立工作版 v37
+# 全球趋势地图 · 独立工作版 v38
 
 [打开看板](https://billybian6.github.io/global-trend-map/?lang=zh) · [固定桌面版](https://billybian6.github.io/global-trend-map/?lang=zh&layout=desk) · [版本记录](CHANGELOG.md) · [Driven 交付](handoff/README.md)
 
@@ -15,6 +15,13 @@
 - v33 app.js SHA-256：c0727d59b66acf7a816ad98e101e08c96aea6f0f70d9f8e3096c6bde79a889ca
 - v33 离线基线 SHA-256：68d93b7201758f24252923b787bfbc38fee844bb6ae42b315b4a49ad9edc5e92
 - 如需不改动工作区地另存原版：git show v33-original:index.html > v33.html
+
+## v38 · [中国市场趋势与收益](https://billybian6.github.io/global-trend-map/?lang=zh&v=38#s-china)
+
+- 首页、全球资产矩阵和移动分组加入 300 成长、300 价值、10 年国债 ETF、0–3 年国开债 ETF。与其他资产共用趋势度算法、五档配色、悬停信息、多周期方向和详情抽屉。风格与中债为补充观察，不计入原 48 项方向分布、今日变化、历史分位、观点或回测。
+- 中国市场可从热力图下方「股债对比与归因」进入。左图切换股债、大小盘、成长价值、港股、国债与国开债，标记期末领先者此前的最大落后或最大领先时点；右侧色块为趋势度，不是涨跌幅。下方可切换期初/期末曲线、国债期限走势和 3 年 AAA 企业债利差；逐日估算的收益拆解与美债共用图表及读数操作，久期计入资本利得。明细可展开。
+- 标准区间和年初至今与顶栏双向联动。复合和其他自定义模式只切换本区收益观察期，不改变全局趋势度。曲线悬停、轻触或聚焦后用左右键查看数值。
+- 沿用 2026-12-21 核验的 Wind EDB/WSD 导出及截至 2026-12-18 的 Driven 快照。data/china.json 新增 axis（主表日期）、indexed（首日 100 的衍生序列，沪深300 ETF 仅取末 253 个观测）与 shifts（末 253 期相对末日的收益率差，bp）。不提交原始导出。更新须提供覆盖主表的历史输入；跨市场休市按主表日期取当日或此前最近收盘，不向未来取数，六组端点仍须同日。缺少匹配序列时不画补充色块和比较图。下文旧版本入口及数据结构为历史说明。
 
 ## v37 · [A股、港股与中债](https://billybian6.github.io/global-trend-map/?lang=zh&v=37#s-china)
 

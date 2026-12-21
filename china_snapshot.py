@@ -1,5 +1,6 @@
 """Build the China supplement from local Wind CLI JSON exports, not raw histories for publication."""
 import datetime as dt
+from bisect import bisect_right
 import json
 import math
 from pathlib import Path
@@ -44,7 +45,26 @@ def compile_windows(data, snap, checked):
         periods[key] = dict(start=start,
             returns={k:round((get(c,end)/get(c,start)-1)*100,6) for k,c in PRICES.items()},
             bp=[round((get(c,end)-get(c,start))*100,4) for c in RATES])
+    # Publish derived indices and yield changes, not the raw Wind exports.
+    # Use the last mainland close on or before each board date (also captures
+    # mainland sessions when the US is closed). Never carry the endpoints above.
+    def aligned(code, axis):
+        available = sorted(data[code])
+        values = []
+        for d in axis:
+            i = bisect_right(available, d) - 1
+            if i < 0 or (dt.date.fromisoformat(d)-dt.date.fromisoformat(available[i])).days > 10:
+                raise ValueError(f'Missing history {code} {d}')
+            values.append(get(code, available[i]))
+        return values
+    indexed = {}
+    for key in ['growth','value','cdb','cgb','eq']:
+        values = aligned(PRICES[key], dates if key!='eq' else dates[-253:])
+        indexed[key] = [round(100*x/values[0], 9) for x in values]
+    shifts = [[round(100*(v-get(code,end)), 5) for v in aligned(code,dates[-253:])]
+              for code in RATES]
     return dict(asOf=end,checked=checked,edb=RATES,wsd=PRICES,
+                axis=dates, indexed=indexed, shifts=shifts,
                 yields=[get(c,end) for c in RATES],periods=periods)
 
 

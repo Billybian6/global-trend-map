@@ -85,6 +85,7 @@
     const a = x.c[N-1-custom.n], b = x.c[N-1];
     return a > 0 && b > 0 ? b / a - 1 : null;
   }
+  let selectPreset;
   function renderWinBtns() {
     const controls = $('winBtns'), dialog = $('customDialog');
     document.querySelector('.ctrl .lbl').textContent = deskText('观察','View');
@@ -109,6 +110,11 @@
       paint();
       refresh();
     }
+    selectPreset=key=>{
+      if(key==='ytd') custom=customWindow('ytd');
+      single=key==='ytd'?'custom':key;
+      mixing=false; apply();
+    };
     controls.querySelectorAll('[data-w]').forEach(b => b.onclick = () => {
       if (mixing) mix = toggleKey(mix,b.dataset.w);
       else single = b.dataset.w;

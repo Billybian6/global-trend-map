@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="gtm-version" content="v37">
+<meta name="gtm-version" content="v38">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>全球趋势地图</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -1255,14 +1255,38 @@ html.desk:lang(en) .dash-move b{font-size:13px}
 html.desk .cn-split{display:grid;grid-template-columns:6fr 3.35fr 1.55fr;gap:9px}
 html.desk .cn-split .dash-group:not(:first-child){grid-template-columns:auto minmax(0,1fr);gap:6px}
 html.desk .cn-split .dash-tile span{font-size:clamp(11px,1.06cqw,14px)}
-html.desk #cnMobile{display:none}
+html.desk #cnPocket{display:none}
 html.desk #states{grid-template-columns:repeat(4,minmax(0,1fr))}
-#cnStrip,#cnMobile{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;background:#edf5ff;color:#1a4d88;border-radius:8px;padding:9px 12px;text-decoration:none;font-size:13px;margin-top:9px;font-variant-numeric:tabular-nums}
-#cnStrip:hover,#cnMobile:hover{background:#ddecff}
-#cnMobile{margin:0 0 10px;font-weight:600;justify-content:center}
-@container overview (max-width:980px){
-  #cnStrip{font-size:12px;padding:8px}
-  .cn-extra{display:none}
+#cnQuick,#cnHand{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:center;margin-top:8px}
+.cn-quick-group{display:grid;grid-template-columns:auto 1fr 1fr;align-items:center;gap:4px}
+.cn-quick-group:first-child{grid-template-columns:clamp(53px,calc(5.6cqw - 4px),84px) 1fr 1fr}
+.cn-quick-group strong,.cn-row strong{font-size:13px;font-weight:530}
+.cn-tile{display:flex;min-width:0;gap:2px 6px;align-items:center;justify-content:center;flex-wrap:wrap;line-height:1.3;font-family:inherit;font-size:13px;padding:6px 2px;background:var(--fill);color:var(--fg);border:none;border-radius:6px;cursor:pointer}
+#cnQuick{margin-top:0}
+#cnQuick .cn-tile{flex-direction:column;min-height:var(--tile-h);padding:4px 1px;gap:3px;font-size:clamp(12px,1.12cqw,15px)}
+#cnQuick .cn-tile b{font-size:clamp(13px,1.19cqw,16px)}
+#cnQuick .cn-quick-group:first-child{grid-template-columns:clamp(53px,calc(5.6cqw - 4px),84px) 1fr 1fr}
+#cnQuick .cn-quick-group:last-child{grid-template-columns:auto 1fr 1fr;column-gap:6px}
+html.desk .highlight .cn-tile:not(:hover,:focus){opacity:.28;filter:grayscale(1)}
+.cn-tile b{font:630 15px var(--f-num);letter-spacing:-.02em}
+.cn-tile:is(:hover,.linked,:focus-visible){box-shadow:inset 0 0 0 2px #163960}
+#cnStrip,#cnMobile{color:var(--accent,#205da7);text-decoration:none;font-size:13px;white-space:nowrap}
+#cnStrip:hover,#cnMobile:hover{text-decoration:underline}
+#cnPocket{margin:0 0 16px;text-align:center}
+#cnHand{grid-template-columns:1fr;gap:5px}
+#cnHand .cn-quick-group{grid-template-columns:50px 1fr 1fr;text-align:left}
+#cnHand .cn-tile{min-height:38px}
+html:not(.desk) .heat-f{--fill:var(--lv-f);--fg:var(--lv-f-ink)}
+html:not(.desk) .heat-d{--fill:var(--lv-d);--fg:var(--lv-d-ink)}
+html:not(.desk) .heat-sd{--fill:var(--lv-sd);--fg:var(--lv-sd-ink)}
+html:not(.desk) .heat-u{--fill:var(--lv-u);--fg:var(--lv-u-ink)}
+html:not(.desk) .heat-su{--fill:var(--lv-su);--fg:var(--lv-su-ink)}
+@container overview (max-width:1060px){
+  #cnQuick{gap:6px}
+  #cnQuick .cn-tile{font-size:12px}
+  #cnQuick .cn-tile b{font-size:13px}
+  #cnQuick strong,#cnStrip{font-size:12px}
+
   html.desk .cn-split{gap:4px}
   html.desk .cn-split .dash-group:not(:first-child){gap:3px}
   html.desk .cn-split .dash-group strong{font-size:11px}
@@ -1271,50 +1295,104 @@ html.desk #states{grid-template-columns:repeat(4,minmax(0,1fr))}
   html.desk .cn-split{grid-template-columns:2fr 1fr}
   html.desk .cn-split .dash-group:first-child{grid-column:1/-1}
 }
-#s-china{scroll-margin-top:0;font-variant-numeric:tabular-nums;line-height:1.55}
+html.desk #s-china{scroll-margin-top:0}
+#s-china{font-variant-numeric:tabular-nums;line-height:1.5}
 #s-china .wrap{min-width:0;container:cn / inline-size}
-.cn-head,#cnWindows,.cn-attr{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
-#cnTitle{font-size:23px;letter-spacing:0}
-#cnWindows{background:#edf2f8;border-radius:9px;gap:2px;padding:3px;max-width:100%}
-#cnWindows button{border:none;border-radius:6px;cursor:pointer;font:inherit;color:#405875;background:none;padding:5px 10px;font-size:13px;white-space:nowrap}
-#cnWindows button[aria-pressed=true]{color:#1659af;background:white;box-shadow:0 1px 4px #17395724;font-weight:650}
-#cnBody{font-size:14px;color:#243951}
-#cnBody p{color:#50637c;font-size:13px;line-height:1.65}
-#cnBody .cn-sub{margin:7px 0 12px}
-.cn-cards,.cn-grid,.cn-pairs{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
-.cn-cards{grid-template-columns:repeat(4,minmax(0,1fr))}
-.cn-cards article,.cn-panel{border-radius:12px;padding:14px 16px;border:1px solid #dce5f0;background:#fff}
-.cn-cards article{background:#f6f9fe}
-.cn-cards article:last-child{background:#eaf3ff;border-color:#ccdff8}
-#cnBody h3{margin:0;color:#1b3556;font-size:16px;font-weight:650;letter-spacing:0}
-#cnBody .cn-cards h3{font-size:13px;color:#235ea7}
-.cn-cards strong{display:block;font-size:16px;line-height:1.5;margin:6px 0;text-wrap:pretty}
-.cn-grid{margin:12px 0 18px}
-.cn-panel{position:relative}
-.cn-pairs{gap:0 20px;margin-top:8px}
-.cn-pairs>div{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px;padding:11px 0;border-top:1px solid #e8edf4}
-.cn-pairs b{font-family:var(--f-num);font-size:15px}
-.cn-legend{position:absolute;top:17px;right:16px;font-size:12px;color:#647893}
-.cn-legend b{color:#1861b7}
-.cn-panel svg{display:block;margin:4px auto 0;width:100%;max-width:480px;font:12px var(--f-num);fill:#516782;overflow:visible}
-.cn-panel .cn-point{fill:#175ba9;font-weight:650}
+.cn-head,#cnWindows,.cn-bar,.cn-tabs,.cn-key{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
+#s-china #cnTitle{margin:0}
+#cnWindows,.cn-tabs{justify-content:flex-start;gap:4px}
+.cn-tabs button,#cnWindows button{font-weight:500;padding:5px 10px}
+#cnBody{font-size:14px}
+#cnBody .h2{margin:6px 0}
+html:not(.desk) #cnBody .h2{font-size:clamp(24px,7.4cqw,36px);line-height:1.22}
+#cnBody .h2 span{display:inline-block}
+html.desk .dash-caption{flex-wrap:wrap}
+@container overview (max-width:980px){
+  #cnQuick .cn-quick-group:first-child{grid-template-columns:50px 1fr 1fr}
+}
+#cnBody p,.cn-bar span,.cn-key{color:var(--ink-2);font-size:13px;line-height:1.6}
+#cnBody .cn-sub{margin:6px 0 14px}
+.cn-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.cn-panel{border:1px solid var(--line);border-radius:13px;padding:15px 17px;background:white;min-width:0;container:cnpanel / inline-size;display:flex;flex-direction:column}
+#cnBody h3{font-weight:670;font-size:17px;letter-spacing:0;line-height:1.4}
+.cn-lead{font-size:clamp(15px,3.55cqw,19px);margin:12px 0 10px;line-height:1.45;font-weight:630;text-wrap:pretty}
+#cnBody .bv-metrics{padding:10px 0}
+#cnBody .bv-metrics>div{padding:0 7%;font-size:13px}
+#cnBody .bv-metrics b{font-size:clamp(17px,4.5cqw,24px)}
+#cnBody .bv-metrics+.cn-chart .bv-legend{display:none}
+#cnAttribution .bv-metrics{margin-top:13px}
+.cn-tick{position:absolute;transform:translateX(-50%)}
+@container cnpanel (max-width:525px){.cn-tick{display:none}}
+.cn-pin{position:absolute;width:8px;height:8px;border-radius:50%;border:1.5px solid white;transform:translate(-50%,-50%)}
+.cn-chart{flex:1;display:flex;flex-direction:column}
+#cnBody .bv-plot{height:auto;min-height:clamp(145px,30cqw,185px);flex:1;margin-top:19px;margin-bottom:24px}
+#cnBody .bv-plot svg{position:absolute;inset:0}
+#cnBody .bv-legend{margin:1px 0 0}
+#cnBody .cn-foot{margin-top:10px;font-size:12.5px}
+.cn-map{display:grid;grid-template-rows:repeat(5,1fr);gap:5px;flex:1;margin:10px 0}
+.cn-row{display:grid;align-items:stretch;grid-template-columns:48px repeat(var(--count),minmax(0,1fr));gap:4px}
+.cn-row strong{align-self:center}
+.cn-row .cn-tile{flex-direction:column;min-height:48px;padding:4px;line-height:1.25;font-size:14px}
+.cn-key{justify-content:center;gap:4px 14px;font-size:12px}
+.cn-key i{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--fill);margin-right:4px}
+.cn-cards{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;font-size:13px}
+.cn-cards>div{display:flex;gap:10px;align-items:baseline;padding:9px 13px;border-radius:8px;background:var(--mist);color:var(--ink-2)}
+.cn-cards b{white-space:nowrap;color:var(--ink)}
+#cnBody .cn-curve{margin:6px 28px 26px}
+.cn-curve svg{overflow:visible}
+.cn-curve i,.cn-curve b,.cn-curve span{position:absolute;white-space:nowrap;transform:translateX(-50%);font-style:normal}
+.cn-curve i{width:10px;height:10px;transform:translate(-50%,-50%);border-radius:50%;border:1px solid white}
+.cn-curve b{background:#fffe;padding:0 2px;border-radius:2px;bottom:10px;left:50%;font:600 13px var(--f-num);color:#265b9e}
+.cn-curve b.below{top:10px;bottom:auto}
+.cn-curve span{top:calc(100% + 6px);color:var(--ink-2);font-size:12px}
+#cnBody details{margin-top:12px;border-top:1px solid var(--line);padding-top:12px;overflow-wrap:anywhere}
+#cnBody summary{cursor:pointer;color:var(--accent,#205da7);font-size:14px;font-weight:550}
+#cnBody details p{margin-top:7px}
+@container cnpanel (max-width:490px){
+  .cn-tabs button{font-size:12px;padding:5px 8px}
+  .cn-bar span{font-size:12px}
+  .cn-row .cn-tile{font-size:13px}
+  #cnBody .bv-metrics>div{font-size:12px;padding:0 5%}
+  .cn-row{grid-template-columns:44px repeat(var(--count),minmax(0,1fr))}
+}
+@container cnpanel (max-width:365px){
+  .cn-row .cn-tile{font-size:12px}
+  .cn-row strong{font-size:11px}
+  .cn-tile b{font-size:14px}
+  #cnBody .bv-metrics>div{display:flex;flex-direction:column;justify-content:space-between;position:relative;padding-left:12px!important}
+  #cnBody .bv-metrics .bv-dot{position:absolute;left:2px;top:7px}
+  .cn-key{gap:4px 7px;font-size:11px}
+  .cn-tabs button{padding:6px 7px}
+  .cn-curve b{font-size:11px}
+  #cnBody .cn-curve{margin-inline:20px}
+  #cnBody .bv-metrics>div{font-size:11px;padding:0 4%;text-wrap:balance}
+  #cnBody .bv-metrics b{font-size:clamp(14px,5cqw,17px)}
+  #cnBody .bv-dot{width:8px;margin-right:3px}
+  #cnBody .bv-values span{font-size:10.5px;right:-51px}
+  #cnBody .bv-dates{font-size:10px}
+  #cnBody .bv-dates span:nth-child(2){display:none}
+}
+@container cn (max-width:800px){
+  .cn-grid,.cn-cards{grid-template-columns:1fr;gap:9px}
+  .cn-cards{gap:4px}
+  .cn-panel{padding:12px}
+  #cnWindows button{padding:6px 7px}
+  #cnWindows{gap:3px}
+  #cnBody .cn-sub{font-size:12px}
+  .cn-head #cnWindows{display:grid;grid-template-columns:repeat(6,auto)}
+  #cnWindows button{padding:6px clamp(3px,1.6cqw,8px);font-size:clamp(11px,3.5cqw,13px)}
+  .cn-head{gap:10px;margin-bottom:14px}
+}
 .cn-table{width:100%;border-collapse:collapse;font-size:14px;margin:10px 0}
 .cn-table :is(th,td){text-align:right;padding:9px;border-bottom:1px solid #e3eaf3;font-weight:450}
 .cn-table th:first-child{text-align:left}
 .cn-table thead th{color:#425c7b;background:#f0f5fb;font-size:13px}
 .cn-table td:last-child{color:#1455a2;font-weight:650}
 .cn-table td:nth-child(6){color:#556981;background:#f7f9fc}
-.cn-method{border-top:1px solid #dce5ef;padding-top:10px;overflow-wrap:anywhere}
-.cn-method summary{cursor:pointer;color:#1958a6;font-size:13px}
-.cn-method p{margin-top:7px}
 @container cn (max-width:960px){
-  .cn-cards{grid-template-columns:1fr 1fr}
-  .cn-pairs{font-size:12px;gap:0 10px}
-  .cn-pairs b{font-size:13px}
   .cn-table :is(th,td){padding:7px 4px}
 }
-@container cn (max-width:740px){
-  .cn-grid{grid-template-columns:1fr}
+@container cn (max-width:750px){
   .cn-table,.cn-table :is(tr,td,th){display:block}
   .cn-table thead{display:none}
   .cn-table tbody{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -1326,18 +1404,8 @@ html.desk #states{grid-template-columns:repeat(4,minmax(0,1fr))}
   #cnWindows button{font-size:12px;padding:6px}
 }
 @container cn (max-width:490px){
-  .cn-cards,.cn-table tbody{grid-template-columns:1fr}
-  .cn-cards,.cn-grid{gap:8px}
-  .cn-cards article,.cn-panel{padding:12px}
-  .cn-cards strong{margin:3px 0;font-size:15px}
-  .cn-legend{position:static;text-align:right;margin-top:4px}
-  #cnWindows{width:100%}
-  #cnWindows button{padding-inline:3px}
-  #cnWindows{display:grid;grid-template-columns:repeat(3,1fr)}
-  .cn-pairs>div{display:grid;gap:2px;padding:6px 0}
-  .cn-pairs b{font-size:15px}
+  .cn-table tbody{grid-template-columns:1fr}
 }
-
 html:not(.desk) #s-china{padding-top:32px}
 @media(max-width:1279px){
   html.desk #mxBox .c-t .tg{display:inline-block;max-width:132px;white-space:normal;overflow-wrap:anywhere;margin-block:2px}
@@ -1383,7 +1451,7 @@ html:not(.desk) #s-china{padding-top:32px}
         <div class="today" id="today" aria-live="polite"></div>
       </div>
       <div class="hero-groups">
-        <a href="#s-china" id="cnMobile"></a>
+        <div id="cnPocket"><a href="#s-china" id="cnMobile"></a><div id="cnHand"></div></div>
         <div class="gcards" id="states"></div>
         <div class="scale" id="scaleHero"></div>
       </div>
@@ -1394,7 +1462,7 @@ html:not(.desk) #s-china{padding-top:32px}
 
   <section class="screen" id="s-china" data-screen data-name="A股、港股与中债">
     <div class="wrap">
-      <div class="cn-head"><h2 id="cnTitle"></h2><div id="cnWindows" role="group"></div></div>
+      <div class="cn-head"><p class="eyebrow" id="cnTitle"></p><div id="cnWindows" role="group"></div></div>
       <div id="cnBody"></div>
     </div>
   </section>
@@ -2213,8 +2281,8 @@ html:not(.desk) #s-china{padding-top:32px}
   /* 期：这个资产实际有新收盘价的交易日。休市时脚本沿用前一个收盘价，价格和前一个完全相同就不算新一期；
      缺口：两期之间这个资产出现过空值，或者美股交易日历里缺了日子（相邻日期隔了 4 天以上），那就不跨过去判断连续 */
   var DGAP = D.map(function (d, i) { return i > 0 && days(D[i - 1], d) > 4; });
-  var A = S.assets.map(function (a) {
-    var c0 = CL[a.k] || [], c = a.inv ? c0.map(function (v) { return (v != null && v > 0) ? 1 / v : null; }) : c0;
+  function trendHistory(a, c0) {
+    var c = a.inv ? c0.map(function (v) { return (v != null && v > 0) ? 1 / v : null; }) : c0;
     var lp = new Array(N), rr = new Array(N), sd = new Array(N), last = null, i;
     for (i = 0; i < N; i++) { var v = c[i]; if (v != null && v > 0) last = Math.log(v); lp[i] = last; }
     rr[0] = null;
@@ -2245,7 +2313,7 @@ html:not(.desk) #s-china{padding-top:32px}
     for (i = Math.max(0, L - 251); i <= L; i++) spark.push(c[i]);
     var tail = [20, 15, 10, 5, 0].map(function (b) { var t = L - b, px = z[QX.key][t], py = z[QY.key][t]; return (px == null || py == null) ? null : [px, py]; });
     /* A股、港股指数有自己的休市日，脚本在那几天沿用前一个收盘价，所以价格和前一天完全相同才算沿用；美股上市的资产每个美股交易日都是新一期 */
-    var CARRY = /^\^|\.(SS|SZ|HK)$/.test(a.k);
+    var CARRY = a.supplement || /^\^|\.(SS|SZ|HK)$/.test(a.k);
     var upd = new Array(N), brk = new Array(N), upos = new Array(N), ul = [], lastU = -1, gapSince = false;
     for (i = 0; i < N; i++) {
       upd[i] = false; brk[i] = false; upos[i] = -1;
@@ -2258,7 +2326,8 @@ html:not(.desk) #s-china{padding-top:32px}
       st: { r: r, dd: (hi && c[L] != null) ? c[L] / hi - 1 : null, r2: (k > 60 && cxx > 0 && cyy > 0) ? (cxy * cxy) / (cxx * cyy) : null, spark: spark },
       q: tail[4] ? { x: tail[4][0], y: tail[4][1], tail: tail } : null
     };
-  });
+  }
+  var A = S.assets.map(a=>trendHistory(a, CL[a.k] || []));
 
   var MONTHS = (function () {
     var out = [];
@@ -2609,6 +2678,7 @@ html:not(.desk) #s-china{padding-top:32px}
     const a = x.c[N-1-custom.n], b = x.c[N-1];
     return a > 0 && b > 0 ? b / a - 1 : null;
   }
+  let selectPreset;
   function renderWinBtns() {
     const controls = $('winBtns'), dialog = $('customDialog');
     document.querySelector('.ctrl .lbl').textContent = deskText('观察','View');
@@ -2633,6 +2703,11 @@ html:not(.desk) #s-china{padding-top:32px}
       paint();
       refresh();
     }
+    selectPreset=key=>{
+      if(key==='ytd') custom=customWindow('ytd');
+      single=key==='ytd'?'custom':key;
+      mixing=false; apply();
+    };
     controls.querySelectorAll('[data-w]').forEach(b => b.onclick = () => {
       if (mixing) mix = toggleKey(mix,b.dataset.w);
       else single = b.dataset.w;
@@ -2742,8 +2817,8 @@ html:not(.desk) #s-china{padding-top:32px}
   }
 
   /* ---------- 按选中的窗口算趋势度 ---------- */
-  function compute() {
-    return A.map(function (x) {
+  function compute(universe=A) {
+    return universe.map(function (x) {
       var ser = windowSeries(x,sel), i;
       var s = ser[N - 1], dir = dir3(s), dirP = dir3(ser[N - 2]), n = 0;
       i = N - 1;
@@ -2980,9 +3055,11 @@ html:not(.desk) #s-china{padding-top:32px}
     var known = COLS1.concat(COLS2).reduce(function (a, c) { return a.concat(c); }, []);
     var extra = GROUPS.filter(function (g) { return known.indexOf(g[0]) < 0; }).map(function (g) { return [g[0]]; });
     $('g1Head').textContent = groupsHead(R, ['股票', ...chinaGroups]);
-    $('cols').innerHTML = colsHtml(R, COLS1, maxAbs);
+    const rows=R.concat(cur.supplement);
+    const scale=Math.max(maxAbs,...cur.supplement.map(x=>Math.abs(x.s)));
+    $('cols').innerHTML = colsHtml(rows,[COLS1[0],COLS1[1].concat(cnExtraGroups)],scale);
     $('g2Head').textContent = groupsHead(R, ['行业', '债券', '商品', '外汇']);
-    $('cols2').innerHTML = colsHtml(R, COLS2.concat(extra), maxAbs);
+    $('cols2').innerHTML = colsHtml(R, COLS2.concat(extra), scale);
     $('groupsNote').textContent = TXT.groupsNote;
     $('cyNote').textContent = TXT.cyLegend + ' ' + TXT.durNote;
   }
@@ -3971,7 +4048,7 @@ html:not(.desk) #s-china{padding-top:32px}
     if (!drK) return;
     hideBondTip();
     drK = null;
-    if (DESK && dk.homeTrigger) {
+    if (dk.homeTrigger) {
       dk.homeTrigger.focus({preventScroll:true});
       dk.homeTrigger = null;
     }
@@ -4014,6 +4091,7 @@ html:not(.desk) #s-china{padding-top:32px}
     }).join('') + '</div>');
     if (BXD && hasOwn(BXD.by, a.k)) out.push('<details class="bmeth ba-history"><summary>' +
       bt('趋势度与历史信号', 'Trend scores and past signals') + '</summary>' + bondDrawerHtml(a.k) + '</details>');
+    if (a.supplement) out.push('<p class="dnote">'+deskText('Wind · 走势按首日 100 归一化。补充观察，不计入全球统计与回测。','Wind · Rebased to 100. Supplement only, outside global totals and tests.')+'</p>');
     out.push('<p class="dnote">' + TXT.dNote + '</p>');
     return out.join('');
   }
@@ -4751,7 +4829,7 @@ function baTrendViews(e) { /* 视角一在 L（观测截止），视角二在 M�
   });
 
   // Draw only valid consecutive observations. SVG paths stretch; text and hit targets do not.
-  function baPlot(title, dates, series, fmt, phases, zero) {
+  function baPlot(title, dates, series, fmt, phases, zero, highlight) {
     let lo = zero ? 0 : Infinity, hi = zero ? 0 : -Infinity, valid = false;
     for (const s of series) for (const v of s.values) if (baFinite(v)) {
       lo=Math.min(lo,v); hi=Math.max(hi,v); valid=true;
@@ -4786,7 +4864,16 @@ function baTrendViews(e) { /* 视角一在 L（观测截止），视角二在 M�
       svg+='<path class="bv-line bv-'+s.key+'" stroke="'+color+'" d="'+path+'"/>';
       legend+='<span>'+baDot(s.key)+esc(s.label)+'</span>';
     }
-    const ticks=[0,Math.floor(last/2),last].map(i=>'<span>'+dates[i]+'</span>').join('');
+    // Optional comparison marker. Coordinates share the plot's price scale.
+    const marked=highlight>0 && highlight<last && series.every(s=>baFinite(s.values[highlight]));
+    if(marked){
+      const xx=x(highlight);
+      svg+='<path class="bv-base" d="M'+xx+' 0V180"/>';
+      for (const s of series) labels+='<i class="cn-pin" style="background:'+baColors[s.key]+';left:'+xx/10+'%;top:'+y(s.values[highlight])/1.8+'%"></i>';
+    }
+    const middle=marked && highlight/last>.22 && highlight/last<.78 ? highlight : Math.floor(last/2);
+    const ticks=[0,middle,last].map((i,j)=>marked && j===1 ?
+      '<span class="cn-tick" style="left:'+x(i)/10+'%">'+dates[i]+'</span>':'<span>'+dates[i]+'</span>').join('');
     return '<div class="bv-legend">'+legend+'</div><div class="bv-plot" tabindex="0" role="img" aria-label="'+
       esc(title+bt('，左右键查看每日数据',', use arrow keys for daily values'))+'">'+
       '<svg viewBox="0 0 1000 180" preserveAspectRatio="none" aria-hidden="true">'+svg+'</svg>'+
@@ -5108,7 +5195,7 @@ function baTrendViews(e) { /* 视角一在 L（观测截止），视角二在 M�
       return '<div class="dk-grp" data-gi="' + gi + '"><button class="dk-gh" type="button" aria-expanded="true">' + DK_ICON[gi] + '<span>' + esc(g[0]) + '</span><i class="dk-car" aria-hidden="true"></i></button><ul class="dk-ul">' +
         g[1].map(function (it) {
           return '<li data-t="' + it[1] + '"><div class="dk-row"><a class="dk-it" href="#' + it[1] + '" data-t="' + it[1] + '">' + esc(it[0]) + '</a>' + (it[1] === 's-matrix' ? '<button class="dk-sub" type="button" aria-expanded="false" aria-label="' + esc(DKT.sub) + '"><i class="dk-car" aria-hidden="true"></i></button>' : '') + '</div>' +
-            (it[1] === 's-matrix' ? '<ul class="dk-subl" hidden>' + GROUPS.map(function (gg, ii) { return '<li><a class="dk-it dk-si" href="#dk-g-' + ii + '" data-t="dk-g-' + ii + '">' + esc(gName(gg[0])) + '</a></li>'; }).join('') + '</ul>' : '') + '</li>';
+            (it[1] === 's-matrix' ? '<ul class="dk-subl" hidden>' + cnMatrixGroups.map(function (gg, ii) { return '<li><a class="dk-it dk-si" href="#dk-g-' + ii + '" data-t="dk-g-' + ii + '">' + esc(gName(gg[0])) + '</a></li>'; }).join('') + '</ul>' : '') + '</li>';
         }).join('') + '</ul></div>'; }).join(''));
     toc.setAttribute('aria-label', DKT.toc);
     var bar = dkMk('div', 'dkBar', null, '<button class="dk-tog" id="dkTog" type="button" aria-expanded="true" aria-controls="dkToc" aria-label="' + esc(DKT.tocHide) + '"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>' +
@@ -5202,7 +5289,7 @@ function baTrendViews(e) { /* 视角一在 L（观测截止），视角二在 M�
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && dk.lastRow) { var r = document.querySelector('#mxBox tr[data-k="' + dk.lastRow + '"]'); if (r) setTimeout(function () { try { r.focus({ preventScroll: true }); } catch (x) { r.focus(); } }, 0); } });
   }
     // Independent, date-locked supplement. Never add yields or ETF proxies to the 48 trend scores.
-  const cnData = S.china || {"asOf": "2026-12-18", "checked": "2026-12-21T14:58:20+08:00", "edb": ["M0048266", "M0048268", "M0048269", "M0048271", "M0048274", "M1005929"], "wsd": {"large": "000300.SH", "small": "000852.SH", "growth": "000918.CSI", "value": "000919.CSI", "cdb": "159650.SZ", "cgb": "511260.SH", "eq": "510300.SH"}, "yields": [1.0469, 1.0931, 1.2498, 1.5058, 1.9675, 1.6371], "periods": {"1w": {"start": "2026-12-11", "returns": {"large": 0.023683, "small": -0.093746, "growth": 1.119696, "value": -0.595504, "cdb": 0.045359, "cgb": 0.146219, "eq": 0.27047}, "bp": [-6.56, -4.14, -1.3, -1.02, -0.98, 4.17]}, "1m": {"start": "2026-11-18", "returns": {"large": 0.173941, "small": 1.277661, "growth": 1.950507, "value": -1.877039, "cdb": 0.111157, "cgb": 0.773933, "eq": 0.492854}, "bp": [-12.86, -15.44, -8.47, -8.22, -8.75, -4.85]}, "3m": {"start": "2026-09-21", "returns": {"large": -12.09079, "small": -21.06754, "growth": -21.205279, "value": 0.824529, "cdb": 0.437134, "cgb": 1.650378, "eq": -11.501736}, "bp": [-18.14, -19.19, -15.67, -17.7, -15.25, 0.93]}, "6m": {"start": "2026-06-22", "returns": {"large": -21.12716, "small": -30.855142, "growth": -33.262394, "value": 2.913599, "cdb": 0.79424, "cgb": 2.662405, "eq": -19.897859}, "bp": [-11.98, -19.48, -19.59, -23.11, -25.36, -1.76]}, "12m": {"start": "2025-12-17", "returns": {"large": -12.864519, "small": -15.895471, "growth": -18.991211, "value": -3.137428, "cdb": 1.717108, "cgb": 4.623214, "eq": -10.961643}, "bp": [-33.28, -32.07, -37.44, -32.8, -27.57, -26.33]}, "ytd": {"start": "2025-12-31", "returns": {"large": -13.806733, "small": -19.289934, "growth": -19.52004, "value": -4.000497, "cdb": 1.640368, "cgb": 4.819969, "eq": -11.97323}, "bp": [-29.03, -28.59, -38.05, -34.19, -29.78, -23.27]}}};
+  const cnData = S.china || {"asOf": "2026-12-18", "checked": "2026-12-21T14:58:20+08:00", "edb": ["M0048266", "M0048268", "M0048269", "M0048271", "M0048274", "M1005929"], "wsd": {"large": "000300.SH", "small": "000852.SH", "growth": "000918.CSI", "value": "000919.CSI", "cdb": "159650.SZ", "cgb": "511260.SH", "eq": "510300.SH"}, "axis": ["2022-12-13", "2022-12-14", "2022-12-15", "2022-12-16", "2022-12-19", "2022-12-20", "2022-12-21", "2022-12-22", "2022-12-23", "2022-12-27", "2022-12-28", "2022-12-29", "2022-12-30", "2023-01-03", "2023-01-04", "2023-01-05", "2023-01-06", "2023-01-09", "2023-01-10", "2023-01-11", "2023-01-12", "2023-01-13", "2023-01-17", "2023-01-18", "2023-01-19", "2023-01-20", "2023-01-23", "2023-01-24", "2023-01-25", "2023-01-26", "2023-01-27", "2023-01-30", "2023-01-31", "2023-02-01", "2023-02-02", "2023-02-03", "2023-02-06", "2023-02-07", "2023-02-08", "2023-02-09", "2023-02-10", "2023-02-13", "2023-02-14", "2023-02-15", "2023-02-16", "2023-02-17", "2023-02-21", "2023-02-22", "2023-02-23", "2023-02-24", "2023-02-27", "2023-02-28", "2023-03-01", "2023-03-02", "2023-03-03", "2023-03-06", "2023-03-07", "2023-03-08", "2023-03-09", "2023-03-10", "2023-03-13", "2023-03-14", "2023-03-15", "2023-03-16", "2023-03-17", "2023-03-20", "2023-03-21", "2023-03-22", "2023-03-23", "2023-03-24", "2023-03-27", "2023-03-28", "2023-03-29", "2023-03-30", "2023-03-31", "2023-04-03", "2023-04-04", "2023-04-05", "2023-04-06", "2023-04-10", "2023-04-11", "2023-04-12", "2023-04-13", "2023-04-14", "2023-04-17", "2023-04-18", "2023-04-19", "2023-04-20", "2023-04-21", "2023-04-24", "2023-04-25", "2023-04-26", "2023-04-27", "2023-04-28", "2023-05-01", "2023-05-02", "2023-05-03", "2023-05-04", "2023-05-05", "2023-05-08", "2023-05-09", "2023-05-10", "2023-05-11", "2023-05-12", "2023-05-15", "2023-05-16", "2023-05-17", "2023-05-18", "2023-05-19", "2023-05-22", "2023-05-23", "2023-05-24", "2023-05-25", "2023-05-26", "2023-05-30", "2023-05-31", "2023-06-01", "2023-06-02", "2023-06-05", "2023-06-06", "2023-06-07", "2023-06-08", "2023-06-09", "2023-06-12", "2023-06-13", "2023-06-14", "2023-06-15", "2023-06-16", "2023-06-20", "2023-06-21", "2023-06-22", "2023-06-23", "2023-06-26", "2023-06-27", "2023-06-28", "2023-06-29", "2023-06-30", "2023-07-03", "2023-07-05", "2023-07-06", "2023-07-07", "2023-07-10", "2023-07-11", "2023-07-12", "2023-07-13", "2023-07-14", "2023-07-17", "2023-07-18", "2023-07-19", "2023-07-20", "2023-07-21", "2023-07-24", "2023-07-25", "2023-07-26", "2023-07-27", "2023-07-28", "2023-07-31", "2023-08-01", "2023-08-02", "2023-08-03", "2023-08-04", "2023-08-07", "2023-08-08", "2023-08-09", "2023-08-10", "2023-08-11", "2023-08-14", "2023-08-15", "2023-08-16", "2023-08-17", "2023-08-18", "2023-08-21", "2023-08-22", "2023-08-23", "2023-08-24", "2023-08-25", "2023-08-28", "2023-08-29", "2023-08-30", "2023-08-31", "2023-09-01", "2023-09-05", "2023-09-06", "2023-09-07", "2023-09-08", "2023-09-11", "2023-09-12", "2023-09-13", "2023-09-14", "2023-09-15", "2023-09-18", "2023-09-19", "2023-09-20", "2023-09-21", "2023-09-22", "2023-09-25", "2023-09-26", "2023-09-27", "2023-09-28", "2023-09-29", "2023-10-02", "2023-10-03", "2023-10-04", "2023-10-05", "2023-10-06", "2023-10-09", "2023-10-10", "2023-10-11", "2023-10-12", "2023-10-13", "2023-10-16", "2023-10-17", "2023-10-18", "2023-10-19", "2023-10-20", "2023-10-23", "2023-10-24", "2023-10-25", "2023-10-26", "2023-10-27", "2023-10-30", "2023-10-31", "2023-11-01", "2023-11-02", "2023-11-03", "2023-11-06", "2023-11-07", "2023-11-08", "2023-11-09", "2023-11-10", "2023-11-13", "2023-11-14", "2023-11-15", "2023-11-16", "2023-11-17", "2023-11-20", "2023-11-21", "2023-11-22", "2023-11-24", "2023-11-27", "2023-11-28", "2023-11-29", "2023-11-30", "2023-12-01", "2023-12-04", "2023-12-05", "2023-12-06", "2023-12-07", "2023-12-08", "2023-12-11", "2023-12-12", "2023-12-13", "2023-12-14", "2023-12-15", "2023-12-18", "2023-12-19", "2023-12-20", "2023-12-21", "2023-12-22", "2023-12-26", "2023-12-27", "2023-12-28", "2023-12-29", "2024-01-02", "2024-01-03", "2024-01-04", "2024-01-05", "2024-01-08", "2024-01-09", "2024-01-10", "2024-01-11", "2024-01-12", "2024-01-16", "2024-01-17", "2024-01-18", "2024-01-19", "2024-01-22", "2024-01-23", "2024-01-24", "2024-01-25", "2024-01-26", "2024-01-29", "2024-01-30", "2024-01-31", "2024-02-01", "2024-02-02", "2024-02-05", "2024-02-06", "2024-02-07", "2024-02-08", "2024-02-09", "2024-02-12", "2024-02-13", "2024-02-14", "2024-02-15", "2024-02-16", "2024-02-20", "2024-02-21", "2024-02-22", "2024-02-23", "2024-02-26", "2024-02-27", "2024-02-28", "2024-02-29", "2024-03-01", "2024-03-04", "2024-03-05", "2024-03-06", "2024-03-07", "2024-03-08", "2024-03-11", "2024-03-12", "2024-03-13", "2024-03-14", "2024-03-15", "2024-03-18", "2024-03-19", "2024-03-20", "2024-03-21", "2024-03-22", "2024-03-25", "2024-03-26", "2024-03-27", "2024-03-28", "2024-04-01", "2024-04-02", "2024-04-03", "2024-04-04", "2024-04-05", "2024-04-08", "2024-04-09", "2024-04-10", "2024-04-11", "2024-04-12", "2024-04-15", "2024-04-16", "2024-04-17", "2024-04-18", "2024-04-19", "2024-04-22", "2024-04-23", "2024-04-24", "2024-04-25", "2024-04-26", "2024-04-29", "2024-04-30", "2024-05-01", "2024-05-02", "2024-05-03", "2024-05-06", "2024-05-07", "2024-05-08", "2024-05-09", "2024-05-10", "2024-05-13", "2024-05-14", "2024-05-15", "2024-05-16", "2024-05-17", "2024-05-20", "2024-05-21", "2024-05-22", "2024-05-23", "2024-05-24", "2024-05-28", "2024-05-29", "2024-05-30", "2024-05-31", "2024-06-03", "2024-06-04", "2024-06-05", "2024-06-06", "2024-06-07", "2024-06-10", "2024-06-11", "2024-06-12", "2024-06-13", "2024-06-14", "2024-06-17", "2024-06-18", "2024-06-20", "2024-06-21", "2024-06-24", "2024-06-25", "2024-06-26", "2024-06-27", "2024-06-28", "2024-07-01", "2024-07-02", "2024-07-03", "2024-07-05", "2024-07-08", "2024-07-09", "2024-07-10", "2024-07-11", "2024-07-12", "2024-07-15", "2024-07-16", "2024-07-17", "2024-07-18", "2024-07-19", "2024-07-22", "2024-07-23", "2024-07-24", "2024-07-25", "2024-07-26", "2024-07-29", "2024-07-30", "2024-07-31", "2024-08-01", "2024-08-02", "2024-08-05", "2024-08-06", "2024-08-07", "2024-08-08", "2024-08-09", "2024-08-12", "2024-08-13", "2024-08-14", "2024-08-15", "2024-08-16", "2024-08-19", "2024-08-20", "2024-08-21", "2024-08-22", "2024-08-23", "2024-08-26", "2024-08-27", "2024-08-28", "2024-08-29", "2024-08-30", "2024-09-03", "2024-09-04", "2024-09-05", "2024-09-06", "2024-09-09", "2024-09-10", "2024-09-11", "2024-09-12", "2024-09-13", "2024-09-16", "2024-09-17", "2024-09-18", "2024-09-19", "2024-09-20", "2024-09-23", "2024-09-24", "2024-09-25", "2024-09-26", "2024-09-27", "2024-09-30", "2024-10-01", "2024-10-02", "2024-10-03", "2024-10-04", "2024-10-07", "2024-10-08", "2024-10-09", "2024-10-10", "2024-10-11", "2024-10-14", "2024-10-15", "2024-10-16", "2024-10-17", "2024-10-18", "2024-10-21", "2024-10-22", "2024-10-23", "2024-10-24", "2024-10-25", "2024-10-28", "2024-10-29", "2024-10-30", "2024-10-31", "2024-11-01", "2024-11-04", "2024-11-05", "2024-11-06", "2024-11-07", "2024-11-08", "2024-11-11", "2024-11-12", "2024-11-13", "2024-11-14", "2024-11-15", "2024-11-18", "2024-11-19", "2024-11-20", "2024-11-21", "2024-11-22", "2024-11-25", "2024-11-26", "2024-11-27", "2024-11-29", "2024-12-02", "2024-12-03", "2024-12-04", "2024-12-05", "2024-12-06", "2024-12-09", "2024-12-10", "2024-12-11", "2024-12-12", "2024-12-13", "2024-12-16", "2024-12-17", "2024-12-18", "2024-12-19", "2024-12-20", "2024-12-23", "2024-12-24", "2024-12-26", "2024-12-27", "2024-12-30", "2024-12-31", "2025-01-02", "2025-01-03", "2025-01-06", "2025-01-07", "2025-01-08", "2025-01-10", "2025-01-13", "2025-01-14", "2025-01-15", "2025-01-16", "2025-01-17", "2025-01-21", "2025-01-22", "2025-01-23", "2025-01-24", "2025-01-27", "2025-01-28", "2025-01-29", "2025-01-30", "2025-01-31", "2025-02-03", "2025-02-04", "2025-02-05", "2025-02-06", "2025-02-07", "2025-02-10", "2025-02-11", "2025-02-12", "2025-02-13", "2025-02-14", "2025-02-18", "2025-02-19", "2025-02-20", "2025-02-21", "2025-02-24", "2025-02-25", "2025-02-26", "2025-02-27", "2025-02-28", "2025-03-03", "2025-03-04", "2025-03-05", "2025-03-06", "2025-03-07", "2025-03-10", "2025-03-11", "2025-03-12", "2025-03-13", "2025-03-14", "2025-03-17", "2025-03-18", "2025-03-19", "2025-03-20", "2025-03-21", "2025-03-24", "2025-03-25", "2025-03-26", "2025-03-27", "2025-03-28", "2025-03-31", "2025-04-01", "2025-04-02", "2025-04-03", "2025-04-04", "2025-04-07", "2025-04-08", "2025-04-09", "2025-04-10", "2025-04-11", "2025-04-14", "2025-04-15", "2025-04-16", "2025-04-17", "2025-04-21", "2025-04-22", "2025-04-23", "2025-04-24", "2025-04-25", "2025-04-28", "2025-04-29", "2025-04-30", "2025-05-01", "2025-05-02", "2025-05-05", "2025-05-06", "2025-05-07", "2025-05-08", "2025-05-09", "2025-05-12", "2025-05-13", "2025-05-14", "2025-05-15", "2025-05-16", "2025-05-19", "2025-05-20", "2025-05-21", "2025-05-22", "2025-05-23", "2025-05-27", "2025-05-28", "2025-05-29", "2025-05-30", "2025-06-02", "2025-06-03", "2025-06-04", "2025-06-05", "2025-06-06", "2025-06-09", "2025-06-10", "2025-06-11", "2025-06-12", "2025-06-13", "2025-06-16", "2025-06-17", "2025-06-18", "2025-06-20", "2025-06-23", "2025-06-24", "2025-06-25", "2025-06-26", "2025-06-27", "2025-06-30", "2025-07-01", "2025-07-02", "2025-07-03", "2025-07-07", "2025-07-08", "2025-07-09", "2025-07-10", "2025-07-11", "2025-07-14", "2025-07-15", "2025-07-16", "2025-07-17", "2025-07-18", "2025-07-21", "2025-07-22", "2025-07-23", "2025-07-24", "2025-07-25", "2025-07-28", "2025-07-29", "2025-07-30", "2025-07-31", "2025-08-01", "2025-08-04", "2025-08-05", "2025-08-06", "2025-08-07", "2025-08-08", "2025-08-11", "2025-08-12", "2025-08-13", "2025-08-14", "2025-08-15", "2025-08-18", "2025-08-19", "2025-08-20", "2025-08-21", "2025-08-22", "2025-08-25", "2025-08-26", "2025-08-27", "2025-08-28", "2025-08-29", "2025-09-02", "2025-09-03", "2025-09-04", "2025-09-05", "2025-09-08", "2025-09-09", "2025-09-10", "2025-09-11", "2025-09-12", "2025-09-15", "2025-09-16", "2025-09-17", "2025-09-18", "2025-09-19", "2025-09-22", "2025-09-23", "2025-09-24", "2025-09-25", "2025-09-26", "2025-09-29", "2025-09-30", "2025-10-01", "2025-10-02", "2025-10-03", "2025-10-06", "2025-10-07", "2025-10-08", "2025-10-09", "2025-10-10", "2025-10-13", "2025-10-14", "2025-10-15", "2025-10-16", "2025-10-17", "2025-10-20", "2025-10-21", "2025-10-22", "2025-10-23", "2025-10-24", "2025-10-27", "2025-10-28", "2025-10-29", "2025-10-30", "2025-10-31", "2025-11-03", "2025-11-04", "2025-11-05", "2025-11-06", "2025-11-07", "2025-11-10", "2025-11-11", "2025-11-12", "2025-11-13", "2025-11-14", "2025-11-17", "2025-11-18", "2025-11-19", "2025-11-20", "2025-11-21", "2025-11-24", "2025-11-25", "2025-11-26", "2025-11-28", "2025-12-01", "2025-12-02", "2025-12-03", "2025-12-04", "2025-12-05", "2025-12-08", "2025-12-09", "2025-12-10", "2025-12-11", "2025-12-12", "2025-12-15", "2025-12-16", "2025-12-17", "2025-12-18", "2025-12-19", "2025-12-22", "2025-12-23", "2025-12-24", "2025-12-26", "2025-12-29", "2025-12-30", "2025-12-31", "2026-01-02", "2026-01-05", "2026-01-06", "2026-01-07", "2026-01-08", "2026-01-09", "2026-01-12", "2026-01-13", "2026-01-14", "2026-01-15", "2026-01-16", "2026-01-20", "2026-01-21", "2026-01-22", "2026-01-23", "2026-01-26", "2026-01-27", "2026-01-28", "2026-01-29", "2026-01-30", "2026-02-02", "2026-02-03", "2026-02-04", "2026-02-05", "2026-02-06", "2026-02-09", "2026-02-10", "2026-02-11", "2026-02-12", "2026-02-13", "2026-02-17", "2026-02-18", "2026-02-19", "2026-02-20", "2026-02-23", "2026-02-24", "2026-02-25", "2026-02-26", "2026-02-27", "2026-03-02", "2026-03-03", "2026-03-04", "2026-03-05", "2026-03-06", "2026-03-09", "2026-03-10", "2026-03-11", "2026-03-12", "2026-03-13", "2026-03-16", "2026-03-17", "2026-03-18", "2026-03-19", "2026-03-20", "2026-03-23", "2026-03-24", "2026-03-25", "2026-03-26", "2026-03-27", "2026-03-30", "2026-03-31", "2026-04-01", "2026-04-02", "2026-04-06", "2026-04-07", "2026-04-08", "2026-04-09", "2026-04-10", "2026-04-13", "2026-04-14", "2026-04-15", "2026-04-16", "2026-04-17", "2026-04-20", "2026-04-21", "2026-04-22", "2026-04-23", "2026-04-24", "2026-04-27", "2026-04-28", "2026-04-29", "2026-04-30", "2026-05-01", "2026-05-04", "2026-05-05", "2026-05-06", "2026-05-07", "2026-05-08", "2026-05-11", "2026-05-12", "2026-05-13", "2026-05-14", "2026-05-15", "2026-05-18", "2026-05-19", "2026-05-20", "2026-05-21", "2026-05-22", "2026-05-26", "2026-05-27", "2026-05-28", "2026-05-29", "2026-06-01", "2026-06-02", "2026-06-03", "2026-06-04", "2026-06-05", "2026-06-08", "2026-06-09", "2026-06-10", "2026-06-11", "2026-06-12", "2026-06-15", "2026-06-16", "2026-06-17", "2026-06-18", "2026-06-22", "2026-06-23", "2026-06-24", "2026-06-25", "2026-06-26", "2026-06-29", "2026-06-30", "2026-07-01", "2026-07-02", "2026-07-06", "2026-07-07", "2026-07-08", "2026-07-09", "2026-07-10", "2026-07-13", "2026-07-14", "2026-07-15", "2026-07-16", "2026-07-17", "2026-07-20", "2026-07-21", "2026-07-22", "2026-07-23", "2026-07-24", "2026-07-27", "2026-07-28", "2026-07-29", "2026-07-30", "2026-07-31", "2026-08-03", "2026-08-04", "2026-08-05", "2026-08-06", "2026-08-07", "2026-08-10", "2026-08-11", "2026-08-12", "2026-08-13", "2026-08-14", "2026-08-17", "2026-08-18", "2026-08-19", "2026-08-20", "2026-08-21", "2026-08-24", "2026-08-25", "2026-08-26", "2026-08-27", "2026-08-28", "2026-08-31", "2026-09-01", "2026-09-02", "2026-09-03", "2026-09-04", "2026-09-08", "2026-09-09", "2026-09-10", "2026-09-11", "2026-09-14", "2026-09-15", "2026-09-16", "2026-09-17", "2026-09-18", "2026-09-21", "2026-09-22", "2026-09-23", "2026-09-24", "2026-09-25", "2026-09-28", "2026-09-29", "2026-09-30", "2026-10-01", "2026-10-02", "2026-10-05", "2026-10-06", "2026-10-07", "2026-10-08", "2026-10-09", "2026-10-12", "2026-10-13", "2026-10-14", "2026-10-15", "2026-10-16", "2026-10-19", "2026-10-20", "2026-10-21", "2026-10-22", "2026-10-23", "2026-10-26", "2026-10-27", "2026-10-28", "2026-10-29", "2026-10-30", "2026-11-02", "2026-11-03", "2026-11-04", "2026-11-05", "2026-11-06", "2026-11-09", "2026-11-10", "2026-11-11", "2026-11-12", "2026-11-13", "2026-11-16", "2026-11-17", "2026-11-18", "2026-11-19", "2026-11-20", "2026-11-23", "2026-11-24", "2026-11-25", "2026-11-27", "2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-07", "2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11", "2026-12-14", "2026-12-15", "2026-12-16", "2026-12-17", "2026-12-18"], "indexed": {"growth": [100.0, 99.853349673, 100.756962892, 100.002190383, 98.844591969, 97.348590452, 96.950445198, 96.363916834, 95.816087947, 98.728157181, 97.964613008, 97.838600105, 97.714194023, 98.13395741, 96.910244265, 99.612324414, 100.813033467, 101.585572193, 102.591079782, 101.788327542, 102.290446105, 103.441675995, 106.039466739, 105.851233572, 106.812483662, 107.83789517, 107.83789517, 107.83789517, 107.83789517, 107.83789517, 107.83789517, 108.900841057, 107.57692952, 109.068536086, 108.773223358, 107.58923295, 106.241790494, 105.928541343, 105.497672044, 107.092467758, 106.088648041, 107.238232611, 107.060580556, 106.5400109, 105.058245863, 103.090864097, 105.081251981, 103.985359161, 104.390703705, 103.092926826, 102.347191423, 102.854322945, 103.65269847, 102.877831575, 102.917309134, 103.169981315, 101.388804433, 100.867266227, 100.620958517, 99.727944647, 99.977202586, 99.226192837, 98.911077503, 97.057885432, 96.972849518, 97.14759592, 98.73078321, 98.848764031, 99.875172457, 100.278203016, 100.395679299, 99.520216865, 100.348548569, 101.363996973, 101.643409664, 103.018881328, 101.987998927, 101.987998927, 102.50110588, 102.764762399, 102.737148573, 102.090144553, 100.901943583, 102.03281162, 102.840781471, 102.762600384, 101.570871701, 100.412523571, 98.328751595, 96.131663241, 94.425476093, 95.689730581, 95.937839632, 96.340454808, 96.340454808, 96.340454808, 96.340454808, 95.033014712, 94.28473433, 95.021971613, 94.328108381, 94.561454126, 94.782340419, 93.272762983, 95.3089159, 95.075381713, 94.765129395, 94.011850238, 94.203096448, 94.602228489, 93.461320351, 92.920865011, 92.544550647, 91.852298289, 90.946521028, 89.745347963, 90.367998404, 91.968846547, 90.857985768, 89.429523439, 88.160351226, 88.358622469, 89.080855321, 89.749153273, 90.246447319, 90.225009523, 93.163772662, 94.062863276, 93.254630012, 91.415074649, 91.415074649, 91.415074649, 90.856220899, 91.37912075, 91.330942445, 90.739447726, 91.702811202, 92.699784198, 92.339985851, 91.298763463, 90.315177945, 91.646708207, 92.251795056, 91.798604513, 93.408074378, 92.832153468, 91.802036992, 91.782230333, 91.146707083, 90.841725058, 90.483482877, 89.544515532, 91.985755659, 92.052129749, 91.696013111, 93.080596852, 93.954189052, 93.612550018, 93.147751051, 94.104304278, 94.598082768, 93.934734961, 93.774269616, 93.518254111, 93.95096933, 91.886914858, 90.725573947, 89.887179852, 89.007340702, 89.606448067, 88.504219143, 87.078974509, 87.189160321, 85.316313561, 86.641222016, 85.888117117, 86.718258269, 88.585666556, 88.942109421, 88.410610136, 88.885868641, 89.740675415, 89.366170498, 87.479770107, 86.724957073, 87.218389074, 87.037898234, 86.316139526, 85.789146636, 85.253211875, 85.870630522, 85.357515464, 84.669451378, 83.703796206, 85.184446802, 84.926708979, 84.120400658, 84.820338608, 84.537777114, 84.537777114, 84.537777114, 84.537777114, 84.537777114, 84.537777114, 84.537777114, 84.6151092, 83.826895352, 84.125583823, 84.939849253, 83.661919559, 82.348544557, 82.546627358, 81.842270142, 80.492225972, 80.203304059, 78.891768898, 79.584653448, 79.654765982, 79.618540565, 81.54905459, 82.64567281, 81.951086204, 81.381839784, 80.47698447, 81.633628518, 83.347002799, 82.893459687, 82.752908393, 82.941060509, 82.206106817, 82.14199403, 81.818737197, 82.632735161, 81.374452052, 81.371917205, 81.350090368, 81.277552405, 79.894196576, 79.439399212, 78.747292744, 79.026014481, 78.291486304, 78.161141264, 77.679291347, 76.872496725, 75.3312955, 75.915479485, 75.313711645, 75.445851948, 75.971440642, 75.747385283, 74.293513695, 73.75320222, 73.611183916, 72.776483686, 72.990288213, 72.342062359, 73.501802528, 73.761815837, 73.574824766, 73.580546915, 76.253282814, 76.362913432, 74.935093426, 74.357561642, 73.339088037, 72.655585055, 71.609193686, 71.947177353, 71.807712131, 72.678660066, 72.117934055, 72.123686598, 69.972825264, 71.546347309, 71.203081191, 69.814315256, 70.218758116, 70.395040421, 71.531985201, 70.483681045, 68.471397432, 66.602586975, 65.90657591, 66.264301396, 64.739381144, 65.285785572, 68.35598793, 69.344304757, 70.070136241, 70.070136241, 70.070136241, 70.070136241, 70.070136241, 70.070136241, 70.070136241, 70.2640409, 71.425663461, 71.998775979, 72.307077011, 71.853825681, 73.074406232, 71.851631245, 73.986237948, 74.531866321, 74.820934125, 74.886738837, 74.893699029, 73.860599903, 74.377313593, 76.854284729, 77.703387591, 77.46496202, 77.016425789, 76.939332801, 78.228465668, 77.588028746, 77.716645389, 77.333851055, 76.178817881, 75.547207333, 76.107134999, 74.54422446, 75.062202534, 77.227563761, 77.069637316, 76.777108665, 76.777108665, 76.777108665, 75.522786888, 76.052292336, 75.264816045, 75.048709691, 74.303223517, 75.834822311, 74.398327901, 75.346688972, 75.218929436, 74.267146017, 74.118532247, 73.556118364, 73.505283637, 73.675687771, 75.357914434, 77.167852003, 76.065049648, 76.065049648, 76.065049648, 76.065049648, 77.648567217, 77.806728708, 76.852161212, 77.971358011, 77.42183112, 76.991142158, 77.02552976, 76.238513429, 76.392754114, 77.037539384, 77.594924097, 76.786214663, 77.51047985, 76.361957039, 75.25928639, 75.117533525, 75.727422602, 75.484089437, 75.005169487, 75.329348267, 76.055287143, 75.715698681, 75.327155858, 74.346779931, 74.346779931, 74.203793076, 74.199888479, 73.900409768, 73.869914605, 74.215014485, 74.245965556, 72.966639771, 72.647648208, 72.174586166, 71.509437017, 71.932614646, 71.06966232, 71.014854103, 71.070764603, 70.765492824, 70.570431173, 70.133246031, 69.248045407, 70.09063588, 69.727417212, 71.041695925, 70.914303141, 70.881098873, 71.706449954, 71.741524457, 72.43380113, 72.65879262, 72.216207504, 70.044271074, 69.346628873, 68.997241434, 69.701665516, 68.870024935, 68.427689049, 70.327487049, 69.505493476, 68.627402986, 67.757733619, 68.295104995, 68.265643223, 68.057121148, 67.650799949, 67.472529886, 67.641128626, 66.843725703, 67.451744545, 67.436278128, 67.370313342, 66.783710007, 66.617080789, 66.241621505, 66.175901895, 66.172787539, 65.840777277, 65.226021132, 65.741798691, 67.205359838, 66.309851646, 65.927426091, 66.02459523, 65.168526098, 64.533000822, 64.453158204, 64.926402609, 64.681482885, 64.207077435, 64.207077435, 64.207077435, 64.307484532, 64.81542453, 64.832029704, 64.778664182, 67.589866358, 68.495029663, 71.078261753, 75.744114905, 83.489805264, 83.489805264, 83.489805264, 83.489805264, 83.489805264, 83.489805264, 90.924775241, 82.820725177, 83.289025516, 79.939434783, 81.406714111, 79.154493339, 77.787957466, 76.985736105, 80.717497085, 81.503550944, 82.038170664, 82.628437471, 81.219558913, 82.986651284, 83.193189654, 81.993471442, 81.171190139, 80.926651352, 80.563412422, 81.902024451, 84.035174276, 83.479505802, 85.304198572, 84.817272882, 86.454362651, 86.016794547, 86.497021433, 84.308469698, 82.1496857, 81.263852884, 82.611139318, 82.777037057, 82.794916746, 80.057454103, 79.845146981, 79.264897986, 80.731433679, 80.840626625, 81.700452437, 81.48462368, 80.787779824, 80.379768727, 81.612097514, 81.594116512, 82.120961486, 81.906909756, 82.895615624, 80.70841135, 80.041742509, 80.480882988, 80.555151374, 80.580090541, 79.886968918, 79.994828588, 80.956708844, 81.0148462, 80.749412654, 80.768887007, 79.600004369, 77.499181443, 76.8931767, 76.576715932, 77.072848932, 76.82419887, 76.004053243, 76.01759269, 78.264589772, 77.382924966, 77.461821322, 77.696028227, 78.665833173, 77.856112636, 77.610734978, 78.14083412, 77.517454226, 77.517454226, 77.517454226, 77.517454226, 77.517454226, 77.517454226, 77.517454226, 77.020814661, 78.477306199, 79.845945326, 79.845558311, 79.158468854, 79.978924499, 79.808147534, 80.768499992, 80.321915046, 80.99226357, 81.054777641, 82.281003343, 81.762437655, 80.924302921, 81.567744782, 81.715882381, 80.059727563, 80.143379544, 79.693552587, 79.855827379, 81.377319205, 81.235787202, 81.075441406, 81.245292373, 81.021895547, 80.705973763, 83.06617578, 82.69339926, 83.132298615, 83.264793513, 82.563518233, 80.967176486, 81.504331053, 81.470223074, 81.278764107, 81.63885626, 81.236309977, 80.567961368, 80.596176993, 80.173787578, 79.333128128, 79.333128128, 73.1207913, 73.943581193, 74.548037875, 75.919702203, 76.611658728, 76.810229857, 76.742467781, 76.762011027, 76.778348734, 77.224234622, 77.110101662, 77.419626553, 77.16738799, 77.480290652, 77.25852699, 76.927315073, 77.029918632, 77.029918632, 77.029918632, 77.029918632, 77.817852857, 78.184183855, 78.958698182, 78.783394559, 80.035536084, 79.90231376, 80.804711225, 79.974640992, 79.842604028, 79.343543087, 79.991904699, 80.714255074, 80.403646135, 80.035702237, 78.437461887, 78.355907082, 78.881408647, 78.208280099, 78.208280099, 78.344324999, 78.704303682, 79.033371819, 78.879321603, 78.909656692, 78.48688634, 79.044856642, 79.142317562, 78.508261322, 78.500758094, 78.205895195, 78.457637325, 77.870596319, 77.783098503, 78.721034483, 79.890520946, 79.474076568, 79.393559207, 79.989677843, 80.063670658, 79.792754062, 80.722990267, 80.040208632, 80.827887549, 80.79895463, 80.92634944, 81.312938952, 81.230330493, 81.843923567, 81.705586971, 82.5711633, 83.262214088, 83.803623794, 84.583339522, 84.590056563, 85.053789719, 84.625512002, 85.045605668, 85.838194205, 85.4968429, 83.676212774, 83.190567678, 83.618081496, 84.065932852, 84.359124089, 84.136002835, 83.984653618, 84.566341255, 85.045741427, 86.628081741, 86.68951987, 87.173391992, 87.986143808, 87.730691603, 88.698717495, 89.094986435, 91.031532627, 93.564406159, 93.472021012, 92.26716016, 93.906049245, 95.669352517, 96.356190718, 96.761506894, 93.522284335, 97.16983814, 97.372380731, 96.409852073, 96.81518446, 99.679746079, 98.947947269, 99.948678971, 99.946995152, 100.9349432, 100.151614656, 100.258386226, 100.855445045, 101.121903877, 102.437548287, 103.773736913, 102.237491912, 104.30484513, 104.754082446, 104.754082446, 104.754082446, 104.754082446, 104.754082446, 104.754082446, 104.754082446, 105.970215364, 102.56747997, 101.362639381, 98.808269291, 100.871519339, 101.132910504, 98.46665052, 99.449911837, 101.611654169, 101.022469383, 101.221559233, 103.147384501, 104.518536186, 104.088690146, 105.86476694, 104.436308664, 102.605470257, 102.502668124, 100.945196058, 101.306279051, 103.227863364, 102.777051646, 102.684933965, 101.509255262, 101.629450782, 103.296780406, 101.208966048, 100.354228167, 99.603824268, 100.123617868, 99.292145465, 96.841841892, 97.079864238, 98.162576259, 99.542813679, 99.689184383, 101.01253262, 100.474909988, 99.956220698, 100.769345346, 101.748424469, 102.866581798, 102.445896464, 102.691847553, 101.79774153, 102.735535673, 101.697137886, 99.932282502, 102.422547909, 100.973188795, 101.39046799, 103.029241579, 103.375216802, 103.481366311, 103.956177012, 103.306735405, 103.992524004, 103.09556096, 103.09556096, 105.799089882, 107.053184719, 107.013824683, 106.020503002, 106.563837652, 106.870319106, 106.096017536, 106.223333322, 106.891548198, 106.729443611, 105.496902066, 106.118140207, 106.210665166, 105.276666202, 105.532564184, 105.795162997, 106.447261027, 107.19256889, 106.491451659, 103.990894894, 105.278153474, 105.63857996, 104.67699959, 103.805543064, 105.978448045, 106.132757622, 105.614712682, 105.946208275, 104.56235196, 104.56235196, 104.56235196, 104.56235196, 104.56235196, 104.56235196, 105.574872423, 106.479105677, 106.121838125, 105.153261091, 105.802374445, 103.715172016, 102.289465396, 103.575467697, 103.751093495, 102.513342444, 104.551675614, 105.344243888, 104.610651841, 104.283030451, 105.02453503, 104.039577737, 105.00575771, 102.995427407, 103.400733452, 99.937694633, 101.046579811, 102.859891098, 101.326509198, 102.026424859, 101.778625825, 100.256724695, 102.484462208, 100.97436605, 100.16356957, 100.21581052, 104.836010083, 104.474199664, 106.899177054, 107.193395603, 108.855390093, 108.34291128, 110.330126046, 110.2808333, 110.732694618, 110.909400411, 112.018526713, 111.820320311, 111.367075059, 111.179666579, 110.367340276, 112.026321723, 112.117403987, 112.117403987, 112.117403987, 112.117403987, 114.348138333, 115.368942133, 114.475419673, 116.938407612, 117.570200524, 119.427777414, 117.233467057, 115.827741355, 114.798753504, 115.049358904, 115.197861229, 113.618073999, 115.810972054, 119.195550162, 118.352629409, 119.078562206, 118.139655649, 115.768072148, 118.61367611, 119.799459755, 118.576184283, 114.997691384, 111.754102243, 114.395485873, 112.572205404, 111.723827942, 113.056952868, 117.578573016, 117.823012517, 119.683732131, 121.63826743, 124.324605591, 119.6456689, 121.402937979, 124.178869105, 119.415386854, 121.650445232, 124.095265755, 122.267087823, 116.651917207, 116.965439903, 115.683700846, 114.354468359, 118.852523142, 115.002564532, 112.370181534, 115.986285808, 115.20077296, 112.131454051, 105.934247282, 107.494785074, 113.189883411, 111.488905769, 111.561380917, 109.591993158, 111.377111109, 105.622505665, 106.612974377, 103.924145946, 105.547374094, 103.670920597, 107.063135666, 109.018132951, 108.738874255, 110.41716998, 110.239935335, 109.299764393, 110.582628022, 109.803720771, 110.147067939, 112.869297184, 112.198981081, 106.984322386, 106.966513616, 108.243948904, 105.733005547, 105.313878405, 106.240343747, 107.652883751, 106.787362132, 106.841840069, 105.869642114, 104.122818388, 104.17840874, 103.814274204, 105.16599814, 105.282830074, 104.532371467, 103.771173698, 102.672241493, 101.997980268, 103.536612199, 102.788366263, 104.442211149, 105.300539558, 105.509233864, 104.901559486, 102.234993538, 102.234993538, 98.789830356, 99.028622679, 98.933846549, 98.933846549, 98.933846549, 98.933846549, 98.933846549, 98.933846549, 96.942846735, 97.097462278, 95.598474059, 95.31380931, 92.975638782, 91.334056802, 91.392159712, 90.888166862, 90.120780906, 89.065322037, 86.185237265, 88.580604967, 87.507118493, 85.68451682, 87.397145438, 85.223786576, 82.914980559, 83.730013941, 82.563090693, 86.518092476, 87.082271229, 84.52132391, 84.55483009, 85.018066814, 86.472195736, 85.417535213, 83.773420412, 81.511917358, 81.091995923, 81.383868067, 81.345798756, 79.86045535, 80.618449606, 80.885088775, 78.589791812, 84.73876354, 86.881848102, 85.378616901, 85.326536026, 84.816764291, 82.915675565, 81.916285246, 82.578591557, 82.030495204, 82.765090248, 82.052526692, 82.308203813, 82.392858791, 83.038582217, 83.313336544, 82.971265917], "value": [100.0, 99.908508101, 98.934237445, 99.986116953, 97.784046212, 96.625808804, 96.763188245, 96.779027837, 96.662854446, 97.460668582, 97.741840065, 96.872008209, 97.69279303, 98.224240834, 99.644440007, 100.084501228, 100.16063097, 100.673433084, 99.709038769, 100.624608384, 100.678050625, 101.850295119, 102.368419223, 102.30483384, 102.731519873, 103.673734546, 103.673734546, 103.673734546, 103.673734546, 103.673734546, 103.673734546, 103.38011232, 102.809486802, 103.338240845, 102.79877495, 101.692343867, 100.53212885, 101.133239967, 100.761002531, 101.540004811, 101.333603318, 101.473313763, 101.885019118, 101.175455475, 100.797594142, 99.96642512, 103.810903355, 102.850328516, 102.85727706, 101.881744947, 101.307938872, 102.047674504, 103.918478244, 104.385420901, 105.375765185, 103.928796914, 103.200454181, 102.846141602, 102.371136388, 100.677821269, 102.135370331, 101.277001584, 102.371569355, 101.595279558, 102.620642728, 101.68960798, 101.552397045, 102.337980433, 103.305183186, 102.033695503, 100.999677661, 101.066850825, 100.570178509, 101.504576362, 101.507653942, 102.244496883, 103.315017401, 103.315017401, 102.989175366, 103.602561698, 103.754994369, 104.612946531, 104.266083335, 104.771487555, 107.191151416, 108.06423404, 106.886740106, 107.409863231, 105.290613336, 104.405477831, 104.794519089, 103.89212105, 105.240953125, 106.775860621, 106.775860621, 106.775860621, 106.775860621, 108.57822974, 109.076002028, 112.200054985, 110.993194148, 108.601886152, 108.274478413, 106.754642869, 108.147001057, 107.416083922, 106.52578089, 107.037644518, 105.790290681, 106.062493884, 104.187828542, 101.832960033, 101.743897433, 102.303247072, 102.907683847, 102.07487657, 101.994478002, 103.322747627, 103.331154219, 103.004214553, 103.348695257, 105.018084822, 105.079278352, 104.360699622, 104.331782069, 103.478770418, 104.050938237, 104.40290811, 102.138253661, 101.184358225, 101.184358225, 101.184358225, 99.51535248, 101.143951819, 101.180658107, 100.68968224, 101.258390999, 103.134228865, 102.058266997, 101.616824961, 101.765487303, 101.65846474, 102.133018264, 101.417842425, 102.616523686, 103.215432518, 102.084481429, 101.524738609, 101.803326328, 101.19291226, 100.927872915, 100.603687859, 104.065942319, 103.882867246, 103.863999221, 107.168073074, 107.798059617, 107.243865803, 106.03478396, 107.3077882, 107.700983606, 106.83884219, 106.49733141, 106.200449055, 106.558295585, 103.942019978, 103.369994921, 103.991134884, 103.416135222, 103.053827956, 102.466960303, 100.780338629, 102.261506657, 101.232726554, 100.682752418, 100.96455814, 102.751794458, 102.373771639, 101.572360361, 101.112459864, 102.492084124, 103.302980902, 103.462738916, 102.744969952, 102.456597166, 102.895946916, 102.61206997, 102.341177372, 103.007406811, 102.233937155, 102.223503806, 102.689156922, 102.578775934, 101.89111811, 103.490975423, 102.583161779, 102.001681646, 101.874272161, 101.711888257, 101.711888257, 101.711888257, 101.711888257, 101.711888257, 101.711888257, 101.711888257, 101.471457853, 100.390604622, 100.213951512, 101.524825202, 100.997662607, 100.648782017, 101.231565733, 100.68801356, 98.473293144, 97.95837768, 96.908049834, 97.095211184, 97.327904341, 97.709381539, 97.804231863, 96.837494842, 96.951245955, 96.619510881, 96.713467185, 96.906544979, 97.57393524, 97.255650244, 96.693192601, 96.835208305, 96.135408666, 96.030089889, 96.307008928, 96.902531252, 96.397035759, 96.039757938, 96.160539508, 96.46117815, 95.895900366, 96.076623372, 95.332312326, 95.117487858, 94.078084836, 94.413028551, 94.468207343, 94.019659958, 92.463132167, 92.17033141, 92.18289215, 92.188525409, 92.636431535, 93.388147496, 92.119231874, 91.797415268, 91.510605845, 91.593295631, 91.576756269, 90.764743137, 91.293206975, 91.795620208, 91.510743927, 92.069985908, 93.248432371, 93.686590875, 93.091361096, 93.599702474, 93.435106925, 93.718696006, 93.002841461, 93.149149395, 92.531674445, 92.497460645, 92.662887024, 93.930538848, 92.789135687, 93.348597664, 93.108478528, 92.173479201, 92.531028504, 94.750694111, 97.247341948, 98.182196172, 98.519515358, 97.560538989, 97.378493677, 96.7575152, 96.600130316, 97.328494113, 99.09400716, 99.414248701, 99.497879313, 99.497879313, 99.497879313, 99.497879313, 99.497879313, 99.497879313, 99.497879313, 101.93436806, 103.356179745, 104.284731366, 104.22799155, 102.38441562, 102.943236336, 102.160742231, 103.110544368, 103.389033793, 103.373790994, 104.392039454, 103.890801084, 104.247011699, 104.591873882, 104.41572629, 103.333103744, 102.298058482, 102.249502924, 102.377570052, 102.73278367, 101.859300844, 102.262730668, 102.32725922, 101.637651871, 101.659082596, 102.344301759, 102.041254882, 101.921470307, 103.625745357, 103.629948653, 103.479315723, 103.479315723, 103.479315723, 103.339846336, 102.572073128, 102.139049385, 102.20667658, 101.300026097, 103.765963661, 103.533029446, 105.160402433, 105.750387453, 105.629875025, 104.636996124, 103.563114842, 103.865480673, 104.479644006, 104.980451748, 105.448777561, 105.293700277, 105.293700277, 105.293700277, 105.293700277, 106.083744401, 106.117412896, 105.716311735, 106.451038985, 107.45759498, 107.874870405, 107.17413696, 106.664445192, 107.54094943, 108.935896061, 109.078698129, 109.192659875, 109.350700061, 108.325687945, 107.462228903, 108.272893985, 108.005760013, 107.141570778, 106.797368578, 106.858002761, 107.28440327, 106.393334939, 106.751139342, 106.944657125, 106.944657125, 105.3053787, 105.407112038, 104.693389566, 105.394991286, 104.453960838, 105.134489909, 105.016423162, 105.018166734, 104.702697198, 104.695868013, 104.81080101, 104.602906364, 105.434852387, 106.612217601, 107.002326066, 106.457739451, 105.056909141, 104.777614631, 105.552275534, 104.806511121, 104.643418087, 105.116543988, 105.529225276, 105.223381663, 105.073441481, 105.624169214, 105.651532765, 104.516670925, 103.858377664, 103.650202174, 102.925217864, 102.559163673, 103.153801339, 102.304496827, 103.293715396, 103.39286029, 102.480255918, 101.327480922, 100.559920688, 100.703579329, 100.727647645, 100.680475243, 100.571566345, 100.951711875, 100.67936825, 101.957591505, 102.568230248, 103.644767845, 103.220686638, 102.800658944, 103.127004157, 104.004526454, 104.108038469, 103.974120428, 103.167125039, 101.112289017, 101.270275374, 99.987912013, 99.184775887, 99.133428273, 98.708895375, 96.988457763, 97.250398465, 95.957646223, 96.221578575, 96.256239385, 96.256239385, 96.256239385, 97.456392735, 97.942432772, 98.510142195, 99.620832743, 103.656483714, 105.35144411, 109.32698748, 110.697353255, 117.935890047, 117.935890047, 117.935890047, 117.935890047, 117.935890047, 117.935890047, 122.425361246, 113.741925067, 117.745665158, 115.548942151, 118.375476174, 115.449343227, 116.336336982, 114.647840675, 116.334869572, 115.859892442, 116.582405326, 117.226080665, 116.384808287, 116.190354358, 116.021457218, 115.347556061, 114.039865267, 113.689037493, 114.564874726, 115.372939662, 117.248955396, 116.146467828, 119.322018182, 117.704254735, 116.547901321, 115.112127017, 116.07638325, 115.319759542, 114.279560797, 115.440702598, 114.878633455, 114.817145038, 114.72360766, 111.577103579, 111.31652263, 111.610903135, 112.951934772, 112.626600596, 113.200586879, 114.369580606, 114.314362028, 114.048306965, 115.334960215, 115.370292709, 116.199907729, 115.816094846, 116.7567719, 114.35781793, 114.53792542, 114.541932126, 115.419356127, 114.857921223, 114.020463639, 115.364526049, 116.928074935, 117.092064329, 117.086136184, 118.272443933, 116.969146005, 113.958544595, 113.034044147, 113.268452791, 113.571991145, 114.090112909, 111.552482937, 110.563156711, 112.442378744, 112.470112073, 113.214458224, 112.933593329, 112.344301057, 110.855505778, 112.386848898, 112.888866609, 113.84413818, 113.84413818, 113.84413818, 113.84413818, 113.84413818, 113.84413818, 113.84413818, 112.060620703, 112.403079331, 113.186769363, 113.362797596, 113.650222535, 114.165835427, 114.041700113, 114.850911829, 114.646417733, 114.377589336, 113.7488034, 113.749636571, 113.74924573, 112.475148539, 113.343618303, 114.156771193, 112.865163389, 112.844596259, 112.797847463, 113.806418513, 114.245852516, 114.130055923, 113.386599111, 113.80665957, 113.434389369, 113.782364238, 115.73051705, 115.762348358, 116.033910301, 116.549869568, 115.51894803, 114.641215101, 115.339975618, 115.708590168, 114.844777731, 115.10138474, 114.735815005, 114.51268224, 114.190863294, 114.591318513, 114.340986024, 114.340986024, 107.496985668, 110.206885247, 110.247378247, 111.177151538, 110.907436143, 111.334190047, 112.297996931, 113.176640262, 113.180291232, 113.023346337, 113.373942415, 113.091586708, 113.782890821, 113.509065744, 113.865398058, 113.583121922, 112.383371115, 112.383371115, 112.383371115, 112.383371115, 112.961382826, 114.101620485, 114.690468088, 115.241977503, 115.97002067, 116.832536544, 118.32381261, 117.69377692, 116.749441876, 116.617492082, 117.101467917, 117.629203902, 118.047146331, 116.902707716, 116.487508195, 116.551463357, 116.712480487, 116.790454436, 116.790454436, 117.25737603, 117.46433453, 117.307237512, 117.477344621, 117.691263367, 117.523246205, 118.357357066, 118.175426432, 117.700503129, 118.402116551, 118.622096844, 118.623739781, 118.547729398, 119.378783742, 120.557621045, 122.001649817, 121.971632292, 120.174224748, 119.817571804, 120.598968278, 121.306823454, 121.45909932, 122.704028539, 122.894262789, 122.633723966, 123.628987699, 122.742717117, 123.11455669, 122.301031682, 121.615798477, 121.42680228, 122.062071027, 122.710874107, 123.270813518, 123.758767974, 123.790887147, 122.897787379, 123.0952674, 122.474576788, 123.047233743, 121.103974635, 120.749420999, 121.190109439, 122.640487622, 122.703698547, 122.833092662, 122.808593718, 122.344344822, 122.738502119, 122.255469451, 122.410668433, 122.389186221, 122.579806631, 122.006976488, 123.119216358, 123.692374151, 124.729764459, 125.96715302, 125.265701083, 122.646572571, 123.386785638, 122.769643019, 122.620903445, 121.033564746, 120.909548791, 121.013610792, 120.873118665, 121.165360076, 120.969848302, 122.088542899, 120.685297332, 120.112759735, 118.992316885, 119.15579842, 116.866855661, 117.157522005, 116.530563895, 117.018862384, 117.20092642, 116.620150737, 116.802617315, 117.554337957, 117.117859835, 117.117859835, 117.117859835, 117.117859835, 117.117859835, 117.117859835, 117.117859835, 118.148622228, 118.591503589, 118.421731153, 119.926319217, 120.877151115, 121.647833396, 120.294847173, 120.581415539, 121.082513486, 121.414164307, 122.361298428, 121.953159789, 122.701299673, 122.014559272, 122.06356418, 122.167221298, 121.214982841, 122.295028645, 123.038106319, 123.137728647, 124.124908758, 124.244683971, 125.222006464, 124.808728383, 125.258223616, 125.752340254, 124.92384861, 123.715569512, 122.896504859, 123.848329072, 123.958466661, 121.851779847, 121.217934041, 122.327894395, 121.955813763, 121.926627068, 122.884903668, 122.819801728, 122.367364655, 122.348941299, 123.551334379, 123.878852115, 122.797186778, 122.235180825, 121.919950006, 122.425344864, 123.035157458, 122.254402245, 123.362127549, 124.158930648, 124.090460922, 123.851884086, 124.279314356, 124.031329253, 124.488723219, 124.552104991, 124.464963831, 124.471196224, 124.471196224, 125.725444776, 128.130937726, 127.274041069, 125.741792228, 125.698575043, 125.543706052, 126.068565728, 124.616467376, 124.318669939, 122.917193688, 124.435943302, 123.003269982, 122.577517754, 121.630828302, 122.819998318, 122.307907675, 122.566735691, 124.698251441, 123.401455047, 121.454088598, 121.698848678, 123.948503726, 124.11755299, 123.503869431, 124.506264257, 124.485811805, 124.558370149, 123.866635409, 122.223027308, 122.223027308, 122.223027308, 122.223027308, 122.223027308, 122.223027308, 123.24077961, 123.355314746, 122.6603386, 123.00671734, 124.025373023, 124.516056345, 123.105178847, 124.15163807, 124.37493466, 123.37174177, 123.423367887, 124.650313739, 125.281386211, 124.892106236, 123.965616477, 124.193635924, 123.967402176, 122.847293998, 121.856252285, 118.167403659, 119.714106596, 120.498920003, 119.596519624, 119.585931812, 119.615937635, 119.518171216, 120.506984902, 120.447031765, 119.215859214, 118.826244566, 120.823655045, 119.882500558, 120.361641198, 120.169253812, 121.010259389, 121.319751632, 121.409689529, 120.667714167, 121.107869003, 121.424777864, 121.021078898, 121.199159631, 120.749542698, 120.27464046, 121.040024154, 121.854005534, 121.153190176, 121.153190176, 121.153190176, 121.153190176, 121.310682717, 120.777606018, 120.426289108, 121.002721072, 120.612394954, 120.293552951, 119.529823895, 118.582263827, 117.726799474, 118.137133375, 117.117101557, 116.508269575, 116.400376396, 117.437609899, 116.522295384, 115.536601405, 116.89318945, 118.161957629, 118.42805482, 118.19578995, 117.290978994, 117.589745343, 117.193961493, 117.297557761, 117.475776576, 117.132000322, 118.402818661, 117.858433318, 116.352916129, 116.333619817, 113.107709484, 116.108785607, 115.204016778, 113.417562143, 113.445047393, 111.661525235, 112.662108618, 111.302623201, 113.392513214, 113.478582487, 115.204407619, 113.89360648, 113.890070188, 113.957912697, 113.415507302, 113.485261889, 114.731576604, 116.047077196, 114.554249468, 114.604127332, 117.813645748, 116.995154484, 118.100951328, 119.181261594, 117.983331591, 118.008958591, 118.464702599, 119.288822441, 121.015092243, 120.01290571, 119.98317137, 117.895851078, 117.79264565, 117.740741029, 117.377911862, 118.278124, 117.737052614, 117.39443016, 117.11910491, 116.299026878, 116.746935344, 117.275825129, 117.819644104, 117.828244946, 117.856380817, 118.742789481, 118.596966002, 119.566942088, 119.280378403, 119.284511488, 120.185767429, 121.294012295, 120.209023639, 120.647591707, 121.236525903, 119.608759734, 120.384438696, 120.648237648, 119.480924303, 119.593058224, 118.573932127, 117.840630159, 117.684097169, 117.950407332, 118.514543018, 118.605702585, 117.840211234, 117.356527945, 117.356527945, 116.831387425, 116.78535244, 117.889368266, 117.889368266, 117.889368266, 117.889368266, 117.889368266, 117.889368266, 118.493489092, 118.486423529, 119.754681509, 119.175881094, 119.242778095, 118.638027711, 118.863765302, 119.740491874, 118.439836218, 117.307604949, 116.839283817, 116.696523877, 118.411712049, 118.512654343, 118.04118074, 119.292662981, 119.725375455, 119.670222407, 120.692561825, 120.003939771, 119.118429808, 119.640520831, 119.967675811, 119.227341046, 118.378368865, 118.169996784, 119.427821415, 121.19543845, 121.632574215, 121.77754112, 121.806004642, 122.948933721, 121.62421443, 121.733371406, 121.354843069, 121.769752384, 121.111538696, 121.314598148, 120.516344023, 120.273985157, 120.29033963, 120.97041233, 120.669233064, 120.374410231, 120.476969718, 120.207570272, 120.301262115, 119.682343159, 119.206003936, 118.917666254, 119.491729769], "cdb": [100.0, 100.019016925, 100.078069482, 100.074065919, 100.109097096, 100.094083735, 100.133118475, 100.183163015, 100.264235169, 100.259230715, 100.279248531, 100.351312668, 100.40335899, 100.348309996, 100.369328703, 100.359319795, 100.329293071, 100.251223589, 100.247220026, 100.231205773, 100.228203101, 100.302269019, 100.281250313, 100.284252985, 100.280249422, 100.394350972, 100.394350972, 100.394350972, 100.394350972, 100.394350972, 100.394350972, 100.390347409, 100.444395512, 100.456406202, 100.448399075, 100.50444896, 100.480427581, 100.459408874, 100.469417782, 100.490436488, 100.460409765, 100.461410655, 100.476424017, 100.519462321, 100.53047212, 100.523465885, 100.476424017, 100.491437379, 100.47942669, 100.469417782, 100.448399075, 100.461410655, 100.484431144, 100.459408874, 100.502447178, 100.534475683, 100.547487264, 100.552491718, 100.587522895, 100.588523786, 100.597531803, 100.586522005, 100.589524677, 100.591526459, 100.612545165, 100.651579906, 100.678603958, 100.679604848, 100.699622664, 100.69461821, 100.749667204, 100.753670767, 100.749667204, 100.729649388, 100.778693037, 100.772687692, 100.793706399, 100.793706399, 100.80771887, 100.837745594, 100.889791915, 100.887790133, 100.897799041, 100.888791024, 100.877781225, 100.880783898, 100.911811512, 100.924823093, 100.940837345, 100.97186496, 100.954849816, 100.97186496, 101.019907718, 101.038924643, 101.038924643, 101.038924643, 101.038924643, 101.049934442, 101.16103332, 101.156028866, 101.158030647, 101.195063607, 101.245108146, 101.264125071, 101.254116163, 101.236100129, 101.244107255, 101.260121508, 101.256117945, 101.305161594, 101.395241765, 101.40124711, 101.397243547, 101.400246219, 101.459298776, 101.487323718, 101.510344206, 101.507341534, 101.521354005, 101.560388746, 101.595419924, 101.577403889, 101.607430613, 101.619441303, 101.635455555, 101.640460009, 101.619441303, 101.573400326, 101.52735935, 101.610433286, 101.610433286, 101.610433286, 101.613435958, 101.577403889, 101.589414579, 101.637457337, 101.752559778, 101.768574031, 101.786590065, 101.795598082, 101.813614117, 101.814615007, 101.827626588, 101.806607881, 101.791594519, 101.804606099, 101.844641731, 101.875669346, 101.889681817, 101.89368538, 101.909699633, 101.939726356, 101.851647967, 101.889681817, 101.926714776, 101.90669696, 101.887680035, 101.922711213, 101.965749517, 102.01979762, 102.038814545, 102.0328092, 102.024802074, 102.020798511, 102.01979762, 102.050825234, 102.085856412, 102.140905406, 102.134900061, 102.144908969, 102.156919658, 102.175936584, 102.147911641, 102.153916986, 102.181941928, 102.142907187, 102.10787601, 102.076848395, 102.113881354, 102.174935693, 102.17093213, 102.15892144, 102.137902733, 102.090860866, 102.040816327, 101.991772678, 101.999779804, 102.064837706, 102.053827907, 102.084855521, 102.046821671, 102.034810982, 102.039815436, 102.079851067, 102.07084305, 102.065838596, 102.04582078, 102.025802965, 102.150914314, 102.150914314, 102.150914314, 102.150914314, 102.150914314, 102.150914314, 102.150914314, 102.189949055, 102.160923222, 102.100869774, 102.090860866, 102.125892044, 102.143908078, 102.140905406, 102.104873337, 102.060834142, 102.043818999, 102.076848395, 102.051826125, 102.122889372, 102.164926785, 102.214971324, 102.192951727, 102.23498914, 102.18394371, 102.230985577, 102.225981123, 102.224980232, 102.238992704, 102.219975778, 102.256007847, 102.22197756, 102.249001611, 102.279028335, 102.324068421, 102.353094254, 102.366105834, 102.342084455, 102.333076438, 102.319063967, 102.262013192, 102.250002502, 102.255006956, 102.222978451, 102.255006956, 102.282031008, 102.271021209, 102.262013192, 102.243997157, 102.261012301, 102.275024772, 102.325069312, 102.3480898, 102.410145029, 102.431163736, 102.471199367, 102.540260832, 102.524246579, 102.502226982, 102.523245689, 102.55026974, 102.618330314, 102.713414939, 102.784478186, 102.875559248, 102.76446037, 102.70140425, 102.72742741, 102.755452353, 102.725425629, 102.776471059, 102.768463933, 102.79048353, 102.804496001, 102.811502237, 102.846533415, 102.851537869, 102.917596661, 102.946622494, 102.948624276, 102.92860646, 102.982654563, 103.012681286, 103.027694648, 103.099758785, 103.099758785, 103.090750768, 103.091751659, 103.079740969, 103.041707119, 103.063726717, 103.173824704, 103.173824704, 103.173824704, 103.173824704, 103.173824704, 103.173824704, 103.173824704, 103.291929818, 103.302939616, 103.33296634, 103.39602246, 103.400026023, 103.404029586, 103.404029586, 103.45907858, 103.420043839, 103.425048293, 103.477094614, 103.529140935, 103.575181912, 103.586191711, 103.565173004, 103.492107976, 103.483099959, 103.495110648, 103.474091942, 103.500115102, 103.58519082, 103.574181021, 103.563171222, 103.61021309, 103.595199728, 103.574181021, 103.642241595, 103.688282571, 103.681276336, 103.722312858, 103.782366306, 103.782366306, 103.782366306, 103.826405501, 103.860435788, 103.855431334, 103.868442914, 103.909479437, 103.894466075, 103.869443805, 103.87544915, 103.908478546, 103.984546246, 104.024581878, 104.076628199, 104.051605929, 104.018576533, 103.981543574, 103.779363634, 103.923491908, 103.923491908, 103.923491908, 103.923491908, 103.990551591, 104.070622854, 104.06461751, 104.040596131, 104.047602366, 104.099648687, 104.159702135, 104.170711934, 104.159702135, 104.15369679, 104.167709261, 104.118665612, 104.158701244, 104.194733313, 104.195734203, 104.225760927, 104.272802794, 104.289817938, 104.283812593, 104.29282061, 104.315841099, 104.340863368, 104.336859805, 104.363883857, 104.363883857, 104.377896328, 104.382900782, 104.365885638, 104.39391058, 104.438950666, 104.445956902, 104.472980953, 104.491997878, 104.513016585, 104.571068251, 104.613105664, 104.659146641, 104.713194743, 104.618110118, 104.636126152, 104.677162675, 104.645134169, 104.568065578, 104.638127934, 104.64613506, 104.648136842, 104.693176927, 104.719200088, 104.72120187, 104.740218795, 104.690174255, 104.720200979, 104.774249082, 104.851317673, 104.840307874, 104.824293621, 104.876339943, 104.893355086, 104.942398735, 104.989440602, 105.029476234, 105.066509193, 105.104543043, 105.078519883, 105.086527009, 105.028475343, 105.002452182, 104.86032569, 104.89835954, 104.985437039, 104.955410315, 104.942398735, 104.944400516, 104.943399626, 104.91037023, 104.968421895, 104.990441493, 105.022469998, 104.985437039, 104.992443275, 104.981433476, 104.984436148, 105.098537699, 105.108546606, 105.132567986, 105.155588474, 105.178608962, 105.184614307, 105.230655283, 105.222648157, 105.278698041, 105.278698041, 105.278698041, 105.256678444, 105.28970784, 105.336749707, 105.326740799, 105.320735455, 105.368778213, 105.431834333, 105.220646375, 105.204632123, 105.204632123, 105.204632123, 105.204632123, 105.204632123, 105.204632123, 105.043488705, 105.017465544, 105.196624996, 105.291709622, 105.305722093, 105.322737236, 105.303720311, 105.305722093, 105.304721202, 105.308724765, 105.315731001, 105.242665973, 105.275695369, 105.269690024, 105.280699823, 105.303720311, 105.299716748, 105.338751489, 105.387795138, 105.411816517, 105.407812954, 105.426829879, 105.420824534, 105.467866401, 105.482879763, 105.511905596, 105.512906487, 105.510904705, 105.536927866, 105.488885108, 105.467866401, 105.505900251, 105.513907378, 105.539930538, 105.557946572, 105.573960825, 105.565953699, 105.639018727, 105.771136311, 105.80716838, 105.830188868, 105.872226281, 105.865220046, 105.863218264, 105.973316251, 106.030367027, 106.07240444, 106.197515789, 106.246559438, 106.259571018, 106.29960665, 106.295603087, 106.380678804, 106.483770556, 106.486773228, 106.374673459, 106.46375274, 106.507791935, 106.516799952, 106.496782136, 106.559838256, 106.531813314, 106.523806188, 106.459749177, 106.352653862, 106.327631592, 106.332636046, 106.418712654, 106.386684149, 106.316621793, 106.405701074, 106.432725125, 106.331635155, 106.285594179, 106.459749177, 106.459749177, 106.459749177, 106.459749177, 106.459749177, 106.459749177, 106.459749177, 106.471759866, 106.536817768, 106.537818659, 106.505790153, 106.489775901, 106.50178659, 106.474762539, 106.422716217, 106.353654753, 106.344646736, 106.295603087, 106.244557656, 106.22453984, 106.159481939, 106.208525588, 106.183503318, 106.194513117, 106.27458438, 106.288596851, 106.344646736, 106.294602196, 106.22353895, 106.184504209, 106.143467686, 106.175496192, 106.243556766, 106.214530933, 106.149473031, 106.152475703, 106.114441853, 106.179499755, 106.210527369, 106.207524697, 106.228543404, 106.246559438, 106.280589725, 106.275585271, 106.319624466, 106.295603087, 106.306612885, 106.429722453, 106.429722453, 106.555834693, 106.565843601, 106.578855181, 106.580856963, 106.611884577, 106.604878342, 106.610883686, 106.624896158, 106.612885468, 106.618890813, 106.61588814, 106.607881014, 106.58986498, 106.588864089, 106.610883686, 106.657925554, 106.719980783, 106.719980783, 106.719980783, 106.719980783, 106.713975438, 106.757013742, 106.801052937, 106.839086787, 106.829077879, 106.800052046, 106.796048483, 106.79204492, 106.732992363, 106.747004834, 106.762018196, 106.755011961, 106.765020869, 106.769024432, 106.743001271, 106.744002162, 106.707970093, 106.781035121, 106.781035121, 106.768023541, 106.78003423, 106.802053828, 106.84208946, 106.872116183, 106.878121528, 106.890132218, 106.881124201, 106.901142016, 106.889131327, 106.948183884, 106.990221297, 107.028255147, 107.024251584, 106.98121328, 106.979211498, 106.96920259, 107.027254256, 107.025252475, 107.016244458, 107.045270291, 107.061284543, 107.089309485, 107.060283652, 107.043268509, 107.027254256, 107.015243567, 107.010239113, 107.035261383, 107.061284543, 107.07029256, 107.07029256, 107.06929167, 107.051275635, 107.015243567, 106.952187447, 106.926164286, 106.960194573, 106.967200809, 106.990221297, 107.040265837, 107.061284543, 107.06929167, 107.038264055, 107.050274745, 107.073295233, 107.09531483, 107.086306813, 107.052276526, 107.077298796, 107.079300578, 107.072294342, 106.929166959, 106.912151815, 106.930167849, 106.940176757, 106.978210607, 106.998228423, 107.011240004, 107.068290779, 107.045270291, 107.040265837, 107.078299687, 107.091311267, 107.122338882, 107.072294342, 107.051275635, 107.00723644, 106.983215061, 106.975207935, 106.96920259, 106.987218625, 106.987218625, 107.033259601, 107.033259601, 107.040265837, 107.034260492, 107.031257819, 106.96920259, 106.937174085, 106.966199918, 106.979211498, 107.080301468, 107.080301468, 107.080301468, 107.080301468, 107.080301468, 107.080301468, 107.080301468, 107.064287216, 107.066288997, 107.085305922, 107.111329083, 107.079300578, 107.115332646, 107.141355807, 107.138353134, 107.136351353, 107.126342445, 107.134349571, 107.147361151, 107.143357588, 107.222427961, 107.274474282, 107.257459139, 107.287485862, 107.282481408, 107.277476954, 107.29649388, 107.279478736, 107.256458248, 107.260461811, 107.277476954, 107.283482299, 107.29649388, 107.320515259, 107.325519713, 107.324518822, 107.319514368, 107.330524167, 107.34753931, 107.342534856, 107.352543764, 107.33552862, 107.314509914, 107.330524167, 107.329523276, 107.33552862, 107.275475173, 107.282481408, 107.279478736, 107.315510805, 107.323517931, 107.343535747, 107.346538419, 107.331525057, 107.305501897, 107.378566925, 107.395582068, 107.413598102, 107.39858474, 107.417601665, 107.409594539, 107.464643533, 107.437619481, 107.475653331, 107.459639079, 107.459639079, 107.387574942, 107.381569597, 107.415599884, 107.444625717, 107.453633734, 107.426609683, 107.446627498, 107.47365155, 107.490666693, 107.512686291, 107.531703216, 107.526698762, 107.533704997, 107.538709451, 107.532704107, 107.53670767, 107.553722813, 107.571738848, 107.567735284, 107.565733503, 107.601765571, 107.597762008, 107.636796749, 107.632793186, 107.63779764, 107.634794968, 107.652811002, 107.663820801, 107.668825254, 107.668825254, 107.668825254, 107.668825254, 107.668825254, 107.668825254, 107.674830599, 107.678834162, 107.665822582, 107.695849306, 107.742891173, 107.76390988, 107.77692146, 107.778923242, 107.785929477, 107.749897409, 107.769915225, 107.77692146, 107.798941058, 107.824964218, 107.83997758, 107.842980252, 107.870004304, 107.89002212, 107.884016775, 107.874007867, 107.884016775, 107.888020338, 107.899030137, 107.913042608, 107.951076458, 107.981103182, 107.937063987, 107.955080021, 107.992112981, 107.993113871, 107.96608982, 107.976098728, 107.978100509, 108.000120107, 107.996116544, 108.031147721, 108.020137923, 108.0551691, 108.063176227, 108.078189589, 108.098207405, 108.125231456, 108.138243036, 108.116223439, 108.121227893, 108.140244818, 108.16826976, 108.16826976, 108.16826976, 108.16826976, 108.129235019, 108.139243927, 108.162264415, 108.186285794, 108.203300938, 108.215311627, 108.210307173, 108.236330334, 108.247340133, 108.262353495, 108.287375764, 108.286374874, 108.288376655, 108.288376655, 108.308394471, 108.338583553, 108.336571639, 108.32852398, 108.331541852, 108.346631212, 108.340595468, 108.346631212, 108.350655041, 108.337577596, 108.339589511, 108.299351219, 108.292309517, 108.30236909, 108.316452493, 108.337577596, 108.361720571, 108.361720571, 108.368762272, 108.403970778, 108.401958863, 108.422078009, 108.432137582, 108.445215027, 108.422078009, 108.438173326, 108.453262686, 108.451250771, 108.456280558, 108.432137582, 108.452256728, 108.45929843, 108.447226942, 108.452256728, 108.442197155, 108.4552746, 108.45929843, 108.457286515, 108.487465234, 108.488471191, 108.488471191, 108.488471191, 108.475393746, 108.483441405, 108.488471191, 108.510602252, 108.505572465, 108.508590337, 108.51864991, 108.513620124, 108.535751185, 108.537763099, 108.540780971, 108.5448048, 108.555870331, 108.569953733, 108.573977562, 108.584037135, 108.592084793, 108.591078836, 108.595102665, 108.609186068, 108.627293299, 108.624275427, 108.611197982, 108.625281384, 108.633329043, 108.647412445, 108.652442232, 108.662501805, 108.673567335, 108.694692438, 108.695698396, 108.693686481, 108.69771031, 108.694692438, 108.717829456, 108.716823499, 108.713805627, 108.721853285, 108.747002218, 108.754043919, 108.743984346, 108.768127321, 108.768127321, 108.765109449, 108.8133954, 108.825466888, 108.825466888, 108.825466888, 108.825466888, 108.825466888, 108.825466888, 108.799311998, 108.797300083, 108.807359656, 108.825466888, 108.832508589, 108.846591991, 108.869729009, 108.892866027, 108.910973258, 108.918014959, 108.914997087, 108.923044746, 108.934110276, 108.937128148, 108.931092404, 108.949199636, 108.95121155, 108.961271123, 108.983402184, 109.008551116, 109.027664305, 109.048789409, 109.049795366, 109.030682177, 109.02967622, 109.016598775, 109.015592818, 109.008551116, 109.058848982, 109.101099188, 109.097075359, 109.14536131, 109.152403011, 109.151397053, 109.090033658, 109.026313096, 109.070780219, 109.085939466, 109.100088096, 109.096045631, 109.107162412, 109.126364124, 109.134449056, 109.138491521, 109.139502138, 109.172852481, 109.201149741, 109.241574399, 109.239553166, 109.219340837, 109.222372687], "cgb": [100.0, 100.248749926, 100.276576189, 100.290067711, 100.468830369, 100.410648183, 100.455338848, 100.458711728, 100.446063427, 100.349936337, 100.370173619, 100.487381211, 100.623982866, 100.629885406, 100.713364195, 100.715050635, 100.588567622, 100.637474387, 100.559054919, 100.444376987, 100.47136003, 100.455338848, 100.294283811, 100.230199084, 100.198999941, 100.317050753, 100.317050753, 100.317050753, 100.317050753, 100.317050753, 100.317050753, 100.384508361, 100.450279527, 100.458711728, 100.512677814, 100.600372703, 100.604588804, 100.583508302, 100.535444756, 100.546406618, 100.619766765, 100.642533708, 100.65939811, 100.621453206, 100.630728626, 100.66108455, 100.620609985, 100.640847268, 100.646749808, 100.633258287, 100.613021005, 100.598686263, 100.616393885, 100.591940502, 100.576762541, 100.710834535, 100.826355687, 100.931758198, 100.930071758, 100.967173442, 101.000902245, 101.033787829, 100.991626825, 101.090283575, 101.154368302, 101.185567445, 101.04053359, 101.082694594, 101.062457312, 101.030414949, 101.062457312, 101.055711551, 101.118953058, 101.016080207, 101.061614092, 101.080164934, 101.116423398, 101.116423398, 101.13413102, 101.262300473, 101.269889454, 101.375291965, 101.400588568, 101.349995362, 101.343249602, 101.366859764, 101.464673294, 101.387940266, 101.529601241, 101.61645291, 101.629101212, 101.669575776, 101.746308804, 101.817982512, 101.817982512, 101.817982512, 101.817982512, 101.999274831, 102.168762069, 102.059143457, 102.155270547, 102.291872202, 102.440278937, 102.337406086, 102.333189986, 102.296088302, 102.286812881, 102.2792239, 102.389685732, 102.411609454, 102.626630577, 102.592058553, 102.505206884, 102.326444225, 102.421728095, 102.454613679, 102.581096692, 102.517855185, 102.55748653, 102.670478021, 102.762389011, 102.741308509, 102.853456781, 102.921757608, 103.108109248, 103.377096456, 103.079439765, 102.699147504, 102.759859351, 102.881283044, 102.881283044, 102.881283044, 103.015355038, 102.84924068, 102.863575422, 102.898990666, 103.093774506, 103.044024521, 103.069321124, 103.105579587, 103.13340585, 103.151956692, 103.232062601, 103.249770223, 103.205922778, 103.164604994, 103.263261744, 103.41082526, 103.390587977, 103.398176958, 103.522973531, 103.592960799, 103.203393118, 103.302893088, 103.41588458, 103.381312556, 103.255672763, 103.332405791, 103.421787121, 103.474909986, 103.475753206, 103.51201167, 103.543210813, 103.576939617, 103.563448096, 103.577782837, 103.673066707, 103.951329336, 104.116600474, 104.108168273, 104.17140978, 104.406668184, 104.285244492, 104.275125851, 104.252358908, 104.204295363, 104.130091995, 103.944583576, 104.004452202, 104.07612591, 103.972409839, 103.726189573, 103.6056091, 103.51369811, 103.587901478, 103.576939617, 103.60307944, 103.69920653, 103.807981921, 103.691617549, 103.538994713, 103.544054034, 103.518757431, 103.545740474, 103.408295599, 103.277596485, 103.200863457, 103.189901596, 103.453829484, 103.453829484, 103.453829484, 103.453829484, 103.453829484, 103.453829484, 103.453829484, 103.479969307, 103.495147268, 103.315541389, 103.338308332, 103.465634565, 103.549956574, 103.489244728, 103.466477785, 103.310482069, 103.463948125, 103.573566737, 103.447083723, 103.546583694, 103.573566737, 103.581998938, 103.623316722, 103.758231936, 103.864477667, 103.966507298, 103.956388657, 103.945426796, 103.999392882, 104.006138642, 104.012041183, 104.026375924, 104.072753029, 104.012884403, 103.98252848, 104.065164048, 104.107325053, 104.104795393, 104.127562335, 104.071066589, 103.945426796, 103.913384432, 103.990117461, 103.958918317, 103.996020001, 104.088774211, 104.032278465, 104.036494565, 103.998549661, 104.037337786, 104.07781235, 104.27006653, 104.220316545, 104.348485998, 104.340897018, 104.407511405, 104.479185112, 104.489303753, 104.450515629, 104.496892734, 104.574468982, 104.709384196, 104.792019765, 104.792019765, 104.982587505, 105.174841685, 104.905854477, 105.114973059, 105.416845851, 105.259163694, 105.387333148, 105.352761124, 105.286146737, 105.173998465, 105.158820504, 105.282773857, 105.360350105, 105.416002631, 105.509600061, 105.458163635, 105.469125496, 105.477557697, 105.554290725, 105.613316132, 105.907599943, 106.080460061, 106.091421922, 106.06865498, 106.233082897, 105.956506708, 106.015532114, 106.161409189, 106.161409189, 106.161409189, 106.161409189, 106.161409189, 106.161409189, 106.161409189, 106.253320179, 106.324993887, 106.305599825, 106.458222661, 106.54338789, 106.701070046, 106.837671701, 107.008002159, 106.615061597, 106.748290371, 106.771057314, 107.11171823, 107.224709721, 107.200256339, 107.093167388, 106.684205645, 106.64204464, 106.606629396, 106.729739529, 106.819964079, 107.059438584, 106.942230992, 106.942230992, 106.937171671, 106.789608156, 106.805629337, 106.878146265, 106.897540327, 106.888264906, 106.933798791, 107.158938555, 107.158938555, 107.158938555, 107.202785999, 107.320836812, 107.239044463, 107.223023281, 107.421180002, 107.518993533, 107.528268953, 107.566213857, 107.750879057, 107.77533244, 107.849535807, 108.099972174, 107.617650283, 107.669929928, 107.420336782, 106.900913207, 107.294696989, 107.294696989, 107.294696989, 107.294696989, 107.372273237, 107.641260445, 107.747506177, 107.594883341, 107.447319825, 107.670773148, 107.723896014, 107.648849426, 107.578018939, 107.434671524, 107.622709603, 107.553565556, 107.634514685, 107.755938377, 107.709561273, 107.829298525, 107.918679855, 107.924582395, 107.761840918, 107.830141745, 107.837730726, 107.956624759, 107.987823902, 108.073832351, 108.073832351, 108.089010313, 108.048535748, 108.129484877, 108.185980623, 108.245849249, 108.344506, 108.44653563, 108.361370401, 108.458340712, 108.576391524, 108.622768629, 108.761899944, 108.885010076, 108.53928984, 108.712149958, 108.805747388, 108.648908452, 108.331857698, 108.600001686, 108.595785586, 108.667459294, 108.803217728, 108.893442277, 108.870675335, 108.990412588, 108.926327861, 108.951624464, 109.173391347, 109.370704848, 109.465988718, 109.480323459, 109.654870018, 109.735819146, 109.789785232, 109.918797905, 110.097560564, 110.111895306, 110.418827418, 110.052026679, 110.33787829, 109.976980092, 109.754369988, 109.038476133, 109.369861628, 109.727386945, 109.594158171, 109.692814922, 109.858929279, 109.814238614, 109.695344582, 109.918797905, 109.96601823, 109.973607211, 109.750997108, 109.882539442, 109.751840328, 109.738348806, 110.079852942, 110.14731055, 110.267891022, 110.269577462, 110.353899471, 110.480382485, 110.62963244, 110.540251111, 110.754429014, 110.754429014, 110.754429014, 110.935721333, 110.869950166, 111.046183164, 111.10099247, 110.705522248, 111.057145025, 110.753585793, 109.840378437, 109.422141273, 109.422141273, 109.422141273, 109.422141273, 109.422141273, 109.422141273, 109.568861569, 109.784725911, 110.263674922, 110.186941894, 110.195374095, 110.34378083, 110.34125117, 110.512424848, 110.462674863, 110.471950284, 110.401963016, 110.194530875, 110.158272411, 110.091658024, 110.045280919, 110.204649516, 110.197060535, 110.222357137, 110.393530815, 110.409551997, 110.456772322, 110.52760281, 110.551212972, 110.701306148, 110.735034951, 110.967763696, 110.957645055, 110.935721333, 110.988844198, 110.807551879, 110.855615424, 110.91042473, 111.037750963, 111.10436535, 111.242653445, 111.38937374, 111.283971229, 111.565606739, 111.815199885, 111.908797315, 112.150801481, 112.258733652, 112.124661658, 112.264636193, 112.913072441, 113.099424081, 113.331309605, 113.730995927, 114.167783933, 113.924936548, 113.683775602, 113.57078411, 114.104542427, 114.255478823, 114.022750078, 113.860851821, 114.261381363, 114.090207685, 114.301855927, 114.887050669, 115.157724318, 115.229398025, 115.080148069, 115.068342988, 114.786707479, 114.725995632, 114.843203224, 115.051478586, 114.908974391, 114.834771024, 114.812004081, 114.862597287, 114.80525832, 114.682148187, 115.111347213, 115.111347213, 115.111347213, 115.111347213, 115.111347213, 115.111347213, 115.111347213, 115.165313298, 115.233614126, 115.188080241, 115.077618409, 115.109660773, 115.107974332, 115.079304849, 114.89885575, 114.476402486, 114.592766858, 114.478932146, 114.245360181, 113.741957788, 113.832182338, 114.126466149, 113.925779768, 114.100326326, 114.249576282, 114.209944938, 114.229339, 113.94348739, 113.623906976, 113.37515705, 112.938369044, 113.367568069, 113.251203697, 113.076657138, 112.737682663, 112.723347921, 112.820318231, 113.28746216, 113.28577572, 113.161822367, 113.431652796, 113.524407005, 113.56994089, 113.419004494, 113.403826533, 113.420690935, 113.583432412, 114.271500004, 114.271500004, 115.013533682, 114.672029546, 114.755508335, 114.768156637, 114.748762575, 114.748762575, 114.827182043, 114.980648099, 114.951978616, 114.768156637, 114.879461688, 114.762254096, 114.693110049, 114.758881216, 114.834771024, 115.101228572, 115.138330256, 115.138330256, 115.138330256, 115.138330256, 115.099542131, 115.003415041, 115.094482811, 115.17711838, 115.060754007, 114.917406592, 114.825495603, 114.80357188, 114.718406651, 114.782491378, 114.850792205, 114.887893889, 114.855008306, 114.849105765, 114.834771024, 114.800199, 114.684677848, 114.782491378, 114.782491378, 114.80104222, 114.844046445, 114.871872707, 114.963783697, 115.097012471, 115.142546356, 115.236143786, 115.228554805, 115.223495485, 115.251321747, 115.361783579, 115.355037818, 115.405631024, 115.379491201, 115.329741216, 115.226025145, 115.226868365, 115.339016637, 115.214220064, 115.291796312, 115.419965765, 115.440203047, 115.46887253, 115.409003904, 115.379491201, 115.234457346, 115.190609901, 115.103758232, 115.299385293, 115.308660714, 115.307817493, 115.239516666, 115.133270935, 115.022809103, 114.967999798, 114.677088867, 114.529525351, 114.823809162, 114.557351614, 114.747919354, 114.969686238, 114.966313357, 114.968843018, 114.982334539, 115.048105706, 115.08099129, 115.125681954, 114.89885575, 114.807787981, 114.863440507, 114.738643933, 114.716720211, 114.309444908, 114.358351673, 114.247046622, 114.273186444, 114.23018222, 114.411474539, 114.488207567, 114.564097375, 114.313661009, 114.350762693, 114.446889783, 114.543016873, 114.779118498, 114.451105883, 114.338114391, 114.282461865, 114.027809399, 114.088521245, 114.277402545, 114.360038114, 114.414004199, 114.564940595, 114.541330433, 114.383648276, 114.391237257, 114.24222667, 114.057394885, 114.021620991, 114.186010551, 114.130646192, 114.35210363, 114.35210363, 114.35210363, 114.35210363, 114.35210363, 114.35210363, 114.35210363, 114.462832349, 114.404060952, 114.51649319, 114.714101366, 114.65447821, 114.743912944, 114.924485933, 114.714101366, 114.707287291, 114.720063682, 114.634887744, 114.580375144, 114.70813905, 115.03776993, 115.03776993, 115.162126799, 115.231971068, 115.248154496, 115.289038947, 115.287335428, 115.168089115, 115.145943371, 115.100800124, 115.036918171, 115.124649387, 115.044584005, 115.107614199, 115.203011249, 115.228564031, 115.181717265, 115.212380603, 115.189383099, 115.201307731, 115.099096605, 114.838458235, 114.869121573, 114.971332698, 114.905747226, 114.961111586, 114.602520887, 114.802684341, 114.797573785, 114.96962918, 114.963666864, 115.076950861, 114.997737239, 114.765206929, 114.782242116, 114.911709542, 114.937262323, 115.008810111, 114.896377873, 115.169792634, 115.101651883, 115.07910859, 114.73029312, 114.683155895, 114.696011502, 114.696011502, 114.623163062, 114.467181697, 114.438899362, 114.615449698, 114.723436796, 114.734578322, 114.831423895, 114.881132242, 114.96940741, 115.04225585, 115.295082787, 115.400498765, 115.33707777, 115.337934811, 115.386786117, 115.344791134, 115.417639574, 115.469062002, 115.523055551, 115.529054835, 115.511914025, 115.470776083, 115.628471529, 115.72360302, 115.773311367, 115.799879622, 115.875299183, 115.964431391, 115.921579368, 115.921579368, 115.921579368, 115.921579368, 115.921579368, 115.921579368, 115.912151923, 115.727031182, 115.572763898, 115.701319968, 115.845302767, 115.900153356, 115.909580802, 115.908723761, 115.946433542, 115.668752431, 115.697034766, 115.691892523, 115.742457911, 115.728745263, 115.513628106, 115.570192777, 115.731316385, 115.774168408, 115.6490405, 115.532482996, 115.624186326, 115.693042928, 115.774868711, 115.767116794, 115.904067314, 115.929045711, 115.795540487, 115.851526549, 115.856694493, 115.902344666, 115.892008778, 115.955746756, 115.96952794, 116.04876975, 116.232231767, 116.248596924, 116.263239432, 116.432058941, 116.441533505, 116.494074271, 116.641360679, 116.561257545, 116.469095874, 116.220173231, 116.385547444, 116.450146746, 116.45100807, 116.45100807, 116.45100807, 116.45100807, 116.340758595, 116.354539779, 116.430336293, 116.475986466, 116.585374617, 116.631886115, 116.597433154, 116.635331411, 116.705959981, 116.835158584, 116.836019908, 116.728354405, 116.687872176, 116.789508411, 116.954882624, 117.118534188, 117.146957881, 117.218447775, 117.260652652, 117.207250563, 117.254623384, 117.201221295, 117.053073563, 116.924736283, 116.841187853, 116.718879841, 116.780033847, 116.856691685, 117.000532797, 117.115088892, 117.126286105, 117.106475652, 116.956605272, 117.064270775, 117.151183519, 117.19726393, 117.348546786, 117.247691548, 117.0798893, 117.171180678, 117.237258248, 117.252038757, 117.303335817, 117.33028851, 117.31985521, 117.303335817, 117.281599775, 117.317246885, 117.306813584, 117.345069019, 117.345069019, 117.36071897, 117.458096441, 117.445924257, 117.516349035, 117.523304569, 117.504176851, 117.510262943, 117.605032089, 117.703279001, 117.704148443, 117.765878804, 117.771964896, 117.764139921, 117.820653631, 117.869342367, 117.831956373, 117.838911907, 117.892817293, 118.028450199, 118.031927965, 118.131913761, 118.088441676, 117.987586438, 118.039752941, 118.111916602, 118.116263811, 118.055402891, 117.898903385, 117.944983795, 117.97802258, 118.055402891, 118.058880658, 118.123219344, 118.137999853, 118.148433154, 118.179733055, 118.144955387, 118.115394369, 118.120611019, 118.174516405, 118.197991331, 118.21798849, 118.256584556, 118.272382644, 118.328553622, 118.314510878, 118.367171169, 118.367171169, 118.341718695, 118.397889673, 118.313633206, 118.313633206, 118.313633206, 118.313633206, 118.313633206, 118.313633206, 118.248685513, 118.335574994, 118.456693666, 118.549726848, 118.605020155, 118.655047432, 118.668212505, 118.642760031, 118.924492592, 118.858667227, 118.849890512, 118.798107892, 118.858667227, 118.978030556, 118.986807271, 119.070186067, 118.772655417, 118.898162446, 119.108803614, 119.173751307, 119.262396132, 119.480058672, 119.470404285, 119.407211935, 119.286970935, 119.336120541, 119.263273804, 118.867443943, 119.160586234, 119.30101368, 119.430909066, 119.383514804, 119.319444782, 119.396679877, 119.214124198, 119.073696753, 119.386147818, 119.592400628, 119.650326949, 119.645938592, 119.61609776, 119.76530192, 119.8337603, 119.837270986, 120.007539263, 120.048789825, 120.197116314, 120.248021263, 120.27522908, 120.366506919, 120.224324131], "eq": [100.0, 99.340285167, 99.76590764, 100.659714833, 100.872526069, 101.234305171, 101.80889551, 101.361991913, 101.57480315, 101.149180677, 101.149180677, 103.085762928, 104.681847202, 104.298786976, 103.490104278, 103.958288998, 104.55416046, 104.192381358, 103.553947648, 103.745477761, 103.404979783, 103.143010686, 103.274013663, 103.208512175, 102.706334095, 102.881004732, 102.837337073, 103.164844516, 104.103699185, 102.859170902, 100.435615825, 101.832980914, 102.771835584, 102.160488357, 101.505473471, 103.208512175, 103.339515152, 103.121176856, 103.208512175, 101.985817721, 101.985817721, 101.985817721, 101.985817721, 101.985817721, 101.985817721, 102.96834005, 103.710690254, 103.383182811, 103.164844516, 103.470518129, 102.138654528, 100.65395412, 101.614642619, 101.898482403, 101.068796881, 102.247823675, 102.859170902, 102.4879958, 102.116820698, 102.182322187, 101.439971983, 101.789313255, 100.413781995, 99.911603916, 96.723864805, 97.793722452, 99.212921371, 97.990226918, 98.426903508, 98.252232872, 97.444381179, 98.994583076, 98.012060747, 97.247876714, 97.073206077, 100.479283484, 99.824268598, 101.352636665, 101.57097496, 102.881004732, 102.4879958, 103.623354936, 103.470518129, 104.038197697, 104.278369821, 105.042553855, 104.82421556, 104.409372799, 104.409372799, 104.147366844, 105.26089215, 105.326393639, 105.326393639, 105.326393639, 105.326393639, 106.723758728, 107.247770637, 106.680091069, 108.426797432, 108.361295943, 109.540322737, 107.880951693, 106.505420433, 105.937740865, 106.308915967, 106.352583626, 104.977052366, 106.156079161, 108.557800409, 107.684447228, 107.684447228, 107.487942762, 106.287082138, 107.771782546, 108.404963602, 107.55344425, 105.7412364, 103.470518129, 105.370061298, 104.453040458, 103.732524083, 105.195390662, 107.400607444, 107.204102978, 108.252126795, 108.819806363, 111.156026122, 107.902785523, 108.448631261, 110.217171453, 107.138601489, 108.273960625, 109.583990396, 109.125479976, 105.894073206, 106.483586604, 105.370061298, 104.758714071, 107.335105955, 105.435562786, 103.579687277, 105.610233423, 105.632067252, 103.776191742, 100.1954437, 101.527307301, 104.518541946, 104.038197697, 104.518541946, 102.640832607, 103.776191742, 101.025129222, 101.680144108, 100.544784972, 101.59280879, 100.413781995, 101.549141131, 102.924672391, 102.815503243, 103.732524083, 103.907194719, 103.230346004, 103.667022595, 103.252179834, 103.186678345, 104.82421556, 104.518541946, 101.614642619, 101.59280879, 102.182322187, 101.025129222, 100.784957097, 101.57097496, 102.422494312, 102.160488357, 102.291491334, 102.269657505, 100.872292415, 100.894126245, 100.784957097, 100.959627733, 101.243467517, 100.806790927, 99.977105405, 99.387592007, 98.754410951, 99.343924348, 98.950915417, 100.042606893, 100.610286461, 100.719455608, 100.217277529, 98.579740315, 98.579740315, 96.440025021, 96.418191192, 96.767532464, 96.767532464, 96.767532464, 96.767532464, 96.767532464, 96.767532464, 95.828677794, 95.741342476, 95.195496738, 94.867989295, 93.754463989, 92.619104854, 92.488101877, 92.575437195, 92.138760604, 91.374576571, 89.671537868, 91.221739764, 91.243573594, 90.02087914, 90.654060197, 89.758873186, 88.754517028, 89.191193618, 89.344030425, 91.156238276, 91.592914866, 90.04271297, 90.173715947, 90.282885095, 90.610392537, 89.824374674, 89.147525959, 88.514344903, 88.252338949, 88.601680221, 88.64534788, 87.72832704, 87.837496188, 88.055834483, 86.680303223, 90.872398492, 91.330908912, 90.806897003, 90.632226367, 90.151882117, 89.082024471, 88.710849369, 89.256695107, 88.841852346, 89.365864254, 88.798184687, 88.863686175, 88.754517028, 88.885520005, 88.841852346, 89.038356812]}, "shifts": [[33.28, 32.78, 31.03, 30.78, 29.53, 29.03, 24.03, 28.05, 28.53, 29.03, 29.03, 28.75, 31.26, 31.24, 29.67, 26.74, 21.18, 20.93, 22.43, 21.33, 19.97, 22.65, 23.69, 23.85, 23.44, 24.44, 25.54, 25.85, 25.34, 25.39, 25.8, 26.04, 26.04, 26.59, 27.35, 26.88, 26.84, 26.82, 26.97, 26.95, 26.96, 26.96, 26.96, 26.96, 26.96, 26.24, 27.56, 28.0, 27.28, 26.49, 25.49, 24.49, 24.49, 23.89, 23.99, 23.49, 22.99, 21.74, 22.99, 22.99, 22.24, 21.74, 20.54, 20.99, 20.99, 21.49, 21.99, 20.99, 20.24, 17.55, 15.93, 17.93, 19.33, 18.98, 17.48, 16.94, 15.84, 16.16, 15.32, 14.66, 12.67, 9.88, 11.44, 10.94, 10.82, 10.19, 10.38, 10.13, 10.73, 10.07, 10.3, 11.72, 11.72, 11.72, 11.72, 12.76, 13.38, 13.95, 13.99, 14.53, 16.76, 15.78, 15.87, 15.47, 14.63, 13.05, 12.91, 12.49, 12.78, 12.03, 10.63, 11.09, 10.59, 10.94, 10.69, 11.33, 13.19, 13.06, 13.21, 14.08, 14.98, 15.23, 15.93, 15.43, 14.23, 12.48, 11.98, 11.96, 11.73, 11.09, 8.84, 5.77, 7.49, 8.45, 8.38, 8.68, 6.79, 6.29, 6.28, 6.34, 5.84, 7.04, 7.18, 7.33, 9.56, 9.66, 9.5, 9.11, 9.01, 9.01, 9.18, 9.9, 10.45, 10.93, 10.04, 11.16, 11.56, 11.82, 11.86, 15.67, 15.99, 16.82, 16.76, 16.18, 16.08, 15.86, 15.29, 15.14, 15.16, 15.29, 15.64, 15.5, 15.59, 17.0, 16.9, 17.63, 17.83, 17.63, 17.53, 18.68, 18.88, 18.76, 18.33, 18.23, 18.38, 18.38, 18.34, 18.33, 18.29, 18.14, 18.43, 18.78, 18.58, 18.58, 17.58, 17.36, 17.5, 17.5, 17.5, 17.5, 17.5, 17.5, 17.33, 17.38, 17.03, 15.18, 14.38, 13.53, 13.25, 13.56, 12.94, 13.21, 13.24, 13.2, 13.2, 13.31, 12.3, 11.74, 11.8, 12.85, 12.06, 12.17, 12.31, 12.16, 11.99, 12.88, 13.36, 13.19, 12.95, 12.48, 12.48, 12.86, 12.82, 12.67, 13.04, 13.13, 13.44, 13.23, 13.19, 12.39, 11.99, 11.67, 11.15, 10.43, 10.07, 9.89, 7.83, 6.56, 5.85, 3.65, 1.35, -0.4, 0.0], [32.07, 30.55, 30.05, 30.1, 29.2, 28.45, 27.01, 28.21, 28.56, 28.59, 28.59, 29.61, 34.57, 38.25, 36.69, 36.7, 36.75, 36.7, 36.72, 35.05, 33.54, 32.64, 32.9, 33.62, 32.93, 32.87, 33.04, 32.2, 31.34, 30.57, 30.83, 29.65, 29.65, 28.4, 28.65, 28.53, 28.57, 28.57, 28.32, 28.28, 28.28, 28.28, 28.28, 28.28, 28.28, 27.41, 28.76, 29.78, 28.94, 27.95, 26.96, 26.47, 26.99, 26.98, 27.98, 28.34, 28.47, 28.25, 27.73, 28.54, 26.65, 25.85, 24.9, 25.4, 26.2, 26.32, 25.0, 24.22, 23.25, 19.97, 21.5, 23.82, 23.95, 24.15, 24.83, 26.74, 26.74, 26.66, 26.38, 25.88, 24.99, 24.66, 23.16, 23.19, 22.53, 20.93, 20.0, 17.95, 20.23, 20.53, 18.55, 18.64, 18.64, 18.64, 18.64, 19.96, 19.41, 20.09, 19.98, 19.76, 19.29, 20.05, 19.91, 19.84, 19.54, 19.38, 20.01, 20.68, 20.44, 18.69, 16.72, 17.72, 18.44, 18.28, 19.06, 18.82, 19.13, 20.03, 20.86, 21.37, 21.85, 22.1, 22.6, 21.25, 20.32, 18.9, 19.48, 20.57, 20.63, 20.06, 19.55, 18.09, 19.78, 21.42, 20.22, 18.99, 19.71, 19.47, 19.43, 19.98, 20.08, 20.28, 19.89, 19.75, 19.46, 19.52, 19.35, 19.23, 19.33, 19.22, 18.69, 19.03, 19.1, 18.75, 18.57, 19.02, 18.24, 18.08, 17.54, 17.46, 17.12, 17.31, 17.2, 16.96, 16.67, 16.41, 15.64, 14.95, 15.74, 16.14, 16.28, 16.02, 16.17, 17.19, 16.7, 16.94, 16.15, 15.97, 15.22, 15.72, 15.72, 15.74, 15.62, 16.0, 15.74, 15.35, 15.85, 16.41, 16.73, 19.19, 19.2, 19.6, 19.63, 19.63, 19.47, 19.14, 18.99, 18.99, 18.99, 18.99, 18.99, 18.99, 19.37, 18.7, 18.19, 18.18, 17.92, 17.92, 17.93, 17.73, 16.83, 17.67, 16.87, 16.71, 16.53, 16.27, 15.54, 14.53, 17.11, 16.11, 15.11, 14.39, 14.54, 13.66, 13.7, 14.36, 14.51, 14.54, 15.33, 15.68, 15.77, 15.44, 14.71, 14.96, 14.77, 14.74, 13.89, 12.46, 11.23, 9.32, 9.06, 9.39, 9.13, 8.44, 8.19, 7.03, 5.08, 4.14, 2.77, 2.29, -0.55, -1.31, 0.0], [37.44, 36.93, 35.28, 35.73, 34.35, 34.84, 34.5, 36.55, 37.95, 38.05, 38.05, 39.24, 41.55, 42.53, 41.09, 40.37, 39.33, 39.29, 37.95, 37.7, 35.97, 35.15, 35.46, 36.45, 34.74, 35.07, 35.17, 34.17, 33.13, 32.57, 32.63, 32.2, 32.48, 31.75, 30.53, 30.29, 29.85, 29.14, 28.87, 29.39, 29.4, 29.4, 29.4, 29.4, 29.4, 28.85, 29.27, 30.97, 30.03, 28.77, 29.11, 28.05, 28.13, 28.39, 30.88, 30.58, 31.04, 30.35, 31.08, 32.81, 32.85, 31.07, 31.43, 31.27, 32.12, 32.47, 32.19, 31.47, 30.25, 27.79, 28.82, 30.4, 29.87, 29.38, 29.84, 30.4, 30.76, 30.47, 30.25, 29.92, 28.14, 27.4, 24.82, 25.07, 24.44, 23.16, 22.89, 23.02, 24.76, 23.63, 22.09, 22.87, 22.87, 22.87, 22.87, 23.9, 23.65, 23.57, 23.35, 22.9, 22.42, 22.38, 21.68, 20.75, 19.32, 18.7, 19.46, 20.76, 19.95, 18.87, 17.42, 17.22, 16.66, 17.46, 17.72, 16.87, 17.43, 18.24, 19.8, 21.1, 22.68, 22.76, 23.28, 20.84, 20.0, 18.96, 19.59, 19.36, 20.14, 19.43, 18.57, 16.52, 17.63, 20.98, 19.55, 18.95, 19.03, 18.99, 19.1, 19.42, 19.7, 19.79, 19.29, 19.28, 19.68, 19.88, 19.38, 18.38, 19.03, 18.83, 19.53, 20.08, 18.52, 17.35, 16.11, 16.62, 16.19, 15.95, 16.5, 15.74, 15.25, 15.8, 15.73, 15.05, 14.36, 13.87, 13.42, 14.19, 14.01, 14.22, 13.53, 13.68, 14.84, 16.61, 15.67, 16.01, 15.08, 15.36, 14.92, 14.66, 15.69, 15.99, 16.24, 17.28, 16.83, 16.66, 16.07, 16.15, 15.83, 15.67, 15.54, 15.75, 15.6, 15.6, 15.95, 15.04, 15.8, 15.8, 15.8, 15.8, 15.8, 15.8, 16.12, 15.95, 14.02, 15.02, 14.72, 14.03, 13.15, 13.42, 11.22, 10.37, 10.66, 10.49, 10.18, 9.78, 9.18, 7.82, 10.92, 8.99, 8.13, 7.55, 7.46, 6.18, 5.96, 6.34, 6.85, 7.88, 8.17, 9.89, 9.51, 8.47, 7.67, 7.89, 7.67, 7.54, 8.2, 8.02, 6.99, 5.64, 5.52, 5.89, 5.95, 5.13, 4.82, 3.65, 2.51, 1.3, -0.73, -1.33, -1.18, -2.54, 0.0], [32.8, 32.97, 32.48, 33.55, 32.97, 33.04, 33.28, 35.23, 34.96, 34.19, 34.19, 35.24, 37.66, 39.56, 38.26, 37.32, 35.44, 34.62, 34.41, 35.06, 33.61, 32.65, 32.48, 33.64, 32.37, 31.9, 32.39, 31.33, 31.11, 30.46, 31.39, 31.12, 31.24, 31.1, 30.46, 30.44, 30.36, 29.44, 28.36, 28.75, 28.73, 28.73, 28.73, 28.73, 28.73, 28.36, 31.01, 32.3, 27.92, 27.0, 27.48, 27.09, 27.2, 27.51, 29.92, 29.66, 30.17, 29.92, 30.84, 32.5, 32.39, 31.16, 31.92, 32.39, 32.46, 32.18, 31.74, 31.35, 31.16, 29.99, 30.95, 31.78, 31.56, 31.37, 30.99, 30.73, 31.38, 30.69, 28.95, 27.6, 27.46, 27.61, 25.64, 25.64, 24.59, 23.22, 24.86, 25.4, 26.43, 25.94, 24.05, 24.06, 24.06, 24.06, 24.06, 25.9, 25.71, 25.88, 25.62, 25.34, 24.44, 25.16, 25.9, 25.2, 22.47, 23.22, 23.89, 24.5, 23.46, 21.57, 21.08, 20.5, 19.62, 19.81, 20.67, 20.17, 21.43, 22.14, 23.17, 24.08, 24.18, 23.67, 23.77, 22.63, 22.12, 22.17, 23.11, 23.67, 23.94, 23.06, 22.64, 20.96, 22.42, 23.82, 23.2, 23.1, 23.46, 23.13, 23.22, 23.28, 23.7, 23.45, 23.39, 23.78, 23.39, 23.86, 23.9, 22.47, 22.59, 22.22, 22.79, 22.94, 22.68, 21.36, 20.68, 21.13, 20.63, 20.73, 20.84, 20.55, 20.11, 20.91, 20.73, 19.83, 19.04, 18.66, 17.96, 17.42, 17.72, 17.99, 17.36, 17.56, 18.07, 19.29, 18.9, 18.21, 17.8, 17.96, 17.48, 17.45, 17.55, 17.57, 17.38, 18.39, 18.26, 18.05, 17.97, 17.96, 17.59, 17.7, 17.16, 17.43, 16.79, 16.79, 17.25, 16.17, 17.72, 17.72, 17.72, 17.72, 17.72, 17.72, 18.29, 18.04, 16.71, 15.89, 14.76, 15.33, 14.28, 14.22, 12.84, 13.56, 13.44, 13.41, 13.17, 12.13, 12.1, 11.72, 14.4, 14.13, 11.45, 10.37, 9.69, 8.05, 8.3, 9.01, 9.82, 9.81, 10.64, 12.4, 9.87, 8.22, 7.39, 7.72, 7.92, 7.93, 8.55, 9.04, 6.89, 6.14, 4.53, 5.21, 5.21, 4.22, 4.01, 3.08, 2.05, 1.02, 0.2, -0.86, 0.22, -2.4, 0.0], [27.57, 28.37, 25.97, 27.17, 25.57, 25.27, 25.62, 28.78, 29.48, 29.78, 29.78, 31.49, 34.08, 36.69, 34.8, 33.7, 32.39, 32.5, 33.56, 34.03, 33.58, 37.05, 33.51, 34.26, 31.86, 30.26, 31.75, 31.15, 31.25, 32.05, 31.35, 31.35, 31.55, 30.5, 28.05, 28.05, 27.95, 27.77, 27.85, 27.65, 27.65, 27.65, 27.65, 27.65, 27.65, 27.5, 28.76, 32.75, 32.0, 30.11, 31.51, 30.77, 30.52, 31.27, 36.17, 36.52, 38.08, 37.28, 39.79, 42.55, 41.62, 39.31, 42.02, 42.05, 40.66, 37.8, 37.82, 38.12, 38.33, 36.12, 38.31, 39.86, 40.47, 40.38, 39.1, 36.92, 37.12, 34.03, 31.4, 30.86, 31.1, 31.59, 28.35, 28.85, 27.06, 24.8, 26.72, 28.13, 28.96, 27.42, 27.35, 25.05, 25.05, 25.05, 25.05, 27.3, 27.35, 27.75, 26.9, 26.55, 26.65, 27.25, 28.55, 27.85, 25.25, 26.45, 26.35, 26.65, 25.35, 24.05, 24.25, 23.95, 22.3, 22.45, 23.7, 22.35, 23.75, 24.45, 25.25, 26.75, 26.97, 25.5, 25.35, 25.05, 25.1, 25.16, 25.36, 26.06, 26.36, 25.36, 25.21, 24.0, 26.85, 28.6, 29.05, 28.7, 29.3, 28.75, 28.4, 28.55, 29.45, 28.85, 27.85, 28.4, 27.65, 28.2, 28.03, 24.55, 23.75, 21.75, 22.55, 22.75, 23.85, 21.65, 21.95, 22.16, 21.46, 22.01, 22.0, 21.03, 19.01, 20.16, 20.56, 19.26, 19.56, 19.49, 18.29, 17.5, 16.45, 16.45, 15.5, 15.85, 16.65, 17.85, 18.05, 18.15, 17.05, 17.7, 16.45, 16.65, 17.1, 17.01, 17.15, 17.85, 18.35, 17.25, 17.05, 17.2, 15.9, 15.25, 14.1, 14.25, 11.4, 11.4, 12.96, 10.45, 13.15, 13.15, 13.15, 13.15, 13.15, 13.15, 13.75, 12.35, 10.1, 10.05, 9.05, 10.1, 9.35, 9.45, 8.35, 9.5, 9.7, 10.05, 9.55, 7.27, 7.75, 7.95, 11.65, 9.75, 8.55, 7.5, 7.5, 6.0, 6.0, 7.3, 8.43, 8.95, 10.0, 10.95, 8.95, 8.75, 7.96, 7.55, 7.95, 7.99, 9.5, 10.52, 9.57, 8.56, 6.96, 7.33, 7.61, 5.28, 5.6, 3.85, 2.54, 0.98, -1.42, -2.92, -0.3, -1.42, 0.0], [26.33, 25.21, 23.57, 23.35, 23.62, 22.15, 21.11, 21.59, 23.09, 23.27, 23.27, 22.97, 23.66, 23.93, 24.45, 24.49, 24.28, 23.85, 23.92, 23.71, 24.26, 22.55, 21.44, 20.66, 20.14, 20.22, 20.13, 20.44, 19.58, 19.77, 20.14, 20.12, 20.34, 20.6, 19.7, 19.0, 18.68, 18.19, 16.59, 17.13, 17.13, 17.13, 17.13, 17.13, 17.13, 16.72, 16.79, 17.56, 18.27, 17.87, 17.11, 16.44, 16.09, 15.73, 16.18, 17.22, 16.88, 16.85, 16.46, 16.46, 16.57, 15.95, 15.39, 14.67, 14.38, 14.64, 13.84, 12.93, 12.36, 11.51, 11.19, 10.67, 10.73, 9.49, 8.33, 7.49, 7.09, 7.32, 7.56, 7.97, 8.23, 8.25, 8.75, 8.33, 7.93, 7.47, 7.61, 7.81, 8.38, 8.6, 8.62, 8.39, 8.39, 8.39, 8.39, 8.21, 9.0, 8.76, 8.19, 8.19, 7.27, 6.35, 5.83, 5.39, 5.05, 4.1, 4.17, 3.28, 2.45, 1.66, 0.74, -0.34, -1.35, -1.16, -2.13, -1.68, -2.73, -2.32, -0.97, 0.14, 2.49, 4.76, 5.24, 4.67, 4.66, 3.21, 1.76, 2.07, 1.8, 0.8, 0.65, -0.06, -1.17, -0.65, 0.94, 0.25, -0.04, 0.99, 1.14, 0.29, 1.05, 1.37, 1.31, 0.46, 1.4, 3.36, 2.85, 2.76, 2.11, 0.63, 1.88, 2.86, 3.0, 3.82, 4.71, 4.21, 4.11, 3.44, 2.46, 2.02, 2.76, 2.55, 3.53, 3.17, 3.14, 3.42, 1.69, 0.13, 0.5, 0.9, 1.42, 0.39, -0.32, 0.15, 0.68, 1.57, 1.2, 0.55, 0.45, 0.08, -0.77, -1.28, -1.82, -1.42, -1.41, 1.29, 1.38, 1.57, -0.21, -0.93, -1.94, -1.43, -2.23, -2.23, -2.58, -3.44, -3.35, -3.35, -3.35, -3.35, -3.35, -3.35, -2.7, -3.33, -2.48, -3.69, -4.26, -5.33, -5.46, -6.0, -6.54, -6.24, -6.82, -8.11, -8.06, -8.32, -8.37, -8.42, -4.56, 0.08, -1.84, -3.19, -4.67, -5.62, -6.92, -6.52, -4.49, -1.47, 4.48, 4.99, 7.72, 4.85, 3.75, 2.79, 2.85, 3.12, 4.07, 9.42, 10.24, 9.03, 5.35, 1.93, 1.78, -1.67, -2.44, -2.43, -3.81, -4.17, -4.47, -5.58, -4.69, -3.14, 0.0]], "yields": [1.0469, 1.0931, 1.2498, 1.5058, 1.9675, 1.6371], "periods": {"1w": {"start": "2026-12-11", "returns": {"large": 0.023683, "small": -0.093746, "growth": 1.119696, "value": -0.595504, "cdb": 0.045359, "cgb": 0.146219, "eq": 0.27047}, "bp": [-6.56, -4.14, -1.3, -1.02, -0.98, 4.17]}, "1m": {"start": "2026-11-18", "returns": {"large": 0.173941, "small": 1.277661, "growth": 1.950507, "value": -1.877039, "cdb": 0.111157, "cgb": 0.773933, "eq": 0.492854}, "bp": [-12.86, -15.44, -8.47, -8.22, -8.75, -4.85]}, "3m": {"start": "2026-09-21", "returns": {"large": -12.09079, "small": -21.06754, "growth": -21.205279, "value": 0.824529, "cdb": 0.437134, "cgb": 1.650378, "eq": -11.501736}, "bp": [-18.14, -19.19, -15.67, -17.7, -15.25, 0.93]}, "6m": {"start": "2026-06-22", "returns": {"large": -21.12716, "small": -30.855142, "growth": -33.262394, "value": 2.913599, "cdb": 0.79424, "cgb": 2.662405, "eq": -19.897859}, "bp": [-11.98, -19.48, -19.59, -23.11, -25.36, -1.76]}, "12m": {"start": "2025-12-17", "returns": {"large": -12.864519, "small": -15.895471, "growth": -18.991211, "value": -3.137428, "cdb": 1.717108, "cgb": 4.623214, "eq": -10.961643}, "bp": [-33.28, -32.07, -37.44, -32.8, -27.57, -26.33]}, "ytd": {"start": "2025-12-31", "returns": {"large": -13.806733, "small": -19.289934, "growth": -19.52004, "value": -4.000497, "cdb": 1.640368, "cgb": 4.819969, "eq": -11.97323}, "bp": [-29.03, -28.59, -38.05, -34.19, -29.78, -23.27]}}};
   const cnTerms = [1,3,5,10,30,3];
   const cnLabels = LANG === 'en' ? ['1W','1M','3M','6M','12M','YTD'] : ['1周','1个月','3个月','6个月','12个月','年初至今'];
   const cnKeys = ['1w','1m','3m','6m','12m','ytd'];
@@ -5232,25 +5319,168 @@ function baTrendViews(e) { /* 视角一在 L（观测截止），视角二在 M�
     const price=100*(dirty-1-c*(age%1)), carry=c*age*100;
     return [carry,price,-duration*dy*100,carry+price];
   }
-  function cnCurve(prior,now) {
-    const t=deskText, a=prior.slice(0,5), b=now.slice(0,5);
-    const lo=Math.floor(Math.min(...a,...b)*5)/5, hi=Math.ceil(Math.max(...a,...b)*5)/5;
-    const x=i=>47+i*83, y=v=>130-107*(v-lo)/(hi-lo||1);
-    const line=(values,color,dash)=>`<polyline points="${values.map((v,i)=>x(i)+','+y(v)).join(' ')}" stroke="${color}" stroke-dasharray="${dash}" stroke-width="2.5" fill="none"/>
-      ${values.map((v,i)=>`<circle cx="${x(i)}" cy="${y(v)}" r="4" stroke="white" fill="${color}"><title>${cnTerms[i]}Y · ${v.toFixed(4)}%</title></circle>`).join('')}`;
-    return `<svg viewBox="0 0 414 165" role="img" aria-label="${t('国债收益率曲线，期限等距','CGB yields, categorical tenors')}">
-      ${[lo,(hi+lo)/2,hi].map(v=>`<path d="M38 ${y(v)}h359" stroke="#d8e3ef"/><text x="0" y="${y(v)+4}">${v.toFixed(1)}%</text>`).join('')}
-      ${line(a,'#8496af','5 4')}${line(b,'#1861b7','none')}
-      ${b.map((v,i)=>`<text x="${x(i)}" y="154" text-anchor="middle">${cnTerms[i]}${t('年','Y')}</text>
-        <text class="cn-point" x="${x(i)}" y="${y(v)+(v<a[i]?17:-10)}" text-anchor="middle">${v.toFixed(2)}%</text>`).join('')}
-      </svg>`;
+  // Use the very same history, scores, tooltips and drawers as the global map.
+  // Keep these securities outside A, the universe for breadth, calls and backtests.
+  const cnSupplement = [
+    ['growth','300成长','300 Growth','A股风格','Style'],
+    ['value','300价值','300 Value','A股风格','Style'],
+    ['cgb','10年国债','10Y CGB','中债','CNY bonds'],
+    ['cdb','国开债','CDB','中债','CNY bonds']
+  ];
+  const cnHistories = (()=>{
+    const d=cnData;
+    if(d?.asOf!==S.asOf || d.axis?.length!==N || !D.every((day,i)=>day===d.axis[i]) ||
+      !d.wsd || !d.indexed || !Array.isArray(d.shifts) || d.shifts.length!==6 ||
+      cnSupplement.some(([id])=>!d.wsd[id] || hasOwn(KIDX,d.wsd[id])) ||
+      !d.shifts.every(a=>Array.isArray(a) && a.length===253 && a.every(Number.isFinite) && a[252]===0) ||
+      !['growth','value','cdb','cgb','eq'].every(k=>Array.isArray(d.indexed[k]) && d.indexed[k].length===(k==='eq'?253:N) &&
+        d.indexed[k].every(v=>Number.isFinite(v)&&v>0))) return [];
+    return cnSupplement.map(([id,zh,en,group,groupEn])=>{
+      const bond=id==='cgb'||id==='cdb';
+      const name=deskText(zh,en), ticker=d.wsd[id];
+      return trendHistory({k:ticker,supplement:id,g:deskText(group,groupEn),
+        name:name+(bond?' ETF':''),
+        rep:ticker+' · '+(bond?deskText(id==='cdb'?'0–3年国开债 ETF 后复权':'10年国债 ETF 后复权',
+          id==='cdb'?'0–3Y CDB ETF, adjusted':'10Y CGB ETF, adjusted'):deskText('价格指数','Price index'))},d.indexed[id]);
+    });
+  })();
+  const cnExtraGroups=[...new Set(cnHistories.map(x=>x.a.g))];
+  const cnMatrixGroups=GROUPS.concat(cnExtraGroups.map(g=>[g,g]));
+  const cnState={pair:0,rates:0,term:3};
+  function cnHome() {
+    const t=deskText, rows=cur.supplement;
+    const add=(i,group)=>`<div class="cn-quick-group"><strong>${group}</strong>${rows.slice(i,i+2).map(x=>
+      heatButton(x,false,'cn-tile',dashboardName(x.a))).join('')}</div>`;
+    const html=rows.length?add(0,t('风格','Style'))+add(2,t('中债','CNY')):'';
+    $('cnHand').innerHTML=html;
+    $('cnHand').onclick=openHeatTile;
+    $('cnMobile').textContent=t('A股、港股与中债 · 股债对比 →','China markets · Compare →');
+    if($('cnQuick')) {
+      $('cnQuick').innerHTML=html;
+      $('cnQuick').hidden=!html;
+      $('cnStrip').textContent=t('股债对比与归因 →','China charts →');
+    }
+    const note=t('风格与中债为补充观察，不计入全球统计','Style and CNY bonds are outside global totals');
+    if($('cnQuick')) $('cnQuick').title=note;
+    if($('dashTotal')) $('dashTotal').textContent=cur.R.length+(rows.length?t(' + 4 补充',' + 4 extra'):'');
+  }
+  function cnTabs(type,labels) {
+    return '<div class="cn-tabs">'+labels.map((s,i)=>`<button class="fbtn" type="button" data-view="${type}" data-i="${i}" aria-pressed="${cnState[type]===i}">${s}</button>`).join('')+'</div>';
+  }
+  function cnTrendMap() {
+    const t=deskText;
+    const row=(name,rows)=>`<div class="cn-row" style="--count:${rows.length}"><strong>${name}</strong>${rows.map(x=>
+      heatButton(x,false,'cn-tile',dashboardName(x.a))).join('')}</div>`;
+    const group=g=>cur.R.filter(x=>x.a.g===g);
+    const a=group('A股'),hk=group('港股');
+    return `<div class="cn-bar"><h3>${t('中国资产趋势度','China trends')}</h3><span>${esc(winLabel(sel))} · ${t('点色块看详情','Tap for detail')}</span></div>
+      <div class="cn-map">${row(t('A股','A-shares'),a.slice(0,3))}${row('',a.slice(3))}
+      ${row(t('港股','HK'),hk)}
+      ${row(t('风格','Style'),cur.supplement.slice(0,2))}
+      ${row(t('中债','CNY'),cur.supplement.slice(2))}</div>
+      <div class="cn-key">${['sd','d','f','u','su'].map(l=>`<span><i class="heat-${l}"></i>${esc(TXT.stName[l])}</span>`).join('')}</div>`;
+  }
+  function cnPlot(el,title,dates,series,fmt,zero=true,extra=()=> '',highlight) {
+    el.innerHTML=baPlot(title,dates,series,fmt,null,zero,highlight);
+    baTrack(el,dates,i=>series.map(s=>baRow(s.label,fmt(s.values[i]),s.key)).join('')+extra(i));
+  }
+  function cnMetrics(items) {
+    return '<div class="bv-metrics">'+items.map(([label,value,key])=>baRow(label,value,key)).join('')+'</div>';
+  }
+  function cnComparison(el,idx) {
+    const t=deskText, dates=D.slice(idx), paths=cnData.indexed;
+    const tabs=t(['股债','大小盘','成长价值','港股','国债与国开债'],['Stocks / bonds','Size','Style','HK','CGB / CDB']);
+    const [first,second,one,two]=[
+      [paths.eq,paths.cgb,t('沪深300 ETF','CSI 300 ETF'),t('10年国债 ETF','10Y CGB ETF')],
+      [CL['000300.SS'],CL['000852.SS'],t('沪深300','CSI 300'),t('中证1000','CSI 1000')],
+      [paths.growth,paths.value,t('300成长','Growth'),t('300价值','Value')],
+      [CL['^HSI'],CL['^HSTECH'],t('恒生指数','HSI'),t('恒生科技','HS Tech')],
+      [paths.cgb,paths.cdb,t('10年国债 ETF','10Y CGB ETF'),t('0–3年国开债 ETF','0–3Y CDB ETF')]
+    ][cnState.pair];
+    const path=a=>{const v=a?.slice(-dates.length)||Array(dates.length).fill(null);return v.map(x=>x>0&&v[0]>0?(x/v[0]-1)*100:null)};
+    const left=path(first),right=path(second),a=left.at(-1),b=right.at(-1);
+    // Tell the reader how the lead changed, not just who finished ahead.
+    const gap=a==null||b==null?null:a-b, diff=t('期末差距','End gap');
+    const winner=gap>0?one:two, loser=gap>0?two:one;
+    const leads=left.map((v,i)=>v==null||right[i]==null?0:(v-right[i])*Math.sign(gap));
+    const peak=Math.max(...leads), trough=Math.min(...leads);
+    let story=cnPair(one,two,gap), highlight;
+    if(Math.abs(gap)>=.005) {
+      const date=i=>t(+dates[i].slice(5,7)+'月'+ +dates[i].slice(8)+'日',dates[i]);
+      if(-trough>Math.max(.01,peak-Math.abs(gap))) {
+        highlight=leads.indexOf(trough);
+        story=t(winner+' 在'+date(highlight)+'落后 '+(-trough).toFixed(2)+' 个百分点，期末反超',
+          winner+' trailed by '+(-trough).toFixed(2)+' pp on '+date(highlight)+' but finished ahead');
+      } else if(peak-Math.abs(gap)>=.01) {
+        highlight=leads.indexOf(peak);
+        story=t(winner+' 仍领先，差距较'+date(highlight)+'收窄 '+(peak-Math.abs(gap)).toFixed(2)+' 个百分点',
+          winner+' led, but its lead shrank by '+(peak-Math.abs(gap)).toFixed(2)+' pp since '+date(highlight));
+      } else if(a<0&&b<0) {
+        story=t(winner+' 比'+loser+'少跌 '+Math.abs(gap).toFixed(2)+' 个百分点',story);
+      }
+    }
+    const title=t('累计涨跌幅','Cumulative returns');
+    el.innerHTML=`<div class="cn-bar"><h3>${title}</h3>${cnTabs('pair',tabs)}</div>
+      <div class="cn-lead">${story}</div>
+      ${cnMetrics([[one,cnFmt(a),'price'],[two,cnFmt(b),'dist'],[diff,a==null||b==null?'—':Math.abs(a-b).toFixed(2)+' pp']])}
+      <div class="cn-chart"></div>`;
+    cnPlot(el.lastElementChild,title,dates,[{key:'price',label:one,values:left},{key:'dist',label:two,values:right}],
+      v=>cnFmt(v),true,i=>left[i]!=null&&right[i]!=null?'<hr>'+baRow(t('前者 − 后者','First − second'),cnPP(left[i]-right[i])):'',highlight);
+  }
+  function cnRates(el,ctx) {
+    const t=deskText,{prior,end,bp,names,dates,ys}=ctx;
+    const tab=cnState.rates, title=t('中债收益率','CNY yields');
+    const tabs=t(['曲线','期限走势','信用利差'],['Curve','History','Credit']);
+    const delta=d=>Math.abs(d)<.005?t('持平',' flat'):t(d>0?'走阔 ':'收窄 ',d>0?' widened ':' narrowed ')+Math.abs(d).toFixed(2)+' bp';
+    const change=tab===2?bp[5]-bp[1]:bp[3]-bp[0];
+    const credit=ys[5].map((v,i)=>(v-ys[1][i])*100);
+    const head=tab===2?t('3年 AAA 企业债利差','3Y AAA spread'):t('10年与1年国债利差','10Y–1Y spread');
+    const spread=tab===2?credit.at(-1):(end[3]-end[0])*100;
+    el.innerHTML=`<div class="cn-bar"><h3>${title}</h3>${cnTabs('rates',tabs)}</div>
+      <div class="cn-lead">${head}${delta(change)}${t('，至 ',' to ')}${spread.toFixed(2)} bp</div><div class="cn-chart"></div>`;
+    const plot=el.lastElementChild;
+    if(tab===0) {
+      plot.innerHTML=`<div class="bv-legend"><span>${baDot('cash')}${t('期初','Start')} · ${dates[0]}</span>
+        <span>${baDot('price')}${t('期末','End')} · ${S.asOf}</span></div>${cnCurve(prior,end)}`;
+      baTrack(plot,names.slice(0,5),i=>baRow(dates[0],prior[i].toFixed(4)+'%','cash')+
+        baRow(S.asOf,end[i].toFixed(4)+'%','price')+baRow(t('变化','Change'),cnBP(bp[i])));
+    } else if(tab===1) cnPlot(plot,title,dates,[0,3,4].map((j,i)=>({key:['total','price','dist'][i],label:names[j],values:ys[j]})),v=>v.toFixed(2)+'%',false);
+    else cnPlot(plot,title,dates,[{key:'spread',label:t('3年 AAA 企业债 − 3年国债','3Y AAA corporate − 3Y CGB'),values:credit}],v=>v.toFixed(1)+' bp',false);
+    el.insertAdjacentHTML('beforeend',`<p class="cn-foot">${t('10年国债','10Y CGB')} <b>${end[3].toFixed(4)}%</b> (${cnBP(bp[3])})　·　${t('3年 AAA 利差','3Y AAA spread')} <b>${credit.at(-1).toFixed(2)} bp</b> (${cnBP(bp[5]-bp[1])})</p>`);
+  }
+  function cnBond(el,ctx) {
+    const t=deskText, {dates,prior,ys,names,attr}=ctx;
+    const j=cnState.term;
+    const values=dates.map((d,i)=>cnAttribution(cnTerms[j],ys[j][i],(ys[j][i]-prior[j])*100,(Date.parse(d)-Date.parse(dates[0]))/86400000/365));
+    const items=[[3,t('估算总收益','Est. return'),'total'],[0,t('票息','Coupon'),'dist'],[1,t('资本利得','Price'),'price']];
+    const title=t('中债收益归因','Bond attribution');
+    el.innerHTML=`<div class="cn-bar"><h3>${title}</h3>${cnTabs('term',names.slice(0,5).concat(t('3年AAA','AAA 3Y')))}</div>
+      ${cnMetrics(items.map(([k,label,color])=>[label,cnFmt(attr[j][k], '%',3),color]))}
+      <div class="cn-chart"></div>
+      <p class="cn-foot">${t('平价债模型估算 · 资本利得含久期贡献 ','Par model · Price includes duration ')}<b>${cnFmt(attr[j][2], '%',3)}</b></p>`;
+    cnPlot(el.querySelector('.cn-chart'),title,dates,items.map(([k,label,key])=>({key,label,values:values.map(v=>v[k])})),v=>cnFmt(v,'%',3),
+      true,i=>baRow(t('其中：久期','Of which: duration'),cnFmt(values[i][2],'%',3)));
+  }
+
+  function cnCurve(prior,end) {
+    const t=deskText,a=prior.slice(0,5),b=end.slice(0,5);
+    const lo=Math.min(...a,...b),hi=Math.max(...a,...b);
+    const y=v=>85-70*(v-lo)/(hi-lo||1);
+    const line=(values,key)=>`<polyline points="${values.map((v,i)=>25*i+','+y(v)).join(' ')}" vector-effect="non-scaling-stroke" stroke="${baColors[key]}" stroke-dasharray="${key==='cash'?'5 4':'none'}" stroke-width="2.5" fill="none"/>`;
+    return `<div class="bv-plot cn-curve" tabindex="0" role="img" aria-label="${t('国债曲线，左右键查看各期限','CGB curve; use arrows for tenor data')}">
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      ${[15,50,85].map(v=>`<path class="bv-grid" d="M0 ${v}h100"/>`).join('')}
+      ${line(a,'cash')}${line(b,'price')}</svg>
+      ${b.map((v,i)=>`<i style="left:${i*25}%;top:${y(a[i])}%;background:${baColors.cash}"></i>
+        <i style="left:${i*25}%;top:${y(v)}%;background:${baColors.price}"><b class="${v<a[i]?'below':''}">${v.toFixed(2)}%</b></i>
+        <span style="left:${i*25}%">${cnTerms[i]}${t('年','Y')}</span>`).join('')}<div class="bv-cursor" hidden></div></div>`;
   }
   function renderChina(key) {
-    const t=deskText, body=$('cnBody'), strip=$('cnStrip'), mobile=$('cnMobile'), controls=$('cnWindows');
+    const t=deskText, body=$('cnBody'), controls=$('cnWindows');
     const title=t('A股、港股与中债','China markets');
     $('cnTitle').textContent=title;
     $('s-china').dataset.name=title;
-    mobile.textContent=title+t(' · 股债对比与收益归因 →',' · Returns and attribution →');
+    if(!DESK) cnHome();
     const sig=winLabel(sel);
     if (key) cnKey=key;
     else if (cnObservation!==sig) {
@@ -5261,77 +5491,87 @@ function baTrendViews(e) { /* 视角一在 L（观测截止），视角二在 M�
     const p=cnData?.periods?.[cnKey], idx=D.indexOf(p?.start);
     const names=t(['1年','3年','5年','10年','30年','3年企业债 AAA'],['1Y','3Y','5Y','10Y','30Y','AAA corp. 3Y']);
     const label=cnLabels[cnKeys.indexOf(cnKey)];
-    const heading=t('中债','CNY bonds');
     const need=['large','small','growth','value','eq','cgb','cdb'];
     const expected=cnKey==='ytd' ? ytdBase : N-1-WINS.find(w=>w.key===cnKey)?.n;
-    const valid=cnData?.asOf===S.asOf && idx===expected && idx>=0 && idx<N-1 &&
+    const valid=cnHistories.length===4 && p && N-idx<=253 && cnData?.asOf===S.asOf && idx===expected && idx>=0 && idx<N-1 &&
       Array.isArray(cnData.edb) && cnData.wsd && typeof cnData.checked==='string' &&
       [cnData.yields,p.bp].every(v=>Array.isArray(v)&&v.length===6&&v.every(Number.isFinite)) &&
       need.every(k=>Number.isFinite(p.returns?.[k]));
     if (!valid) {
       const unavailable=t('中债与风格数据未对齐本期，暂不比较。','No matching rates and style snapshot for this date.');
       controls.innerHTML='';
-      if(strip) strip.textContent=heading+' · '+unavailable;
+
       body.textContent=unavailable;
       return;
     }
     controls.setAttribute('aria-label',t('中国市场区间','China period'));
     if(!controls.childElementCount) controls.innerHTML=cnKeys.map((k,i)=>
-      `<button type="button" data-cn="${k}">${cnLabels[i]}</button>`).join('');
+      `<button class="fbtn" type="button" data-cn="${k}">${cnLabels[i]}</button>`).join('');
     for(const btn of controls.children) btn.setAttribute('aria-pressed',btn.dataset.cn===cnKey);
-    controls.onclick=e=>{if(e.target.dataset.cn)renderChina(e.target.dataset.cn)};
+    controls.onclick=e=>{const k=e.target.dataset.cn;
+      if(!k)return;
+      if(mixing || (isCustom() && custom.kind!=='ytd'))renderChina(k);
+      else selectPreset(k);};
     const r=p.returns, bp=p.bp, end=cnData.yields, prior=end.map((v,i)=>v-bp[i]/100);
     const at=k=>{const a=CL[k];return a?.[idx]>0 && a[N-1]>0 ? (a[N-1]/a[idx]-1)*100 : null};
     const hsi=at('^HSI'), tech=at('^HSTECH'), hsc=at('^HSCE');
-    const spread=(end[5]-end[1])*100, widening=bp[5]-bp[1], steep=bp[3]-bp[0];
-    const leader=cnPair(t('沪深300 ETF','CSI 300 ETF'),t('10年国债 ETF','10Y CGB ETF'),r.eq-r.cgb);
-    const slope=t('10年与1年利差','10Y–1Y spread');
-    const delta=(d)=>t(d>=0?'走阔 ':'收窄 ',d>=0?' widened ':' narrowed ')+Math.abs(d).toFixed(2)+' bp';
-    if(strip) strip.innerHTML=`<strong>${heading} · ${label}</strong><span>${t('10年国债','10Y CGB')} <b>${end[3].toFixed(2)}%</b>　${cnBP(bp[3])}</span>
-      <span class="cn-extra">${t('30年','30Y')} ${cnBP(bp[4])}</span><span>${t('国开债 ETF','CDB ETF')} ${cnFmt(r.cdb)}</span><b>${t('股债对比与归因','Compare')} →</b>`;
-    const sizeNote=r.large<0 && r.small<0 ? t('大小盘都下跌，','Both size indices fell. ') : '';
-    const hkNote=tech<0 && hsi<0 && hsc<0 ? t('三大指数均下跌，','All three fell. ') : '';
-    const creditNote=bp[5]>0 && bp[1]<0 ? t('同期限国债收益率下降，企业债收益率反而上升。','Corporate yields rose as 3Y CGB yields fell.') : '';
-    const card=(name,head,note)=>`<article><h3>${name}</h3><strong>${head}</strong><p>${note}</p></article>`;
-    const metric=(name,value)=>`<div><span>${name}</span><b>${cnFmt(value)}</b></div>`;
-    const section=(name,content)=>`<div class="cn-panel"><h3>${name}</h3>${content}</div>`;
     const age=(Date.parse(S.asOf)-Date.parse(p.start))/86400000/365;
     const attr=cnTerms.map((n,i)=>cnAttribution(n,end[i],bp[i],age));
     const heads=t(['品种','期末收益率','区间变化','票息','资本利得','其中：久期','估算总收益'],
       ['Bond','End yield','Change','Coupon','Price','Of which: duration','Est. total']);
-    const methodOpen=body.querySelector('details')?.open;
-    const independent=!(sel.length===1 && (sel[0]===cnKey || (isCustom() && custom.kind==='ytd' && cnKey==='ytd')));
-    body.innerHTML=`<p class="cn-sub">${p.start} → ${S.asOf}　·　${t('量化解读，非 Driven 原文','Quantitative review, not Driven commentary')}
-      ${independent?t(' · 本区独立显示 '+label+'，不折算复合或自定义收益',' · Separate '+label+' period; no blended or custom returns'):''}</p>
-      <div class="cn-cards">
-      ${card(t('A股','A-shares'),sizeNote+cnPair(t('大盘','Large caps'),t('小盘','Small caps'),r.large-r.small),
-        cnPair(t('300成长','Growth'),t('300价值','Value'),r.growth-r.value)+t('。','.'))}
-      ${card(t('港股','Hong Kong'),t('恒生指数 ','HSI ')+cnFmt(hsi),
-        hkNote+(tech!=null&&hsi!=null?cnPair(t('恒生科技','Tech'),t('恒指','HSI'),tech-hsi):'—')+t('；恒生国企 ','; HSCEI ')+cnFmt(hsc)+t('。','.'))}
-      ${card(heading,t('10年国债收益率'+(bp[3]<0?'下行':'上行')+' '+Math.abs(bp[3]).toFixed(2)+' bp','10Y CGB yield '+cnBP(bp[3])),slope+delta(steep)+t('，3年 AAA 企业债利差','; 3Y AAA spread')+delta(widening)+t('。','. ')+creditNote)}
-      ${card(t('股债相对强弱','Stocks vs bonds'),leader,t('沪深300 ETF ','CSI 300 ETF ')+cnFmt(r.eq)+t('，10年国债 ETF ','; 10Y CGB ETF ')+cnFmt(r.cgb)+t('。','.'))}
-      </div>
+
+    const methodOpen=body.querySelector('.cn-method')?.open, detailOpen=body.querySelector('.cn-details')?.open;
+    const independent=mixing || (isCustom() && custom.kind!=='ytd');
+    const dates=D.slice(idx), ys=cnData.shifts.map((a,j)=>a.slice(-dates.length).map(v=>end[j]+v/100));
+    const ctx={prior,end,bp,names,dates,ys,attr};
+    const eqDown=r.large<0 && hsi<0, eqUp=r.large>0 && hsi>0;
+    const equities=hsi==null?t('恒指区间数据不足','HSI unavailable'):eqDown?t('沪深300和恒指下跌','CSI 300 and HSI fell'):eqUp?t('沪深300和恒指上涨','CSI 300 and HSI rose'):t('沪深300与恒指分化','CSI 300 and HSI diverged');
+    const bondMove=r.cgb>=0?t('10年国债 ETF 上涨','10Y CGB ETF gained'):t('10年国债 ETF 下跌','10Y CGB ETF fell');
+    const headline='<span>'+equities+t('，','; ')+'</span>'+'<span>'+bondMove+' '+Math.abs(r.cgb).toFixed(2)+'%</span>';
+    const size=cnPair(t('大盘','Large caps'),t('小盘','Small caps'),r.large-r.small);
+    const style=cnPair(t('300成长','Growth'),t('300价值','Value'),r.growth-r.value);
+    const hk=tech==null||hsi==null?'—':cnPair(t('恒生科技','HS Tech'),t('恒指','HSI'),tech-hsi);
+    const spread=(end[5]-end[1])*100;
+    hideBondTip();
+    body.innerHTML=`<h2 class="h2">${headline}</h2>
+      <p class="cn-sub">${p.start} → ${S.asOf}　·　${t('量化解读，非 Driven 原文','Quantitative review, not Driven commentary')}
+      ${independent?t(' · 本区独立显示 '+label+' 收益，趋势度跟随顶部',' · Separate '+label+' returns; trend scores follow toolbar'):''}</p>
       <div class="cn-grid">
-        ${section(t('指数与债券 ETF · 区间涨跌','Indices & bond ETFs · returns'),
-          `<div class="cn-pairs">${metric(t('沪深300','CSI 300'),r.large)}${metric(t('中证1000','CSI 1000'),r.small)}
-          ${metric(t('300成长','300 Growth'),r.growth)}${metric(t('300价值','300 Value'),r.value)}
-          ${metric(t('恒生指数','HSI'),hsi)}${metric(t('恒生科技','HS Tech'),tech)}
-          ${metric(t('0–3年国开债 ETF','0–3Y CDB ETF'),r.cdb)}${metric(t('10年国债 ETF','10Y CGB ETF'),r.cgb)}</div>`)}
-        ${section(t('国债收益率曲线','CGB yield curve'),
-          `<div class="cn-legend">${t('┄ 期初　','┄ Start　')}<b>${t('━ 期末','━ End')}</b></div>${cnCurve(prior,end)}`)}
+        <article class="cn-panel" id="cnCompare"></article>
+        <article class="cn-panel" id="cnTrends">${cnTrendMap()}</article>
+        <div class="cn-cards">
+          <div><b>${t('A股','A-shares')}</b><span>${size}${t('，', '; ')}${style}${t('。','.')}</span></div>
+          <div><b>${t('港股','HK')}</b><span>${hk}${t('，恒生国企指数 ','; HSCEI ')}${cnFmt(hsc)}${t('。','.')}</span></div>
+        </div>
+        <article class="cn-panel" id="cnYields"></article>
+        <article class="cn-panel" id="cnAttribution"></article>
       </div>
-      <div class="cn-attr"><h3>${t('中债收益归因 · 平价债模型估算','Bond attribution · par bond estimates')}</h3>
-      <p>${t('票息 + 资本利得 = 估算总收益。久期贡献已计入资本利得，不重复相加。','Coupon + price = estimated return. Duration is included in price, not added again.')}</p></div>
+      <details class="cn-details" ${detailOpen?'open':''}><summary>${t('各期限收益归因明细 · 平价债模型估算','Attribution by tenor · par bond estimates')}</summary>
+      <p>${t('票息 + 资本利得 = 估算总收益。久期贡献已计入资本利得，不重复相加。','Coupon + price = estimated return. Duration is included in price, not added again.')}</p>
       <table class="cn-table"><thead><tr>${heads.map(h=>'<th>'+h+'</th>').join('')}</tr></thead>
       <tbody>${attr.map((a,i)=>`<tr><th scope="row">${i===5?names[i]:t('国债 ','CGB ')+names[i]}</th>
       ${[end[i].toFixed(4)+'%',cnBP(bp[i]),...a.map(v=>cnFmt(v,'%',3))].map((v,j)=>`<td data-label="${heads[j+1]}">${v}</td>`).join('')}</tr>`).join('')}</tbody></table>
       <p class="cn-sub">${t('3年 AAA 企业债相对同期限国债利差 ','3Y AAA corporate spread to CGBs ')}${spread.toFixed(2)} bp · ${t('国开债以 ETF 复权收益观察，不推算其票息。','CDB exposure uses ETF returns, without inferred coupons.')}
       ${age>=1?t('1年模拟债到期后持有现金，余期不计息。','The matured 1Y bond is held in cash without interest.'):''}</p>
+      </details>
       <details class="cn-method" ${methodOpen?'open':''}><summary>${t('数据来源、区间与估算假设','Sources, periods & assumptions')}</summary>
-      <p>${t('Wind WSD 后复权收盘价：沪深300 ETF 510300、10年国债 ETF 511260、国开债 ETF 159650。大小盘用沪深300和中证1000；成长、价值用沪深300风格指数。港股用 Driven 快照。指数不含分红，各按本币计算。','Wind WSD adjusted closes: CSI 300 ETF 510300, 10Y CGB ETF 511260, CDB ETF 159650. Size: CSI 300 vs CSI 1000. Style: CSI 300 growth vs value. Hong Kong: Driven snapshot. Local price indices exclude dividends.')}</p>
+      <p>${t('Wind WSD 后复权收盘价：沪深300 ETF 510300、10年国债 ETF 511260、国开债 ETF 159650。大小盘用沪深300和中证1000；成长、价值用沪深300风格指数。A股宽基和港股走势图用 Driven 快照。指数不含分红，各按本币计算。','Wind WSD adjusted closes: CSI 300 ETF 510300, 10Y CGB ETF 511260, CDB ETF 159650. Size: CSI 300 vs CSI 1000. Style: CSI 300 growth vs value. Broad A-share and HK charts: Driven snapshot. Local price indices exclude dividends.')}</p>
       <p>${t('Wind EDB：国债 1、3、5、10、30 年及 3 年 AAA 企业债到期收益率（按表序）','Wind EDB: CGB 1/3/5/10/30Y and 3Y AAA corporate yields in table order')} · ${esc(cnData.edb.join(', '))} · WSD ${esc(Object.values(cnData.wsd).join(', '))} · ${t('查询','Checked')} ${esc(cnData.checked)}</p>
-      <p>${t('本区跟随单选标准周期或年初至今；复合和其他自定义改用独立区间，默认3个月。按主表交易日取两端收盘，差值先计算再取整。原48项评分、大类等权和回测不加入中债；大类等权仍合并中国股票。','Follows single presets and YTD. Blend and other custom periods use an independent window, initially 3M. Uses board closing dates, rounded after differencing. China bonds are outside the 48 scores and backtests; China equities retain a single group weight.')}</p>
+      <p>${t('本区跟随单选标准周期或年初至今；复合和其他自定义改用独立区间，默认3个月。按主表交易日取两端收盘，差值先计算再取整。风格和中债色块使用同一趋势公式，以主表日期当日或之前最近收盘计算，补充四项不参与全球统计、今日变化或回测；大类等权仍合并中国股票。','Follows single presets and YTD. Blend and other custom periods use an independent window, initially 3M. Uses board closing dates, rounded after differencing. Four supplemental trends use the same formula on the most recent close at or before each board date, outside global totals, changes and backtests; China equities retain a single group weight.')}</p>
       <p>${t('假设期初按面值买入，年付息，票面利率等于期初收益率，按实际天数/365计息，不再投资。用期末同期限收益率折现剩余现金流，扣应计利息后得到净价变动。久期项为剩余现金流在期初利率处的价格一阶变化，其余含凸性和计息差。不含曲线滚降、违约和费用，不是指数或 ETF 实际归因。','Annual par coupons at the opening yield, ACT/365, no reinvestment. Discount remaining flows at the closing constant-tenor yield and deduct accrued interest. Duration is the first-order price change at the opening yield; residual includes convexity and accrual effects. Excludes roll-down, default and fees. Not realized index or ETF attribution.')}</p></details>`;
+
+    $('cnTrends').onclick=openHeatTile;
+    const views={pair:()=>cnComparison($('cnCompare'),idx),rates:()=>cnRates($('cnYields'),ctx),term:()=>cnBond($('cnAttribution'),ctx)};
+    Object.values(views).forEach(draw=>draw());
+    body.onclick=e=>{
+      const btn=e.target.closest('[data-view]');
+      if(!btn)return;
+      const {view,i}=btn.dataset;
+      hideBondTip();
+      cnState[view]=Number(i);
+      views[view]();
+      body.querySelector(`[data-view="${view}"][data-i="${i}"]`).focus({preventScroll:true});
+    };
   }
 
     // Desktop overview. Only consume the model used by the long page and its detailed change log.
@@ -5358,9 +5598,8 @@ function baTrendViews(e) { /* 视角一在 L（观测截止），视角二在 M�
             <div class="dash-key">${legend}</div>
           </div>
           <div id="dashTiles"></div>
-          <a id="cnStrip" href="#s-china" data-dkgo="s-china"></a>
           <div class="dash-caption"><span>● ${t('状态有变化　 ·　 色块内为趋势度','State changed　 ·　 Trend scores')}</span>
-            <button id="dashFocus" type="button" aria-controls="dashTiles"></button>
+            <a id="cnStrip" href="#s-china" data-dkgo="s-china"></a><button id="dashFocus" type="button" aria-controls="dashTiles"></button>
           </div>
         </div>
         <div class="dk-card dash-side">
@@ -5413,14 +5652,16 @@ function baTrendViews(e) { /* 视角一在 L（观测截止），视角二在 M�
       changes.scrollTop = end ? 0 : changes.scrollTop + changes.clientHeight - 36;
     };
     if (window.ResizeObserver) new ResizeObserver(dashboardScroll).observe(changes);
-    document.querySelector('.dash-main').onclick = e => {
-      const button = e.target.closest('button[data-k]');
-      if (!button) return;
-      dk.lastRow = null;
-      dk.homeTrigger = button;
-      openDrawer(button.dataset.k);
-      $('dclose').focus({preventScroll:true});
-    };
+    document.querySelector('.dash-main').onclick = openHeatTile;
+  }
+
+  function openHeatTile(e) {
+    const button = e.target.closest('button[data-k]');
+    if (!button) return;
+    dk.lastRow = null;
+    dk.homeTrigger = button;
+    openDrawer(button.dataset.k);
+    $('dclose').focus({preventScroll:true});
   }
 
   function dashboardBreadth(M) {
@@ -5519,6 +5760,12 @@ function baTrendViews(e) { /* 视角一在 L（观测截止），视角二在 M�
     return esc(short[a.k] || a.name);
   }
 
+  function heatButton(x,mark,cls,name,inner='') {
+    const a=x.a, score=fS(x.s), stale=x.s!=null && !x.x.upd[N-1];
+    const label=[a.name,TXT.stName[x.lv] || DKT.miss,score,mark && TXT.todayT,stale && DKT.stale].filter(Boolean).join(' · ');
+    return `<button type="button" data-k="${esc(a.k)}" aria-label="${esc(label)}" class="${cls} heat-${x.lv}${mark?' changed':''}">
+      <span>${name}</span>${inner}<b>${score}${stale?'*':''}</b></button>`;
+  }
   function dashboardTiles(R, events) {
     const t = deskText, changed = new Set(events.list.map(e => e.x.a.k));
     const names = {'股票':t('全球股市','Global'),'A股':t('A股','A-share'),'港股':t('港股','HK'),'中概':t('中概','ADR'),'行业':t('美股行业','Sectors'),
@@ -5529,16 +5776,13 @@ function baTrendViews(e) { /* 视角一在 L（观测截止），视角二在 M�
       const rows = R.filter(x => x.a.g === g);
       if (!rows.length) return '';
       return `<div class="dash-group"><strong>${esc(names[g] || g)}</strong>
-        <div style="--cols:${Math.min(rows.length,11)}">${rows.map(x => {
-          const a = x.a, score = fS(x.s), mark = changed.has(a.k), stale = x.s != null && !x.x.upd[N-1];
-          const label = [a.name,TXT.stName[x.lv] || DKT.miss,score,mark && TXT.todayT,stale && DKT.stale].filter(Boolean).join(' · ');
-          return `<button type="button" data-k="${esc(a.k)}" aria-label="${esc(label)}" class="dash-tile heat-${x.lv}${mark?' changed':''}">
-            <span>${dashboardName(a)}</span><b>${score}${stale?'*':''}</b></button>`;
-        }).join('')}</div></div>`;
+        <div style="--cols:${Math.min(rows.length,11)}">${rows.map(x=>heatButton(x,changed.has(x.a.k),'dash-tile',dashboardName(x.a))).join('')}</div></div>`;
     };
     $('dashTiles').innerHTML = groups.map(g => g === 'A股'
       ? '<div class="cn-split">'+chinaGroups.map(groupHTML).join('')+'</div>'
       : chinaGroups.includes(g) ? '' : groupHTML(g)).join('');
+    $('dashTiles').insertAdjacentHTML('beforeend','<div id="cnQuick"></div>');
+    cnHome();
     $('dashFocus').disabled = !changed.size;
     if (!changed.size) dk.highlight = false;
     dashboardHighlight();
@@ -5653,16 +5897,18 @@ function baTrendViews(e) { /* 视角一在 L（观测截止），视角二在 M�
     var box = $('mxBox'); if (!box) return;
     var v = R.filter(function (x) { return x.s != null; }), U = v.filter(function (x) { return x.dir === 1; }).length, Dn = v.filter(function (x) { return x.dir === -1; }).length;
     $('mxHead').textContent = DKT.mxHead(v.length, U, v.length - U - Dn, Dn); $('mxSub').textContent = winLabel(sel) + ' · ' + DKT.mxSub;
+    if (cur.supplement.length) $('mxSub').textContent+=deskText(' A股风格与中债另列，不计入以上统计。',' Style and CNY bonds are supplemental and excluded from totals.');
     $('mxCtl').innerHTML = DKT.f.map(function (f) { return '<button class="fbtn' + (dk.f === f[0] ? ' on' : '') + '" type="button" data-dkf="' + f[0] + '" aria-pressed="' + (dk.f === f[0]) + '">' + esc(f[1]) + '</button>'; }).join('');
     var pass = function (x) { return dk.f === 'all' || (dk.f === 'up' && x.dir === 1) || (dk.f === 'dn' && x.dir === -1) || (dk.f === 'flat' && x.dir === 0) || (dk.f === 'chg' && x.changed); };
     var nc = 2 + WINS.length + 1, ar = function (z) { var d = dir3(z); return z == null ? '<span class="mx-na">' + esc(DKT.miss) + '</span>' : '<i class="mx-dot lv-' + lvl(z) + '"></i><b>' + (d > 0 ? '↑' : d < 0 ? '↓' : '–') + '</b><small>' + fS(z) + '</small>'; };
     var h = '<table class="mx-t"><thead><tr><th class="c-a">' + esc(DKT.colA) + '</th><th class="c-s"><button type="button" data-dks="1">' + esc(dk.sort === 'h' ? DKT.sortH : dk.sort === 'l' ? DKT.sortL : DKT.colS) + (dk.sort === 'def' ? ' ⇅' : '') + '</button></th>' +
       WINS.map(function (w) { return '<th class="c-w' + (sel.indexOf(w.key) < 0 ? ' off' : ' selected-win') + '">' + esc(wShort(w)) + '</th>'; }).join('') + '<th class="c-t">' + esc(DKT.colT) + '</th></tr></thead>', any = false;
-    GROUPS.forEach(function (g, gi) {
-      var all = R.filter(function (x) { return x.a.g === g[0]; }); if (!all.length) return;
+    const matrixRows=R.concat(cur.supplement);
+    cnMatrixGroups.forEach(function (g, gi) {
+      var all = matrixRows.filter(function (x) { return x.a.g === g[0]; }); if (!all.length) return;
       var list = all.filter(pass); if (dk.sort !== 'def') list.sort(function (a, b) { if (a.s == null || b.s == null) return Number(a.s == null) - Number(b.s == null); return dk.sort === 'h' ? b.s - a.s : a.s - b.s; });
       var u = all.filter(function (x) { return x.dir === 1; }).length, d = all.filter(function (x) { return x.dir === -1; }).length, f = all.filter(function (x) { return x.dir === 0; }).length;
-      h += '<tbody id="dk-g-' + gi + '"><tr class="mx-gh"><th colspan="' + nc + '">' + esc(gName(g[0])) + '<span>' + esc(DKT.cnt(all.length)) + ' · ' + esc(DKT.up) + ' ' + u + ' · ' + esc(DKT.flat) + ' ' + f + ' · ' + esc(DKT.dn) + ' ' + d + '</span></th></tr>';
+      h += '<tbody id="dk-g-' + gi + '"><tr class="mx-gh"><th colspan="' + nc + '">' + esc(gName(g[0])) + '<span>' + (gi>=GROUPS.length ? deskText('补充观察 · ','Supplement · '):'') + esc(DKT.cnt(all.length)) + ' · ' + esc(DKT.up) + ' ' + u + ' · ' + esc(DKT.flat) + ' ' + f + ' · ' + esc(DKT.dn) + ' ' + d + '</span></th></tr>';
       if (g[0] === '债券') { var bl = dkBaText(); if (bl) h += '<tr class="mx-note"><td colspan="' + nc + '">' + esc(bl) + '</td></tr>'; }
       list.forEach(function (x) { any = true;
         var fl = []; if (x.tag) fl.push('<i class="tg tg-' + x.tag + '">' + esc(x.tag === 'div' ? TXT.tagDiv : TXT.tagWeak) + '</i>'); if (x.changed) fl.push('<i class="tg mx-chg">' + esc(DKT.chgT) + '</i>');
@@ -5823,7 +6069,8 @@ function baTrendViews(e) { /* 视角一在 L（观测截止），视角二在 M�
     cur.R = compute();
     cur.M = market(cur.R);
     RK = {};
-    cur.R.forEach(function (x) { RK[x.a.k] = x; });
+    cur.supplement = compute(cnHistories);
+    cur.R.concat(cur.supplement).forEach(function (x) { RK[x.a.k] = x; });
     renderHero(cur.R, cur.M);
     renderGroups(cur.R);
     $('quadSub').textContent = quadSub(cur.R);

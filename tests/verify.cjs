@@ -5,6 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const {pathToFileURL} = require('node:url');
 const snapshot = JSON.parse(fs.readFileSync('data/snapshot.json'));
+const extra = Object.keys(require('../data/china.json').indexed).filter(k=>k!=='eq').length;
 const board = fs.readFileSync('index.html', 'utf8');
 const url = pathToFileURL(path.resolve('index.html')).href;
 const out = 'test-results';
@@ -59,7 +60,7 @@ async function test(width,height,lang,deep) {
     } else {
       const ids = await p.locator(toc).evaluateAll(aa=>aa.map(a=>a.dataset.t));
       assert.equal(new Set(ids).size,18);
-      assert.equal(await p.locator('#mxBox tr[data-k]').count(),snapshot.assets.length);
+      assert.equal(await p.locator('#mxBox tr[data-k]').count(),snapshot.assets.length+extra);
       if (deep) {
         for (const id of ids) await go(id);
         r.nav=ids.length;
@@ -150,7 +151,7 @@ async function sandbox() {
     assert.equal(await f.locator('#customBtn').getAttribute('aria-pressed'),'true');
     await f.locator('#lang').click();
     await f.locator('html[lang=en] #dkToc').waitFor();
-    assert.equal(await f.locator('#mxBox tr[data-k]').count(), snapshot.assets.length);
+    assert.equal(await f.locator('#mxBox tr[data-k]').count(), snapshot.assets.length+extra);
     console.log('sandbox OK');
   } finally {await p.context().close();}
 }
@@ -165,7 +166,7 @@ async function handoff() {
     await p.goto(pathToFileURL(path.resolve(dir,'index.html')).href);
     await p.locator('#dkToc').waitFor();
     assert.equal(await p.evaluate(()=>SNAPSHOT.testOnly),fixture.testOnly);
-    assert.equal(await p.locator('#mxBox tr[data-k]').count(),fixture.assets.length);
+    assert.equal(await p.locator('#mxBox tr[data-k]').count(),fixture.assets.length+extra);
     await p.locator('#mxBox tr[data-k=LQD]').click();
     await p.locator('#drawer.on .ba-tab tbody tr').first().waitFor();
     console.log('UI handoff + replacement data.js OK');

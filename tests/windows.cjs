@@ -30,6 +30,14 @@ async function test(browser,width,lang,full) {
   assert.ok(await equations.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'formula overflow');
   const desktop=width>=1100;
   const {assets,px}=await p.evaluate(()=>({assets:SNAPSHOT.assets,px:SNAPSHOT.px}));
+  const globalAssets=assets.slice();
+  const cn=require('../data/china.json');
+  if (cn.asOf===px.dates.at(-1)) {
+    for (const id of ['growth','value','cdb','cgb']) {
+      const k=cn.wsd[id];
+      assets.push({k}); px.close[k]=cn.indexed[id];
+    }
+  }
   const d=px.dates,L=d.length-1;
   const selected=box=>p.locator('#'+box+' [data-w][aria-pressed=true]').evaluateAll(a=>a.map(b=>b.dataset.w));
   const curves=()=>p.evaluate(()=>[ruleSub.textContent,...Array.from(document.querySelectorAll('#ruleChart path,#longChart path'),v=>v.getAttribute('d'))]);
@@ -43,7 +51,7 @@ async function test(browser,width,lang,full) {
     const rows=await p.locator(desktop?'#mxBox tr[data-k]':'.br.cyc[data-k]').evaluateAll(els=>els.map(r=>[r.dataset.k,r.querySelector('.c-s,.v').textContent,r.querySelectorAll('.c-w,.cw').length]));
     assert.equal(rows.length,assets.length);
     if (desktop) {
-      const map = await p.locator('.dash-tile').evaluateAll(els => Object.fromEntries(els.map(b=>[b.dataset.k,b.querySelector('b').textContent])));
+      const map = await p.locator('.dash-tile,#cnQuick .cn-tile').evaluateAll(els => Object.fromEntries(els.map(b=>[b.dataset.k,b.querySelector('b').textContent])));
       for (const [k,value] of rows) assert.equal(map[k].replace('*',''),value);
     }
     for(const [k,value,cells] of rows) {
@@ -91,7 +99,7 @@ async function test(browser,width,lang,full) {
     if(desktop){
       assert.equal(Number(await p.textContent('#dashRank')),L-start);
       assert.equal(await p.locator('#dashHistory svg').count(),0);
-      const meanAbs=offset=>assets.reduce((sum,a)=>sum+Math.abs(score(px.close[a.k],a.inv,[L-start-offset],offset)),0)/assets.length;
+      const meanAbs=offset=>globalAssets.reduce((sum,a)=>sum+Math.abs(score(px.close[a.k],a.inv,[L-start-offset],offset)),0)/globalAssets.length;
       const change=Number((await p.textContent('#dashDelta')).replace('−','-'));
       assert.ok(Math.abs(change-(meanAbs(0)-meanAbs(1)))<.005001);
       await p.click('#dkToc [data-t="s-matrix"]');

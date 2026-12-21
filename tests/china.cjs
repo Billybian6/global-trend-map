@@ -34,15 +34,26 @@ function verifyRow(cells,i,s){
       await p.waitForFunction(()=>document.querySelector('#cnTitle').getBoundingClientRect().top<180);
       if(width>=1100)await p.locator('#dkToc a.on[data-t=s-china]').waitFor();
       assert.deepEqual(await p.locator('#cols .col:nth-child(2) h3').evaluateAll(rows=>rows.map(r=>r.querySelector('span').textContent)),
-        lang==='zh'?['A股','港股','中概']:['A-shares','Hong Kong','China ADRs']);
+        lang==='zh'?['A股','港股','中概','A股风格','中债']:['A-shares','Hong Kong','China ADRs','Style','CNY bonds']);
       assert.equal(await p.locator('#cnWindows [aria-pressed=true]').getAttribute('data-cn'),'3m');
       await p.screenshot({path:'test-results/cn-'+width+'.png'});
+      const n=cn.axis.indexOf(cn.periods['3m'].start), eq=cn.indexed.eq.slice(n-cn.axis.length), bonds=cn.indexed.cgb.slice(n);
+      const leads=bonds.map((v,i)=>100*(v/bonds[0]-eq[i]/eq[0]));
+      const peak=Math.max(...leads);
+      assert.ok((await p.locator('#cnCompare .cn-lead').innerText()).includes((peak-leads.at(-1)).toFixed(2)));
+      const pins=await p.locator('#cnCompare .cn-pin').evaluateAll(els=>els.map(el=>parseFloat(el.style.left)));
+      assert.equal(pins.length,2);
+      for(const pos of pins)near(pos,100*leads.indexOf(peak)/(leads.length-1),.001);
+      await p.click('.cn-details summary');
+      assert.equal(await p.locator('#cnTrends [data-k]').count(),13);
+      assert.equal(await p.locator('#cnBody .bv-plot').count(),3);
+      const view=(type,i)=>p.click('[data-view="'+type+'"][data-i="'+i+'"]');
       for(const [key,s] of Object.entries(cn.periods)){
         await p.click('[data-cn="'+key+'"]');
         const state=await p.evaluate(()=>({
           dates:document.querySelector('.cn-sub').innerText,
           rows:[...document.querySelectorAll('.cn-table tbody tr')].map(r=>[...r.cells].slice(1).map(c=>c.textContent)),
-          cards:document.querySelector('.cn-cards').innerText,
+          cards:document.querySelector('.cn-grid').innerText,
           right:document.documentElement.scrollWidth,
           over:[...document.querySelectorAll('#s-china article,.cn-panel,.cn-table td,#cnWindows')].filter(e=>e.scrollWidth>e.clientWidth+1).length,
         }));
@@ -53,6 +64,37 @@ function verifyRow(cells,i,s){
         state.rows.forEach((cells,i)=>verifyRow(cells,i,s));
         const r=s.returns;
         for(const diff of [r.large-r.small,r.growth-r.value,r.cgb-r.eq,s.bp[5]-s.bp[1]])assert.ok(state.cards.includes(Math.abs(diff).toFixed(2)));
+      }
+      for(const [kind,n] of [['pair',5],['rates',3],['term',6]]){
+        for(let i=0;i<n;i++){
+          await view(kind,i);
+          const section=p.locator('article:has([data-view="'+kind+'"])');
+          assert.equal(await section.locator('[aria-pressed=true]').getAttribute('data-i'),String(i));
+          const chart=section.locator('.bv-plot');
+          await chart.press('End');
+          const label=await p.locator('.bv-tooltip strong').innerText();
+          if(kind==='rates'&&i===0)assert.match(label,/30/);
+          else assert.equal(label,cn.asOf);
+          if(kind==='term'){
+            const values=(await p.locator('.bv-tooltip b').allTextContents()).map(numeric);
+            const row=(await p.locator('.cn-table tbody tr').nth(i).locator('td').allTextContents()).map(numeric);
+            assert.deepEqual(values,[row[5],row[2],row[3],row[4]]);
+          }
+          assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),width);
+        }
+      }
+      await p.click('#cnTrends [data-k="^HSI"]');
+      await p.locator('#drawer.on .dchart svg').waitFor();
+      await p.keyboard.press('Escape');
+      const source=width>=1100?'#cnQuick':'#cnHand';
+      for(const id of ['growth','value','cgb','cdb']){
+        const target=' [data-k="'+cn.wsd[id]+'"]';
+        const value=await p.locator(source+target+' b').innerText();
+        assert.equal(await p.locator('#cnTrends'+target+' b').innerText(),value);
+        await p.click(source+target);
+        await p.locator('#drawer.on .dchart svg').waitFor();
+        assert.ok((await p.locator('#drawer .dlv').innerText()).includes(value.replace('*','')));
+        await p.keyboard.press('Escape');
       }
       await p.click('#winBtns [data-w="1m"]');
       assert.equal(await p.locator('[data-cn="1m"]').getAttribute('aria-pressed'),'true');

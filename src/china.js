@@ -148,7 +148,7 @@
     const j=cnState.term;
     const values=dates.map((d,i)=>cnAttribution(cnTerms[j],ys[j][i],(ys[j][i]-prior[j])*100,(Date.parse(d)-Date.parse(dates[0]))/86400000/365));
     const items=[[3,t('估算总收益','Est. return'),'total'],[0,t('票息','Coupon'),'dist'],[1,t('资本利得','Price'),'price']];
-    const title=t('中债收益归因','Bond attribution');
+    const title=t('平价债收益估算','Par bond estimates');
     el.innerHTML=`<div class="cn-bar"><h3>${title}</h3>${cnTabs('term',names.slice(0,5).concat(t('3年AAA','AAA 3Y')))}</div>
       ${cnMetrics(items.map(([k,label,color])=>[label,cnFmt(attr[j][k], '%',3),color]))}
       <div class="cn-chart"></div>
@@ -241,6 +241,7 @@
         <article class="cn-panel" id="cnYields"></article>
         <article class="cn-panel" id="cnAttribution"></article>
       </div>
+      ${cnIncome(idx,label)}
       <details class="cn-details" ${detailOpen?'open':''}><summary>${t('各期限收益归因明细 · 平价债模型估算','Attribution by tenor · par bond estimates')}</summary>
       <p>${t('票息 + 资本利得 = 估算总收益。久期贡献已计入资本利得，不重复相加。','Coupon + price = estimated return. Duration is included in price, not added again.')}</p>
       <table class="cn-table"><thead><tr>${heads.map(h=>'<th>'+h+'</th>').join('')}</tr></thead>
@@ -259,6 +260,15 @@
     const views={pair:()=>cnComparison($('cnCompare'),idx),rates:()=>cnRates($('cnYields'),ctx),term:()=>cnBond($('cnAttribution'),ctx)};
     Object.values(views).forEach(draw=>draw());
     body.onclick=e=>{
+      const period=e.target.closest('[data-bv="income"]');
+      if(period){
+        const y=$('cnIncome').getBoundingClientRect().top;
+        $('cnWindows').querySelector('[data-cn="'+period.dataset.value+'"]').click();
+        window.scrollBy({top:$('cnIncome').getBoundingClientRect().top-y,behavior:'instant'});
+        return;
+      }
+      const income=e.target.closest('[data-income]');
+      if(income){cnDrawerState.n=N-1-idx;openDrawer(income.dataset.income);return;}
       const btn=e.target.closest('[data-view]');
       if(!btn)return;
       const {view,i}=btn.dataset;

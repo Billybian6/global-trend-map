@@ -1,4 +1,4 @@
-# 全球趋势地图 · 独立工作版 v39
+# 全球趋势地图 · 独立工作版 v40
 
 [打开看板](https://billybian6.github.io/global-trend-map/?lang=zh) · [固定桌面版](https://billybian6.github.io/global-trend-map/?lang=zh&layout=desk) · [版本记录](CHANGELOG.md) · [Driven 交付](handoff/README.md)
 
@@ -15,6 +15,13 @@
 - v33 app.js SHA-256：c0727d59b66acf7a816ad98e101e08c96aea6f0f70d9f8e3096c6bde79a889ca
 - v33 离线基线 SHA-256：68d93b7201758f24252923b787bfbc38fee844bb6ae42b315b4a49ad9edc5e92
 - 如需不改动工作区地另存原版：git show v33-original:index.html > v33.html
+
+## v40 · [中债 ETF 收益来源](https://billybian6.github.io/global-trend-map/?lang=zh&v=40#cnIncome) · [10年国债详情](https://billybian6.github.io/global-trend-map/?lang=zh&v=40#bond-511260.SH)
+
+- 中国市场新增 8 只 ETF 的区间对比，点击品种或 A债热力格查看累计贡献、各周期收益、相对现金、利率环境、趋势归因及历史信号。手机债券页可切换海外债和中债。ETF 实际收益与原先的平价债模拟分开。对比表跟随中国市场六个窗口；详情另有 3 年与全部两档，全部从首个有效报价起算。历史信号随顶部窗口。
+- Wind WSD：2026-12-21 北京时间 16:34–16:35 查询 2022-12-13 至 2026-12-18 的 8 只 ETF 未复权 CLOSE（PriceAdj=U）、DR001.IB 和 DR007.IB 收盘利率；WSS 复核末值。后复权、国债和企业债收益率沿用下方 v39 输入。分红贡献来自后复权收益减价格收益，按境内上期累计净值链接，含再投资，不是票息。按天天基金拆分记录，统一[城投债 2023-01-13 一拆十](https://fundf10.eastmoney.com/fhsp_511220.html)和[公司债 2025-03-18 十合一](https://fundf10.eastmoney.com/fhsp_511030.html)份额基准，不把折算舍入差算作分红。
+- DR001 按前一境内交易日收盘利率、实际天数/365 滚存，非可交易基金。资金背景表示 DR007 比 21 期前上行或下行至少 10 bp，不代表央行操作。利率驱动用同期限国债（0–3 年国开参考 1 年，地方债 5 年），公司债和城投债用 3 年国债及 3 年 AAA 企业债利差代理；按半年付息平价债估算修正久期，非基金实际敞口。转债不套纯债模型。海外债的 SGOV 及美联储口径不变。
+- 先更新 china.json，再运行 `python3 cny_bonds.py <查询时间含时区> <后复权.json> <未复权.json> <EDB.json> <DR001及DR007.json>`，仅提交派生文件。构建、验收沿用原流程，另运行 `NODE_PATH=/app/node_modules node tests/cny-bonds.cjs` 与 `NODE_PATH=/app/node_modules node tests/cny-model.cjs`。前者可传 Pages 根 URL，后者独立用现金流复算久期并检查趋势与过期降级。
 
 ## v39 · [A债和全球趋势](https://billybian6.github.io/global-trend-map/?lang=zh&v=39)
 

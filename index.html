@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="gtm-version" content="v39">
+<meta name="gtm-version" content="v40">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>全球趋势地图</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -1430,6 +1430,42 @@ html.desk #cnQuick .cn-quick-group{grid-template-columns:auto 1fr 1fr}
   .rates-grid .mc .mp .tk{min-width:30px}
   .rates-grid .rate-title{margin-bottom:0}
 }
+
+/* CNY bond attribution: keep all five columns visible on phones. */
+#cnIncome{margin-top:12px;scroll-margin-top:86px}
+#cnIncome p{margin:8px 0 0}
+#cnIncome table{border-collapse:collapse;margin-top:10px;font-size:14px;white-space:nowrap}
+#cnIncome :is(td,th){border-bottom:1px solid var(--line);padding:8px 6px;text-align:right}
+#cnIncome thead th{font-size:12px;font-weight:540;color:var(--ink-2)}
+#cnIncome th:first-child{text-align:left;padding-left:0}
+#cnIncome tbody tr{cursor:pointer}
+#cnIncome tbody tr:is(:hover,:focus-within){background:#f1f6fc}
+#cnIncome tbody button{padding:2px 0;color:#235992;font:600 14px var(--f-text);cursor:pointer;background:none;border:none}
+#cnIncome td:last-child{width:35%;font-weight:600}
+#cnIncome .ahead{color:#a83e38}
+#cnIncome .behind{color:#217558}
+#cnIncome i{display:inline-block;width:calc(100% - 6em);height:7px;vertical-align:middle;margin-right:1em;position:relative;background:linear-gradient(90deg,transparent 49.6%,#bbc3cd 49.6% 50.4%,transparent 50.4%)}
+#cnIncome b{height:100%;position:absolute;background:currentColor;opacity:.78;border-radius:2px}
+#cnIncome .ahead b{left:50%}
+#cnIncome .behind b{right:50%}
+#baMarket:not([hidden]){flex-basis:100%;margin-bottom:6px}
+#baMarket[hidden]{display:none}
+.ba-history .dsec{min-width:0;overflow-x:auto}
+@container cnpanel (max-width:590px){
+  #cnIncome :is(td,th){padding:8px 2px}
+  #cnIncome td:last-child{width:auto}
+  #cnIncome i{display:none}
+  #cnIncome :is(table,tbody button,thead th){font-size:clamp(10px,3.33cqw,13px)}
+  #cnIncome :is(th,tbody button){white-space:normal;line-height:1.35;text-align:right}
+  #cnIncome tbody button{text-align:left}
+}
+#cnIncome .bv-options{margin-top:12px}
+#cnIncome .bv-options button{padding:4px 10px;font-size:12px;font-weight:500}
+#cnIncome .inc-insight{margin-top:3px;color:var(--ink)}
+@container (max-width:520px){
+ .cny-panel>.bv-top .bv-options{display:grid;grid-template-columns:repeat(4,1fr);width:100%}
+ .cny-panel>.bv-top .bv-options button{padding:5px 1px}
+}
 </style>
 <script>(function(){try{var q=new URLSearchParams(location.search).get("layout");if(q!=="mobile"&&(q==="desk"||(window.matchMedia&&window.matchMedia("(min-width: 1100px)").matches)))document.documentElement.classList.add("desk")}catch(e){}})();</script>
 </head>
@@ -1508,7 +1544,7 @@ html.desk #cnQuick .cn-quick-group{grid-template-columns:auto 1fr 1fr}
     <div class="wrap">
       <p class="eyebrow" id="baEyebrow" data-reveal>债券的收益来源</p>
       <h2 class="h2 h2m" id="baHead" data-reveal></h2>
-      <div class="rule-ctl" data-reveal><div class="filters" id="baEtf"></div></div>
+      <div class="rule-ctl" data-reveal><div class="filters" id="baMarket" hidden></div><div class="filters" id="baEtf"></div></div>
       <div id="baBox" data-reveal></div>
       <details class="bmeth ba-adv"><summary id="baAdvT">高级分析：三种收益口径的趋势度（各自标准化，不能相减）</summary>
         <h3 class="ba-h" id="bondHead"></h3>
@@ -4145,7 +4181,7 @@ html.desk #cnQuick .cn-quick-group{grid-template-columns:auto 1fr 1fr}
     if (!x && !bref) return;
     var same = drK === k;
     drK = k;
-    if(DESK)$('drawer').classList.toggle('has-ba',!!(x&&BA_MAP[k]));
+    if(DESK)$('drawer').classList.toggle('has-ba',!!(x&&(BA_MAP[k]||CNY?.by[k])));
     $('dbody').innerHTML = x ? drawerHtml(x) : bondRefHtml(k);
     if (!$('drawer').classList.contains('on')) drOpenT = Date.now();
     $('drawer').classList.add('on'); $('drawer').setAttribute('aria-hidden', 'false'); $('scrim').classList.add('on');
@@ -4206,7 +4242,7 @@ html.desk #cnQuick .cn-quick-group{grid-template-columns:auto 1fr 1fr}
       return '<div class="dev"><span class="dt">' + esc(o.v.date.slice(5)) + ' · ' + (o.v.by === 'me' ? Tn('我') : 'Driven') + '</span><span class="cl ' + (o.c.d > 0 ? 'up' : 'dn') + (o.c.k == null ? ' grp' : '') + '">' +
         (o.c.d > 0 ? TXT.up : TXT.dn) + (o.c.k == null ? ' ' + esc(gName(o.c.g)) + Tn('整组') : '') + '</span><span class="m">' + (s ? TXT.dScore(s) : TXT.dWait) + '</span></div>';
     }).join('') + '</div>');
-    if (BXD && hasOwn(BXD.by, a.k)) out.push('<details class="bmeth ba-history"><summary>' +
+    if (CNY?.by[a.k] || (BXD && hasOwn(BXD.by, a.k))) out.push('<details class="bmeth ba-history"><summary>' +
       bt('趋势度与历史信号', 'Trend scores and past signals') + '</summary>' + bondDrawerHtml(a.k) + '</details>');
     if (a.cnBond) out.push('<p class="dnote">'+deskText('Wind WSD · 人民币 ETF 后复权收盘价，走势从首个有效收盘归一为 100。计入全球信号和规则回测。','Wind WSD · CNY ETF adjusted close, rebased to 100. Included in global signals and rule backtests.')+'</p>');
     if (a.supplement) out.push('<p class="dnote">'+deskText('Wind · 走势按首日 100 归一化。补充观察，不计入全球统计与回测。','Wind · Rebased to 100. Supplement only, outside global totals and tests.')+'</p>');
@@ -4614,13 +4650,13 @@ html.desk #cnQuick .cn-quick-group{grid-template-columns:auto 1fr 1fr}
     return out.order.length ? out : null;
   }
   function RK0(k) { var i = KIDX[k]; return i == null ? k : A[i].a.name; }
-  function bxCalc() {
-    return BXD.order.map(function (k) {
-      var o = BXD.by[k], L = {}, i;
+  function bxCalc(book=BXD) {
+    return book.order.map(function (k) {
+      var o = book.by[k], L = {}, i;
       ['tr', 'er', 'rt', 'os'].forEach(function (id) { if (!o.z[id]) return; var ser = windowSeries(o.z[id],sel), s = ser[N - 1]; L[id] = { ser: ser, s: s, dir: dir3(s), lv: lvl(s) }; });
       var st = new Array(N), dv = new Array(N);
       for (i = 0; i < N; i++) {
-        var a = dir3(L.tr.ser[i]), b = dir3(L.er.ser[i]), c = dir3(L.rt.ser[i]);
+        var a = dir3(L.tr.ser[i]), b = dir3(L.er.ser[i]), c = L.rt ? dir3(L.rt.ser[i]) : null;
         if (a == null || b == null || c == null) { st[i] = null; dv[i] = false; } else { st[i] = bxState(a, b, c); dv[i] = Math.max(a, b, c) === 1 && Math.min(a, b, c) === -1; }
       }
       return { o: o, L: L, st: st, dv: dv, state: st[N - 1] };
@@ -4642,12 +4678,14 @@ html.desk #cnQuick .cn-quick-group{grid-template-columns:auto 1fr 1fr}
     for (i = Math.max(0, x0); i <= t; i++) { if (lp[i] == null) continue; var xx = i - x0, yy = lp[i]; sx += xx; sy += yy; sxx += xx * xx; syy += yy * yy; sxy += xx * yy; kk++; }
     var cxx = sxx - sx * sx / kk, cyy = syy - sy * sy / kk, cxy = sxy - sx * sy / kk, r2 = (kk > 60 && cxx > 0 && cyy > 0) ? (cxy * cxy) / (cxx * cyy) : null;
     var ser = row.L[id].ser, d0 = dir3(ser[t]), n = 0, j2 = t;
-    while (j2 >= START && ser[j2] != null && dir3(ser[j2]) === d0) { n++; j2--; }
+    while (j2 >= START && ser[j2] != null && dir3(ser[j2]) === d0) { if(!o.cn || cnData.fresh[o.cn][j2]==='1') n++; j2--; }
     var from = (j2 >= START && ser[j2] != null) ? dir3(ser[j2]) : null;
     return { ch: ch, mom: mom, maS: maS, slope: (m60 != null && m60p != null && m60p > 0) ? m60 / m60p - 1 : null, r2: r2, n: n, since: D[j2 + 1], open: j2 < START, from: from };
   }
   function bxPill(l) { return (!l || l.s == null) ? '<span class="m">—</span>' : '<span class="chip lv-' + l.lv + '">' + TXT.word[l.lv] + '</span> <span class="bs">' + fS(l.s) + '</span>'; }
   function bxStatePill(row) {
+    if (row.o.cn && row.state==='coupon') return '<span class="chip lv-f">'+cnStateName(row.o,row.state)+'</span>';
+    if (row.o.cn && !row.L.rt) return '<span class="m">'+bt('含转股权','Equity option')+'</span>';
     if (!row.state) return '<span class="m">' + BT.na + '</span>';
     var s = BT.states[row.state], cl = row.state === 'bull' || row.state === 'improve' ? 'lv-u' : (row.state === 'bear' ? 'lv-d' : 'lv-f');
     return '<span class="chip ' + cl + '" title="' + esc(s[1]) + '">' + esc(s[0]) + '</span><small class="bsd">' + esc(s[1]) + '</small>';
@@ -4664,17 +4702,23 @@ html.desk #cnQuick .cn-quick-group{grid-template-columns:auto 1fr 1fr}
     return cells.join('') + '<td class="num">' + (a.mom == null ? '—' : fS(a.mom)) + '</td><td>' + esc(ma) + '</td><td class="num">' + (a.r2 == null ? '—' : Math.round(a.r2 * 100) + '%') + '</td><td>' + esc(chg) + '</td>';
   }
   function renderBond(R) {
+    if (CNY) cur.cnyRows=bxCalc(CNY);
     var sec = DESK ? $('deskBondTools') : $('s-bond'); if (!sec) { if (BXD) cur.BX = bxCalc(); return; }   /* 电脑端没有债券独立页，归因在详情里 */
-    if (!BXD) { sec.hidden = true; return; }
+    if (!BXD && !CNY) { sec.hidden = true; return; }
     sec.hidden = false;
     if(!DESK)renderBA();
-    var rows = bxCalc(); cur.BX = rows;
-    var main = rows.filter(function (r) { return !r.o.ref; }), c = { n: main.length, tr: 0, er: 0, rt: 0, coupon: [], bear: [], bull: [] };
-    main.forEach(function (r) { if (r.L.tr.dir === 1) c.tr++; if (r.L.er.dir === 1) c.er++; if (r.L.rt.dir === 1) c.rt++; if (r.state === 'coupon') c.coupon.push(r.o.name); if (r.state === 'bear') c.bear.push(r.o.name); if (r.state === 'bull') c.bull.push(r.o.name); });
-    $('bondHead').textContent = BT.head(c);
-    var lab = winLabel(sel), yd = BXD.last.DGS2 || '—';
-    $('bondSub').textContent = BT.sub(lab, yd);
-    var lg = BXD.last.DFII5 || BXD.last.BAMLC0A0CM; if (lg && lg !== yd) $('bondSub').textContent += (LANG === 'en' ? ' TIPS real yields and credit spreads are as of ' + lg + '.' : ' 实际收益率和信用利差最新一期是 ' + lg + '。');
+    var local=!!CNY?.by[DESK?drK:screenState.k];
+    cur.BX = BXD?bxCalc():[];
+    var rows = local ? cur.cnyRows : cur.BX;
+    if(local) cnTrendHeading(rows);
+    else {
+      var main = rows.filter(function (r) { return !r.o.ref; }), c = { n: main.length, tr: 0, er: 0, rt: 0, coupon: [], bear: [], bull: [] };
+      main.forEach(function (r) { if (r.L.tr.dir === 1) c.tr++; if (r.L.er.dir === 1) c.er++; if (r.L.rt.dir === 1) c.rt++; if (r.state === 'coupon') c.coupon.push(r.o.name); if (r.state === 'bear') c.bear.push(r.o.name); if (r.state === 'bull') c.bull.push(r.o.name); });
+      $('bondHead').textContent = BT.head(c);
+      var lab = winLabel(sel), yd = BXD.last.DGS2 || '—';
+      $('bondSub').textContent = BT.sub(lab, yd);
+      var lg = BXD.last.DFII5 || BXD.last.BAMLC0A0CM; if (lg && lg !== yd) $('bondSub').textContent += (LANG === 'en' ? ' TIPS real yields and credit spreads are as of ' + lg + '.' : ' 实际收益率和信用利差最新一期是 ' + lg + '。');
+    }
     $('bondBtns').innerHTML = BT.btns.map(function (b) { return '<button class="fbtn" type="button" data-m="' + b[0] + '" aria-pressed="' + (bxMode === b[0]) + '">' + esc(b[1]) + '</button>'; }).join('');
     var h = [];
     if (bxMode === 'all') {
@@ -4685,10 +4729,11 @@ html.desk #cnQuick .cn-quick-group{grid-template-columns:auto 1fr 1fr}
       h.push('</tbody></table>');
     } else {
       h.push('<table class="btab"><thead><tr><th>' + BT.colAsset + '</th><th>' + BT.lens[bxMode] + '</th>' + BT.colAux.map(function (t) { return '<th>' + t + '</th>'; }).join('') + '<th>' + BT.colMom + '</th><th>' + BT.colMa + '</th><th>' + BT.colR2 + '</th><th>' + BT.colChg + '</th></tr></thead><tbody>');
-      rows.forEach(function (r) { h.push('<tr class="bx-r" data-k="' + esc(r.o.k) + '"><td class="bx-n"><b>' + esc(r.o.name) + '</b><i>' + esc(r.o.k) + (r.o.ref ? ' · ' + esc(BT.ref) : '') + '</i></td><td>' + bxPill(r.L[bxMode]) + '</td>' + bxAuxCells(r, bxMode) + '</tr>'); });
+      rows.forEach(function (r) { h.push('<tr class="bx-r" data-k="' + esc(r.o.k) + '"><td class="bx-n"><b>' + esc(r.o.name) + '</b><i>' + esc(r.o.k) + (r.o.ref ? ' · ' + esc(BT.ref) : '') + '</i></td><td>' + bxPill(r.L[bxMode]) + '</td>' + (r.L[bxMode]?bxAuxCells(r, bxMode):'<td colspan="8">—</td>') + '</tr>'); });
       h.push('</tbody></table><p class="foot-note">' + esc(BT.auxNote) + (bxMode === 'rt' ? '' : '') + '</p>');
     }
     $('bondBox').innerHTML = '<div class="btw">' + h.join('') + '</div>';
+    if(local) { $('bondNote').textContent=cnTrendNote(); return; }
     var ms = BT.method(S.asOf).map(function (p) { return '<h5>' + esc(p[0]) + '</h5><p>' + esc(p[1]) + '</p>'; }).join('');
     var maps = '<h5>' + (LANG === 'en' ? 'Maturity and spread mapping' : '期限和利差对应') + '</h5><p>' + BXD.order.map(function (k) { var m = BXMAP[k]; return k + ' → ' + BT.mapTxt[k] + (m.oas ? (LANG === 'en' ? ', spread: ' : '，利差：') + BT.oasTxt[k] : ''); }).join(LANG === 'en' ? '; ' : '；').replace(/；/g, LANG === 'en' ? '; ' : '；') + '</p>';
     $('bondNote').innerHTML = '<details class="bmeth"><summary>' + esc(BT.methodT) + '</summary>' + ms + maps + bxValHtml() + '<p class="m">' + esc(BT.srcLine) + '</p></details>';
@@ -4700,22 +4745,23 @@ html.desk #cnQuick .cn-quick-group{grid-template-columns:auto 1fr 1fr}
     return '<h5>' + esc(BT.valT) + '</h5><p>' + esc(BT.valLead(v.lead)) + '</p><p>' + esc(BT.valDur(v.dur)) + '</p><div class="btw"><table class="btab bval"><thead><tr>' + BT.valCols.map(function (t) { return '<th>' + esc(t) + '</th>'; }).join('') + '</tr></thead><tbody>' + rows.join('') + '</tbody></table></div><p class="m">' + esc(BT.valNote) + '</p>';
   }
   /* ---- 资产详情里的债券部分 ---- */
-  function bxRow(k) { if (!cur.BX) return null; for (var i = 0; i < cur.BX.length; i++) if (cur.BX[i].o.k === k) return cur.BX[i]; return null; }
+  function bxRow(k) { if(CNY?.by[k])return cur.cnyRows?.find(r=>r.o.k===k); if (!cur.BX) return null; for (var i = 0; i < cur.BX.length; i++) if (cur.BX[i].o.k === k) return cur.BX[i]; return null; }
   function bxIntervals(flags) { var out = [], i = 0; while (i < N) { if (flags[i]) { var j = i; while (j + 1 < N && flags[j + 1]) j++; if (j - i + 1 >= 5) out.push([i, j]); i = j + 1; } else i++; } return out; }
   function bondDrawerHtml(k) {
     var r = bxRow(k); if (!r) return '';
-    var o = r.o, ids = r.L.os ? ['tr', 'er', 'rt', 'os'] : ['tr', 'er', 'rt'], h = [];
-    h.push('<div class="dsec"><h4>' + BT.dSec + '</h4><div class="dlv">' + bxStatePill(r) + '</div>');
+    var o = r.o, ids = Object.keys(r.L), h = [];
+    h.push('<div class="dsec"><h4>' + (o.cn?bt('中债趋势','CNY bond trends'):BT.dSec) + '</h4><div class="dlv">' + bxStatePill(r) + '</div>');
     h.push('<table class="dtab"><tr><th></th>' + WINS.map(function (w) { return '<th' + (sel.indexOf(w.key) < 0 ? ' class="off"' : '') + '>' + esc(wTiny(w)) + '</th>'; }).join('') + '<th>' + BT.dSel + '</th><th>' + BT.dAgo + '</th></tr>' +
       ids.map(function (id) { var z = o.z[id], ser = r.L[id].ser; return '<tr><td>' + BT.lensShort[id] + '</td>' + WINS.map(function (w) { return '<td>' + fS(z.z[w.key][N - 1]) + '</td>'; }).join('') + '<td><b>' + fS(r.L[id].s) + '</b></td><td>' + fS(ser[N - 61]) + '</td></tr>'; }).join('') + '</table>');
-    h.push('<p class="dp m">' + ids.map(function (id) { return BT.lensShort[id] + '：' + BT.lensDesc[id]; }).join('；') + '</p></div>');
+    h.push('<p class="dp m">' + ids.map(function (id) { return BT.lensShort[id] + '：' + (o.cn && id==='er'?bt('相对 DR001 的净值','NAV vs DR001'):BT.lensDesc[id]); }).join('；') + '</p></div>');
     h.push('<div class="dsec"><h4>' + BT.dAux + '</h4><div class="btw"><table class="dtab bax"><tr><th></th>' + BT.colAux.map(function (t) { return '<th>' + t + '</th>'; }).join('') + '<th>' + BT.colMom + '</th><th>' + BT.colMa + '</th><th>' + BT.colR2 + '</th><th>' + BT.colChg + '</th></tr>' +
       ids.map(function (id) { return '<tr><td>' + BT.lensShort[id] + '</td>' + bxAuxCells(r, id) + '</tr>'; }).join('') + '</table></div><p class="dnote">' + esc(BT.auxNote) + '</p></div>');
     h.push('<div class="dsec">' +
       (o.ref ? '<p class="bch-t">' + BT.cA + '</p><div class="bch" id="bchA"></div><div class="bleg" id="blegA"></div>' +
       '<p class="bch-t">' + BT.cB + '</p><div class="bch" id="bchB"></div>' +
       '<p class="bch-t">' + BT.cC + '</p><div class="bch" id="bchC"></div>' : '') +
-      '<p class="bch-t">' + BT.cD + '</p><div class="bch" id="bchD"></div><div class="bleg" id="blegD"></div></div>');
+      '<p class="bch-t">' + (o.cn?bt('选中窗口的趋势度','Selected trend scores'):BT.cD) + '</p><div class="bch" id="bchD"></div><div class="bleg" id="blegD"></div></div>');
+    if(!r.L.rt)return h.join('');
     var iv = bxIntervals(r.dv), nd = r.dv.filter(function (v) { return v; }).length, tot = r.st.filter(function (v) { return v != null; }).length;
     h.push('<div class="dsec"><h4>' + BT.dDiv + '</h4><p class="dp m">' + BT.dDivDays(nd, tot) + '</p>' + (iv.length ? iv.slice(-8).reverse().map(function (p) {
       var e = p[1], dd = [dir3(r.L.tr.ser[e]), dir3(r.L.er.ser[e]), dir3(r.L.rt.ser[e])].map(function (d) { return BT.dir[String(d)]; }).join(' ');
@@ -4723,7 +4769,7 @@ html.desk #cnQuick .cn-quick-group{grid-template-columns:auto 1fr 1fr}
     }).join('') : '<p class="dp">' + BT.dDivNone + '</p>') + '</div>');
     var ch = [], prev = null, i;
     for (i = 0; i < N; i++) { var s = r.st[i]; if (s == null) continue; if (prev != null && s !== prev) ch.push([i, prev, s]); prev = s; }
-    h.push('<div class="dsec"><h4>' + BT.dChg + '</h4>' + (ch.length ? ch.slice(-6).reverse().map(function (c2) { return '<div class="dev"><span class="dt">' + esc(D[c2[0]].slice(2)) + '</span><span>' + esc(BT.states[c2[1]][0]) + ' → ' + esc(BT.states[c2[2]][0]) + '</span></div>'; }).join('') : '<p class="dp">' + BT.dChgNone + '</p>') + '</div>');
+    h.push('<div class="dsec"><h4>' + BT.dChg + '</h4>' + (ch.length ? ch.slice(-6).reverse().map(function (c2) { return '<div class="dev"><span class="dt">' + esc(D[c2[0]].slice(2)) + '</span><span>' + esc(cnStateName(o,c2[1])) + ' → ' + esc(cnStateName(o,c2[2])) + '</span></div>'; }).join('') : '<p class="dp">' + BT.dChgNone + '</p>') + '</div>');
     return h.join('');
   }
   function bxLine(boxId, spec) {
@@ -4749,17 +4795,17 @@ html.desk #cnQuick .cn-quick-group{grid-template-columns:auto 1fr 1fr}
   }
   function bxLegend(id, items) { var e = $(id); if (e) e.innerHTML = items.map(function (it) { return '<span><i style="background:' + it[1] + '"></i>' + esc(it[0]) + '</span>'; }).join(''); }
   function drawBondCharts(k) {
-    var r = bxRow(k); if (!r) return; var o = r.o, i;
+    var r = bxRow(k); if (!r) return; var o = r.o, i, nm=o.name;
     if (o.ref) {
     var c0 = 0; for (i = 0; i < N; i++) if (o.tr[i] != null && o.cash[i] != null) { c0 = i; break; }
     var nT = o.tr.map(function (v) { return (v != null && o.tr[c0]) ? v / o.tr[c0] : null; }), nC = o.cash.map(function (v) { return (v != null && o.cash[c0]) ? v / o.cash[c0] : null; });
-    var nm = o.name;
     bxLine('bchA', { series: [{ a: nT, col: '#121418' }, { a: nC, col: '#9aa1ad' }], aria: nm + BT.cA });
     bxLegend('blegA', [[BT.legETF, '#121418'], [BT.legCash, '#9aa1ad']]);
     bxLine('bchB', { series: [{ a: o.er, col: '#3f6fb5' }], aria: nm + BT.cB, bands: [1] });
     bxLine('bchC', { series: [{ a: o.yy, col: '#ec7a08' }], aria: nm + BT.cC, fmt: function (v) { return v.toFixed(2) + '%'; } });
     }
-    var ser = [{ a: r.L.tr.ser, col: '#121418' }, { a: r.L.er.ser, col: '#3f6fb5' }, { a: r.L.rt.ser, col: '#ec7a08' }], lg = [[BT.legTR, '#121418'], [BT.legER2, '#3f6fb5'], [BT.legRT, '#ec7a08']];
+    var ser = [{ a: r.L.tr.ser, col: '#121418' }, { a: r.L.er.ser, col: '#3f6fb5' }], lg = [[BT.legTR, '#121418'], [BT.legER2, '#3f6fb5']];
+    if (r.L.rt) { ser.push({ a: r.L.rt.ser, col: '#ec7a08' }); lg.push([BT.legRT, '#ec7a08']); }
     if (r.L.os) { ser.push({ a: r.L.os.ser, col: '#8a63d2' }); lg.push([BT.legOS, '#8a63d2']); }
     bxLine('bchD', { series: ser, i0: observationStart(), bands: [LV_U, -LV_U], aria: nm + BT.cD, H: 150 });
     bxLegend('blegD', lg);
@@ -4805,21 +4851,25 @@ function baGrade(m, r2) { /* 质量：同时看残差绝对值、残差占各项
   if (ar <= 0.0025 || ratio <= 0.10) g = 'good'; else if (ar > 0.01 && ratio > 0.25) g = 'weak'; else g = 'fair';
   if (g === 'good' && r2 != null && r2 < 0.7) g = 'fair';
   return { grade: g, absResid: ar, gross: gross, residShareGross: ratio, residShareTotal: Math.abs(m.total) > 0 ? ar / Math.abs(m.total) : null }; }
-function baCompute(SN) {
+function baCompute(SN, universe) {
   var D = SN.px.dates, N = D.length, bx = SN.bx; if (!bx || !bx.raw || !bx.cash) return null;
   var CP = bx.cash.c, out = { asOf: SN.asOf, e: {} };
-  BA_ORDER.forEach(function (k) {
-    var m = BA_MAP[k], P = SN.px.close[k], RW = bx.raw[k]; if (!P || !RW) return;
+  (universe ? universe.order : BA_ORDER).forEach(function (k) {
+    var m = universe ? universe.by[k].m : BA_MAP[k], P = SN.px.close[k], RW = bx.raw[k];
+    if (!P || !RW) return;
+    // Onshore distributions are already linked from local sessions, including
+    // those that fall on a US holiday. The first available close may be post-IPO.
+    var first = universe ? P.findIndex(function(v){return v>0;}) : 0;
     var L = N - 1; while (L > 0 && !(P[L] > 0)) L--;
     /* 可观测层截止 Lo：不复权价格的真实截止日（bx.rawLast）与复权价取较早的一天；复权价也只用到 Lo，不让旧的不复权价格和新的复权价格混算 */
-    var Lo = L, rl = bx.rawLast && bx.rawLast[k]; if (rl) Lo = Math.min(Lo, baIdx(D, rl)); while (Lo > 0 && !(RW[Lo] > 0)) Lo--;
+    var Lo = L, rl = bx.rawLast && bx.rawLast[k]; if (rl) Lo = Math.min(Lo, baIdx(D, rl)); while (!universe && Lo > 0 && !(RW[Lo] > 0)) Lo--;
     var lp = [], last = NaN, i; for (i = 0; i < N; i++) { if (P[i] > 0) last = Math.log(P[i]); lp.push(i <= L ? last : NaN); }
     var R = [NaN], price = [NaN], dist = [NaN], cashLog = [NaN], exLog = [NaN];
-    for (i = 1; i < N; i++) { var r = P[i] > 0 && P[i - 1] > 0 ? P[i] / P[i - 1] - 1 : NaN, p = RW[i] > 0 && RW[i - 1] > 0 ? RW[i] / RW[i - 1] - 1 : NaN;
+    for (i = 1; i < N; i++) { var r = P[i] > 0 && P[i - 1] > 0 ? P[i] / P[i - 1] - 1 : NaN, p = universe ? r - (RW[D[i]] || 0) : RW[i] > 0 && RW[i - 1] > 0 ? RW[i] / RW[i - 1] - 1 : NaN;
       R.push(r); price.push(p); dist.push(r - p); var cl = CP[i] > 0 && CP[i - 1] > 0 ? Math.log(CP[i] / CP[i - 1]) : NaN; cashLog.push(cl); exLog.push((lp[i] - lp[i - 1]) - cl); }
     /* 估算层截止：所需序列真实观察的最早“最新日” */
     var need = m.y.slice(); if (m.oas) need.push(m.oas); var mEnd = null; need.forEach(function (id) { var d = bx.last && bx.last[id]; if (!d) mEnd = ''; else if (mEnd !== '' && (mEnd == null || d < mEnd)) mEnd = d; });
-    var model = m.kind !== 'tips' && mEnd, M = model ? Math.min(baIdx(D, mEnd), L) : -1;
+    var model = m.kind !== 'tips' && m.kind !== 'convert' && mEnd, M = model ? Math.min(baIdx(D, mEnd), L) : -1;
     var carry = [NaN], rate = [NaN], spread = [NaN], resid = [NaN], logB = { carry: [NaN], rate: [NaN], spread: [NaN], resid: [NaN] };
     for (i = 1; i < N; i++) {
       var ok = model && i <= M, y0 = null, y1 = null, o0 = 0, o1 = 0;
@@ -4835,13 +4885,14 @@ function baCompute(SN) {
     var r2 = null; if (M > 252) { var rr = [], re = []; for (i = M - 251; i <= M; i++) { if (!isNaN(resid[i])) { rr.push(R[i]); re.push(resid[i]); } }
       if (rr.length > 200) { var vr = function (a) { var mu = a.reduce(function (s, x) { return s + x; }, 0) / a.length; return a.reduce(function (s, x) { return s + (x - mu) * (x - mu); }, 0); }; r2 = 1 - vr(re) / vr(rr); } }
     var e = { k: k, kind: m.kind, L: L, Lo: Lo, M: M, obsEnd: D[Lo], trendEnd: D[L], modelEnd: M > 0 ? D[M] : null, r2: r2, R: R, obs: { price: price, dist: dist }, mod: { carry: carry, rate: rate, spread: spread, resid: resid }, lp: lp, logA: { cash: cashLog, excess: exLog }, logB: logB, win: {} };
-    BA_WINS.forEach(function (q) {
-      var start = q ? Lo - q : 0, ma = q ? M - q : 0;
+    (universe ? universe.windows : BA_WINS).forEach(function (q) {
+      var start = q ? Lo - q : first, ma = q ? M - q : first;
       var o = baLink(start, Lo, R, e.obs), md = baLink(ma, M, R, e.mod);
       var cash = CP[Lo] > 0 && CP[start] > 0 ? CP[Lo] / CP[start] - 1 : NaN;
-      if (o) o.priceChg = RW[Lo] / RW[start] - 1;
+      if (o && !universe) o.priceChg = RW[Lo] / RW[start] - 1;
       e.win[q] = { obs: o, mod: md, cash: cash, diff: o ? o.total - cash : NaN, qc: md ? baGrade(md, r2) : null };
     });
+    if (universe) e.cn = universe.by[k];
     out.e[k] = e;
   });
   return out; }
@@ -4916,14 +4967,14 @@ function baTrendViews(e) { /* 视角一在 L（观测截止），视角二在 M�
   const fedBook = {"through": "2026-12-18", "checked": "2026-12-20", "source": "https://www.federalreserve.gov/monetarypolicy/openmarket.htm", "calendar": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm", "note": "https://www.federalreserve.gov/newsevents/pressreleases/monetaryYYYYMMDDa1.htm", "columns": ["decision", "effective", "lower_pct", "upper_pct"], "rows": [["2022-09-21", "2022-09-22", 3.0, 3.25], ["2022-11-02", "2022-11-03", 3.75, 4.0], ["2022-12-14", "2022-12-15", 4.25, 4.5], ["2023-02-01", "2023-02-02", 4.5, 4.75], ["2023-03-22", "2023-03-23", 4.75, 5.0], ["2023-05-03", "2023-05-04", 5.0, 5.25], ["2023-06-14", "2023-06-15", 5.0, 5.25], ["2023-07-26", "2023-07-27", 5.25, 5.5], ["2023-09-20", "2023-09-21", 5.25, 5.5], ["2023-11-01", "2023-11-02", 5.25, 5.5], ["2023-12-13", "2023-12-14", 5.25, 5.5], ["2024-01-31", "2024-02-01", 5.25, 5.5], ["2024-03-20", "2024-03-21", 5.25, 5.5], ["2024-05-01", "2024-05-02", 5.25, 5.5], ["2024-06-12", "2024-06-13", 5.25, 5.5], ["2024-07-31", "2024-08-01", 5.25, 5.5], ["2024-09-18", "2024-09-19", 4.75, 5.0], ["2024-11-07", "2024-11-08", 4.5, 4.75], ["2024-12-18", "2024-12-19", 4.25, 4.5], ["2025-01-29", "2025-01-30", 4.25, 4.5], ["2025-03-19", "2025-03-20", 4.25, 4.5], ["2025-05-07", "2025-05-08", 4.25, 4.5], ["2025-06-18", "2025-06-20", 4.25, 4.5], ["2025-07-30", "2025-07-31", 4.25, 4.5], ["2025-09-17", "2025-09-18", 4.0, 4.25], ["2025-10-29", "2025-10-30", 3.75, 4.0], ["2025-12-10", "2025-12-11", 3.5, 3.75], ["2026-01-28", "2026-01-29", 3.5, 3.75], ["2026-03-18", "2026-03-19", 3.5, 3.75], ["2026-04-29", "2026-04-30", 3.5, 3.75], ["2026-06-17", "2026-06-18", 3.5, 3.75], ["2026-07-29", "2026-07-30", 3.5, 3.75], ["2026-09-16", "2026-09-17", 3.75, 4.0], ["2026-10-28", "2026-10-29", 3.75, 4.0], ["2026-12-09", "2026-12-10", 4.0, 4.25]]};
   const bt = (zh, en) => LANG === 'en' ? en : zh;
   const baState = k => ({ k, n:252, cash:false, horizon:0, gap:false, shade:true });
-  const drawerState = baState('SHY'), screenState = baState('TLT');
+  const drawerState = baState('SHY'), cnDrawerState=baState(''), screenState = baState('TLT');
   const baNames = {
     total:bt('总收益','Total return'), dist:bt('分红贡献','Distributions'), price:bt('价格贡献','Price'),
     cash:bt('现金 · SGOV','Cash · SGOV'), gap:bt('相对现金','Vs cash'),
     fed:bt('联邦基金目标上限','Fed target ceiling'), spread:bt('信用利差','Credit spread')
   };
   const baColors = {total:'#191d27', dist:'#d87918', price:'#376fbe', cash:'#7b8597',
-    gap:'#376fbe', yield:'#376fbe', fed:'#b85b28', spread:'#7b57ac'};
+    gap:'#376fbe', yield:'#376fbe', fed:'#b85b28', funding:'#b85b28', spread:'#7b57ac'};
   const baFinite = Number.isFinite;
   const baPts = v => baFinite(v) ? baNum(v * 100) + bt(' 个百分点',' pp') : '—';
   const baRate = v => baFinite(v) ? v.toFixed(2) + '%' : '—';
@@ -5048,68 +5099,86 @@ function baTrendViews(e) { /* 视角一在 L（观测截止），视角二在 M�
   }
   function baSummaryChart(box, e, o, st) {
     const c=baCum(o.a,o.b,e.R,e.obs), dates=D.slice(o.a,o.b+1);
-    c.cash=baCash(S.bx.cash.c,o.a,o.b);
+    const cashName=e.cn?cnCashName:baNames.cash;
+    c.cash=baCash(e.cn?e.cn.cash:S.bx.cash.c,o.a,o.b);
     const keys=['total','dist','price'];
-    const series=(st.cash?keys.concat('cash'):keys).map(key=>({key,label:baNames[key],values:c[key]}));
+    const series=(st.cash?keys.concat('cash'):keys).map(key=>({key,label:key==='cash'?cashName:baNames[key],values:c[key]}));
     const title=bt('累计收益拆解','Cumulative return breakdown');
     box.innerHTML='<div class="bv-top"><h4>'+title+'</h4>'+baCheck('cash',bt('对比现金','Show cash'),st.cash)+'</div>'+
       baPlot(title,dates,series,baPct,null,true);
     baTrack(box,dates,i=>keys.map(key=>baRow(baNames[key],baPct(c[key][i]),key)).join('')+
-      '<hr>'+baRow(baNames.cash,baPct(c.cash[i]),'cash')+baRow(baNames.gap,baPts(c.total[i]-c.cash[i])));
+      '<hr>'+baRow(cashName,baPct(c.cash[i]),'cash')+baRow(baNames.gap,baPts(c.total[i]-c.cash[i])));
   }
 
   function baEnvironment(box,e,st) {
-    const o=BXD && BXD.by[e.k]; if (!o) { box.hidden=true; return; }
-    const b=e.Lo, a=Math.max(0,st.horizon?b-st.horizon:0), dates=D.slice(a,b+1);
+    const o=e.cn || BXD?.by[e.k]; if (!o) { box.hidden=true; return; }
+    const local=!!e.cn, start=local?o.tr.findIndex(v=>v>0):0;
+    const b=e.Lo, a=Math.max(start,st.horizon?b-st.horizon:start), dates=D.slice(a,b+1);
     if (a>=b) { box.hidden=true; return; }
     const total=baCash(o.tr,a,b), cash=baCash(o.cash,a,b), gap=total.map((v,i)=>v-cash[i]);
-    const policy=baPolicy.slice(a,b+1), phases=st.shade?policy.map(p=>p?p.phase:'missing'):null;
-    const upper=policy.map(p=>p?p.high:null);
-    const thru=ids=>ids.map(id=>BXD.last[id]||'').sort()[0];
+    const cashName=local?cnCashName:baNames.cash;
+    const policy=local?null:baPolicy.slice(a,b+1);
+    const upper=local?CNY.dr.slice(a,b+1):policy.map(p=>p?p.high:null);
+    const phases=!st.shade?null:local?dates.map((d,i)=>{
+      const j=a+i;
+      if(j<21)return 'missing';
+      const bp=Math.round((CNY.dr[j]-CNY.dr[j-21])*1e6)/1e4;
+      return bp>=10?'up':bp<=-10?'down':'flat';
+    }):policy.map(p=>p?p.phase:'missing');
+    const phaseLabels=local?bt({up:'上行',down:'下行',flat:'平稳',missing:'历史不足'},
+      {up:'Rising',down:'Falling',flat:'Stable',missing:'Short history'}):baPhase;
+    const thru=ids=>local?S.asOf:ids.map(id=>BXD.last[id]||'').sort()[0];
     const cut=(values,end)=>values.slice(a,b+1).map((v,i)=>dates[i]<=end?v:null);
     const yEnd=thru(o.m.y), yields=cut(o.yy,yEnd);
     const spEnd=o.oas && thru([o.m.oas]), spreads=o.oas && cut(o.oas,spEnd);
-    const tenor=o.m.y.map(id=>id.replace(/\D/g,'')).join('/');
-    const rateLabel=tenor+bt('年美债','Y UST')+(e.kind==='tips'?bt('实际收益率',' real yield'):bt('收益率',' yield'))+
+    const tenor=local?o.m.T:o.m.y.map(id=>id.replace(/\D/g,'')).join('/');
+    const rateLabel=local?tenor+bt(' 年国债收益率','Y CGB yield'):tenor+bt('年美债','Y UST')+(e.kind==='tips'?bt('实际收益率',' real yield'):bt('收益率',' yield'))+
       (o.m.y.length>1?bt('均值',' avg'):'');
-    const spLabel=e.k==='EMB'?bt('新兴市场企业债利差（代理）','EM corporate OAS (proxy)'):baNames.spread+' · OAS';
+    const spLabel=local?bt('3 年 AAA 企业债 − 国债（代理）','3Y AAA − CGB (proxy)'):
+      e.k==='EMB'?bt('新兴市场企业债利差（代理）','EM corporate OAS (proxy)'):baNames.spread+' · OAS';
+    const funding=local?'DR007':baNames.fed;
     const series=(key,values,label=baNames[key])=>({key,values,label});
     let h='<div class="bv-top"><h4>'+bt('利率环境与债券表现','Rates and bond returns')+'</h4><div class="bv-options">'+
-      [252,756,0].map(n=>baBtn('horizon',n,BAT.win[n],st.horizon===n,n>b)).join('')+'</div></div>'+
+      [252,756,0].map(n=>baBtn('horizon',n,BAT.win[n],st.horizon===n,n>b-start)).join('')+'</div></div>'+
       '<div class="bv-top bv-controls"><div class="bv-options">'+baBtn('gap',0,bt('累计收益','Returns'),!st.gap)+
-      baBtn('gap',1,baNames.gap,st.gap)+'</div>'+baCheck('shade',bt('美联储政策阶段','Fed shading'),st.shade)+'</div>';
+      baBtn('gap',1,baNames.gap,st.gap)+'</div>'+baCheck('shade',local?bt('资金利率变化','Funding shifts'):bt('美联储政策阶段','Fed shading'),st.shade)+'</div>';
     if (phases) h+='<div class="bv-phases">'+['up','down','flat','missing'].filter(p=>p!=='missing'||phases.includes(p))
-      .map(p=>'<span><i class="bv-'+p+'"></i>'+baPhase[p]+'</span>').join('')+'</div>';
-    if (dates.at(-1)>fedBook.through || dates[0]<fedBook.rows[0][1]) h+='<p class="m">'+
+      .map(p=>'<span><i class="bv-'+p+'"></i>'+phaseLabels[p]+'</span>').join('')+'</div>';
+    if (!local && (dates.at(-1)>fedBook.through || dates[0]<fedBook.rows[0][1])) h+='<p class="m">'+
       bt('政策数据覆盖 ','Fed coverage: ')+fedBook.rows[0][1]+' – '+fedBook.through+'</p>';
-    h+=baPlot(e.k,dates,st.gap?[series('gap',gap)]:[series('total',total,e.k),series('cash',cash)],
+    h+=baPlot(e.k,dates,st.gap?[series('gap',gap)]:[series('total',total,e.k),series('cash',cash,cashName)],
       st.gap?v=>baNum(v*100)+' pp':baPct,phases,true);
-    h+=baPlot(rateLabel,dates,[series('yield',yields,rateLabel),series('fed',upper)],baRate,phases,false);
+    h+=baPlot(rateLabel,dates,[series('yield',yields,rateLabel),series(local?'funding':'fed',upper,funding)],baRate,phases,false);
     if(yEnd && yEnd<dates.at(-1)) h+='<p class="m">'+bt('美债数据截至 ','Yield through ')+yEnd+'</p>';
     if(spreads) {
       h+=baPlot(spLabel,dates,[series('spread',spreads,spLabel)],baBp,phases,false);
-      if(spEnd) h+='<p class="m">'+bt('利差数据截至 ','Spread through ')+spEnd+
+      if(spEnd && !local) h+='<p class="m">'+bt('利差数据截至 ','Spread through ')+spEnd+
         (e.k==='EMB'?bt('，企业债利差不代表 EMB 主权债持仓。','; corporate spreads do not reflect EMB’s sovereign holdings.'):'')+'</p>';
     }
-    h+='<p class="bv-foot">'+bt('按美联储每次决议的生效日分段，维持利率时留白。','Shading runs from each Fed effective date to the next. Holds are unshaded.')+'</p>';
+    if(local) h+='<p class="bv-foot">'+bt('底色按 DR007 较 21 期前的变化划分，升降至少 10 bp 着色，并非央行加降息。','Shading marks DR007 moves of at least 10 bp over 21 sessions, not policy actions.')+
+      (spreads?bt('利差仅作市场参照，不代表基金持仓。',' Spread is a market proxy, not a portfolio measure.'):'')+
+      (e.kind==='convert'?cnNoDrivers(e):'')+'</p>';
+    else h+='<p class="bv-foot">'+bt('按美联储每次决议的生效日分段，维持利率时留白。','Shading runs from each Fed effective date to the next. Holds are unshaded.')+'</p>';
     box.innerHTML=h;
     baTrack(box,dates,i=>{
-      const p=policy[i];
-      return baRow(e.k,baPct(total[i]),'total')+baRow(baNames.cash,baPct(cash[i]),'cash')+
+      const p=policy?.[i];
+      return baRow(e.k,baPct(total[i]),'total')+baRow(cashName,baPct(cash[i]),'cash')+
         baRow(baNames.gap,baPts(gap[i]))+'<hr>'+baRow(rateLabel,baRate(yields[i]),'yield')+
-        baRow(baNames.fed,baRate(upper[i]),'fed')+(spreads?baRow(baNames.spread,baBp(spreads[i]),'spread'):'')+
+        baRow(funding,baRate(upper[i]),local?'funding':'fed')+(spreads?baRow(baNames.spread,baBp(spreads[i]),'spread'):'')+
         (p?'<hr>'+baRow(p.effective,baPhase[p.phase]+(p.delta?' '+(p.delta>0?'+':'')+p.delta+' bp':'')):'');
     });
   }
 
+  const baWindows=e=>e.cn?CNY.windows:BA_WINS;
+  const baWindowName=n=>BAT.win[n] || (n===5?bt('1周','1W'):bt('年初至今','YTD'));
   function baTable(e,n) {
     const headers=bt(['周期','总收益','分红','价格','现金','超额¹'],['Period','Return','Dist.','Price','Cash','Gap¹']);
     return '<section class="ba-card bv-table"><h4>'+bt('各周期收益表现','Returns by period')+'</h4><div class="btw"><table class="ba-tab"><thead><tr>'+
       headers.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+
-      BA_WINS.map(q=>{
+      baWindows(e).map(q=>{
         const w=e.win[q], o=w.obs;
         if (!o) return '';
-        return '<tr'+(q===n?' class="on"':'')+'><td>'+BAT.win[q]+'</td>'+
+        return '<tr'+(q===n?' class="on"':'')+'><td>'+baWindowName(q)+'</td>'+
           [o.total,o.dist,o.price,w.cash].map(v=>'<td>'+baPct(v)+'</td>').join('')+
           '<td>'+baNum(w.diff*100)+'</td></tr>';
       }).join('')+'</tbody></table></div><p class="bv-foot">'+
@@ -5127,7 +5196,7 @@ function baTrendViews(e) { /* 视角一在 L（观测截止），视角二在 M�
   }
   function renderPanel(panel,st) {
     hideBondTip();
-    const e=BAR.e[st.k];
+    const e=CNY?.e[st.k] || BAR?.e[st.k];
     if(!e) {panel.textContent=baPhase.missing;return;}
     if (!e.win[st.n]?.obs) st.n=BA_WINS.find(q=>e.win[q].obs);
     if (st.n==null) {panel.textContent=baPhase.missing;return;}
@@ -5136,19 +5205,20 @@ function baTrendViews(e) { /* 视角一在 L（观测截止），视角二在 M�
     const verdict=!baFinite(w.diff)?bt('现金数据缺失','Cash unavailable'):
       gap==='0.00'?bt('与现金持平','In line with cash'):
       bt((w.diff>0?'跑赢':'跑输')+'现金 '+gap+' 个百分点',gap+' pp '+(w.diff>0?'ahead of':'behind')+' cash');
-    const period=st.n?bt('近','')+BAT.win[st.n]:bt('全区间','All');
+    const period=st.n?(st.n===N-1-ytdBase && e.cn && !BAT.win[st.n] && st.n!==5?bt('年初至今','YTD'):bt('近','')+baWindowName(st.n)):bt('全区间','All');
     const title=bt(period+'收益 '+baPct(o.total)+'，'+verdict,period+' return '+baPct(o.total)+' · '+verdict);
-    const hint=bt('分红包含再投资，不等于底层债券票息。价格贡献按前一日净值加权。现金以 SGOV 为基准。',
+    const hint=e.cn?bt('已调整份额折算，分红含再投资，不等于票息。现金为 DR001 隔夜滚存。','Share conversions excluded. Distributions include reinvestment, not coupons. Cash compounds DR001 overnight.'):bt('分红包含再投资，不等于底层债券票息。价格贡献按前一日净值加权。现金以 SGOV 为基准。',
       'Distributions include reinvestment, not bond coupons. Price contribution uses prior NAV weights. Cash proxy: SGOV.');
-    panel.innerHTML='<div class="bv-top"><div class="bv-options">'+BA_WINS.map(q=>baBtn('n',q,BAT.win[q],q===st.n,!e.win[q].obs)).join('')+
+    panel.classList.toggle('cny-panel',!!e.cn);
+    panel.innerHTML='<div class="bv-top"><div class="bv-options">'+baWindows(e).map(q=>baBtn('n',q,baWindowName(q),q===st.n,!e.win[q].obs)).join('')+
       '</div><span class="bv-range">'+D[o.a]+' – '+D[o.b]+'</span></div>'+
       '<h3 class="bv-title">'+title+'</h3><div class="bv-metrics">'+
       ['total','dist','price'].map(key=>'<div>'+baDot(key)+baNames[key]+'<b>'+baPct(o[key])+'</b></div>').join('')+'</div>'+
-      '<div class="bv-caption">'+bt('同期现金收益（SGOV）','Cash return (SGOV) ')+baPct(w.cash)+
+      '<div class="bv-caption">'+(e.cn?bt('同期现金收益（DR001 滚存）','Cash (DR001 accrued) '):bt('同期现金收益（SGOV）','Cash return (SGOV) '))+baPct(w.cash)+
       ' <button type="button" aria-label="'+bt('查看口径','Definitions')+'" class="bv-info" aria-expanded="false">i<span>'+hint+'</span></button></div>'+
       '<section class="ba-card bv-breakdown"></section>'+baTable(e,st.n)+'<section class="ba-card bv-environment"></section>'+
       '<details class="bmeth bv-advanced"><summary>'+bt('高级分析 · 收益驱动与趋势度','Advanced · drivers and trend scores')+'</summary>'+
-      baAdvanced(e,w)+'</details>'+baMethod(o);
+      baAdvanced(e,w)+'</details>'+(e.cn?cnMethod(e):baMethod(o));
     const summary=panel.querySelector('.bv-breakdown'), env=panel.querySelector('.bv-environment');
     baSummaryChart(summary,e,o,st);
     baEnvironment(env,e,st);
@@ -5175,17 +5245,27 @@ function baTrendViews(e) { /* 视角一在 L（观测截止），视角二在 M�
   function renderBA() {
     const box=$('baBox'); if(!box) return;
     if(!BAR) BAR=baCompute(S);
-    if(!BAR) return;
-    const keys=BA_ORDER.filter(k=>BAR.e[k]);
-    if(!keys.length) return;
-    if(!BAR.e[screenState.k]) screenState.k=keys[0];
+    if(!BAR && !CNY) return;
+    if(!BAR && !CNY.by[screenState.k])screenState.k=CNY.order[0];
+    const local=!!CNY?.by[screenState.k], ks=local?CNY.order:BA_ORDER.filter(k=>BAR.e[k]);
+    if(!ks.length) return;
+    if(!ks.includes(screenState.k)) screenState.k=ks[0];
+    const title=k=>(local?CNY.by[k].name:BAT.names[k])+' '+k;
     $('baEyebrow').textContent=BAT.eyebrow;
-    $('baHead').textContent=BAT.names[screenState.k]+' · '+screenState.k;
-    $('baAdvT').textContent=BAT.adv;
-    $('baEtf').innerHTML=keys.map(k=>baBtn('k',k,BAT.names[k]+' '+k,k===screenState.k)).join('');
-    $('baEtf').onclick=ev=>{
-      const b=ev.target.closest('button[data-bv=k]');
-      if(b){screenState.k=b.dataset.value;renderBA();}
+    $('baHead').textContent=title(screenState.k);
+    $('baAdvT').textContent=local?cnAdvTitle():BAT.adv;
+    if(CNY && BAR){
+      $('baMarket').hidden=false;
+      $('baMarket').innerHTML=baBtn('market','TLT',bt('海外债','Global bonds'),!local)+
+        baBtn('market',cnData.wsd.cgb,bt('中债','CNY bonds'),local);
+    }
+    $('baEtf').innerHTML=ks.map(k=>baBtn('k',k,title(k),k===screenState.k)).join('');
+    $('baMarket').onclick=$('baEtf').onclick=ev=>{
+      const b=ev.target.closest('button[data-bv]');
+      if(b){
+        if(b.dataset.bv==='market' && !BA_WINS.includes(screenState.n))screenState.n=252;
+        screenState.k=b.dataset.value;renderBond(cur.R);
+      }
     };
     box.classList.add('ba-panel');
     renderPanel(box,screenState);
@@ -5205,13 +5285,113 @@ function baTrendViews(e) { /* 视角一在 L（观测截止），视角二在 M�
     },true);
   }
 
+    // CNY and USD books share the attribution and trend engines, never a cash series.
+  const cnBook = S.china ? S.china.bonds : {"asOf": "2026-12-18", "checked": "2026-12-21T16:35:49+08:00", "boardChecked": "2026-12-21T15:42:02+08:00", "cash": [100, 100.002739726, 100.0060274873, 100.0093153567, 100.0171243033, 100.0204125375, 100.0237008798, 100.025345105, 100.0265782942, 100.03106309, 100.0325978132, 100.0335570299, 100.0345984751, 100.0587164057, 100.0614029137, 100.0644184629, 100.0659262829, 100.0741508795, 100.0757959341, 100.0802650724, 100.0840215097, 100.0870377405, 100.1080156305, 100.1120748048, 100.1160244319, 100.1204130795, 100.1204130795, 100.1204130795, 100.1204130795, 100.1204130795, 100.1204130795, 100.1667702023, 100.1706945443, 100.1761833494, 100.1804374065, 100.1841427104, 100.19649418, 100.2015726325, 100.2084357539, 100.2139266271, 100.2189235955, 100.2316912118, 100.2353984113, 100.2392430567, 100.2445708412, 100.2506129797, 100.2701145514, 100.2747846663, 100.2790429106, 100.2830265986, 100.294895713, 100.2999516749, 100.3048979738, 100.3095697088, 100.3127301473, 100.3234484938, 100.3268842284, 100.330402541, 100.3342233426, 100.3383466669, 100.3540159429, 100.3589649081, 100.3636391613, 100.3694135076, 100.3743632321, 100.3930081139, 100.3985091006, 100.403900363, 100.4084116615, 100.4119878515, 100.4218914997, 100.4240650146, 100.426953926, 100.4290174936, 100.4301180856, 100.4411791561, 100.4435457154, 100.4435457154, 100.4498750347, 100.4645163541, 100.4672688066, 100.4700213345, 100.4731868283, 100.4767653254, 100.4875011989, 100.4924567469, 100.4994499206, 100.5048190693, 100.5096377935, 100.5243424912, 100.5279228103, 100.531200296, 100.5336791475, 100.5358826254, 100.5358826254, 100.5358826254, 100.5358826254, 100.5629859976, 100.5662921779, 100.5763763596, 100.5799585319, 100.5828243718, 100.5869579125, 100.5894381389, 100.5989459077, 100.6021981476, 100.6053678059, 100.6083997485, 100.611156143, 100.6210794351, 100.623836177, 100.627006517, 100.6303148022, 100.6332923567, 100.6464715033, 100.6495046846, 100.6540545937, 100.6584668262, 100.6683947846, 100.6714286267, 100.6747383723, 100.6785722869, 100.6821580991, 100.6949847302, 100.6984331886, 100.7018817651, 100.7054684074, 100.7097173505, 100.7295565159, 100.7346619866, 100.7346619866, 100.7346619866, 100.7601906338, 100.762123021, 100.7647455968, 100.7677823426, 100.7697148754, 100.7813102946, 100.786363225, 100.7894006222, 100.7927142463, 100.8022412289, 100.8052791047, 100.8080132753, 100.8113275113, 100.8153323449, 100.8262701179, 100.8295849542, 100.8331761449, 100.8370437188, 100.840911441, 100.8544213604, 100.8585107999, 100.8622135507, 100.8656677361, 100.8691220398, 100.8782417139, 100.8828019631, 100.8858422668, 100.8888550221, 100.8917296634, 100.9041683698, 100.9081768916, 100.9116879432, 100.9153926463, 100.9188486529, 100.9301294447, 100.934802648, 100.9397802547, 100.9442050122, 100.9490448028, 100.9623202936, 100.9672992574, 100.9714485984, 100.9761513782, 100.9806053948, 100.993885036, 100.9988655564, 101.0032375621, 101.0072223473, 101.0137255521, 101.0308845944, 101.0344829547, 101.0391886703, 101.0440606969, 101.0590096813, 101.0633012283, 101.067039186, 101.0712480051, 101.074847803, 101.0902167182, 101.0954789487, 101.1003259922, 101.1046192937, 101.1096052749, 101.1253949941, 101.130104944, 101.1349536477, 101.1396521283, 101.1396521283, 101.1396521283, 101.1396521283, 101.1396521283, 101.1396521283, 101.1396521283, 101.2067091031, 101.2115614796, 101.2152494625, 101.2198249464, 101.2245392944, 101.2386829971, 101.2433982235, 101.248252359, 101.2533286412, 101.2584883999, 101.2726368462, 101.2781860318, 101.2822094118, 101.2862607002, 101.2904231492, 101.3037435337, 101.3077679289, 101.3150953949, 101.3186761202, 101.3214519743, 101.3351928288, 101.3396626825, 101.3441049691, 101.3481309678, 101.3517406272, 101.3659854061, 101.3701511315, 101.374094847, 101.3785941904, 101.3825382343, 101.3982872478, 101.4032877113, 101.40842733, 101.4185962106, 101.4326003126, 101.4362407703, 101.440965198, 101.4443002434, 101.4484691872, 101.4618937381, 101.4666193606, 101.4713452031, 101.4757932621, 101.4805473335, 101.4938927205, 101.4980637024, 101.5020958173, 101.5076575759, 101.5122462783, 101.5240105742, 101.5279046459, 101.5312425496, 101.534580563, 101.5383359516, 101.5545824828, 101.5576430318, 101.5608427932, 101.5644600287, 101.5811555563, 101.5856084289, 101.58978318, 101.5942364307, 101.6075967687, 101.6123291773, 101.6167834164, 101.6212100105, 101.625803846, 101.6457120874, 101.6505855119, 101.6549021806, 101.6592190326, 101.673674138, 101.678576759, 101.6824489021, 101.6882991252, 101.6928959935, 101.7075230539, 101.7120929261, 101.7166072711, 101.7200907165, 101.7241316516, 101.7366729829, 101.7408539421, 101.7475437517, 101.7522548023, 101.7522548023, 101.7522548023, 101.7522548023, 101.7522548023, 101.7522548023, 101.7522548023, 101.8025753364, 101.8074562818, 101.8122537839, 101.817414131, 101.8311385605, 101.8361045722, 101.8405686206, 101.8439447052, 101.8484928047, 101.86272369, 101.8669098293, 101.8712356844, 101.8762594713, 101.8810881269, 101.8961609455, 101.9005438762, 101.9049828314, 101.9098966059, 101.9146430943, 101.9272079133, 101.9320669089, 101.9369819894, 101.9418973069, 101.9467849321, 101.9616160945, 101.9669236855, 101.9713934685, 101.9753047, 101.9920124233, 101.9957847306, 102.0001160585, 102.0001160585, 102.0001160585, 102.0245681411, 102.0289006912, 102.0330936598, 102.037845886, 102.0428778894, 102.0573036771, 102.06233664, 102.0671461528, 102.0720397831, 102.0763743492, 102.0910565674, 102.0952520903, 102.1001470682, 102.1047345816, 102.1099097531, 102.1232539797, 102.1278705103, 102.1278705103, 102.1278705103, 102.1278705103, 102.1597679822, 102.1636864391, 102.1683047975, 102.1722235818, 102.1768423261, 102.192042881, 102.1961025649, 102.2004423994, 102.20520242, 102.2101586723, 102.2246081084, 102.229425268, 102.2336264773, 102.2382479974, 102.2424495692, 102.2621424623, 102.266176914, 102.2705197242, 102.2750868735, 102.2906382908, 102.2962432573, 102.3004472125, 102.305492166, 102.3102570794, 102.3102570794, 102.3296539829, 102.334391986, 102.338597509, 102.3432237744, 102.3583649636, 102.3631323395, 102.373509139, 102.378838171, 102.3931431593, 102.3984732134, 102.4032424573, 102.4074508098, 102.4119399035, 102.4250710783, 102.4289997111, 102.4334897495, 102.4424704159, 102.4573736903, 102.4621456776, 102.4669178871, 102.4708481251, 102.4753399979, 102.4895742437, 102.4950497141, 102.5001042645, 102.5054398864, 102.5109442881, 102.5265315687, 102.5312786875, 102.5361945707, 102.5412230581, 102.5457180158, 102.5599620375, 102.5644578166, 102.5690661923, 102.5735623705, 102.5780587458, 102.5912112202, 102.5954272974, 102.5999527395, 102.6045908196, 102.609650772, 102.6248313779, 102.6305108891, 102.6351503506, 102.6404367638, 102.6452172773, 102.6608249747, 102.6661689628, 102.6713725906, 102.6761545449, 102.6810773742, 102.6964373382, 102.7006577397, 102.704596943, 102.7088176799, 102.7130104508, 102.7312179672, 102.7354116526, 102.7397462425, 102.7440810154, 102.7588592736, 102.7637860682, 102.7684034, 102.7730490949, 102.7778357849, 102.7778357849, 102.7778357849, 102.8013479747, 102.8069809253, 102.8119100271, 102.827543071, 102.8326140183, 102.8368400161, 102.8414324559, 102.8455742889, 102.8569859211, 102.8569859211, 102.8569859211, 102.8569859211, 102.8569859211, 102.8569859211, 102.8874203169, 102.8916203788, 102.8952850118, 102.8993726327, 102.9112131085, 102.9148784394, 102.9188822511, 102.9233937637, 102.9274261049, 102.9409617664, 102.9444871418, 102.9487741451, 102.9527228652, 102.9566153243, 102.9693086057, 102.9729760057, 102.9766435363, 102.9803111976, 102.9836968517, 102.9968166925, 103.0002028892, 103.0038713896, 103.0076246814, 103.0121400841, 103.025009546, 103.0295257108, 103.0337598009, 103.0385586335, 103.0425107974, 103.0553840536, 103.0595345033, 103.0634874717, 103.0675817746, 103.0717044779, 103.0869534424, 103.0911051636, 103.0944379719, 103.1016970779, 103.1127134236, 103.1163576811, 103.1202280759, 103.1241551202, 103.1283930992, 103.1411075586, 103.1453462343, 103.1491611992, 103.1532589056, 103.1572154689, 103.1686616805, 103.1727601616, 103.1767174729, 103.1803357249, 103.1847173556, 103.1931982913, 103.1968736655, 103.2041965324, 103.208013674, 103.2215862347, 103.2254040194, 103.2353023458, 103.2395166088, 103.2513962244, 103.2557808727, 103.2597413684, 103.2681720612, 103.2830257024, 103.2882605955, 103.2925053186, 103.2977406921, 103.3034008423, 103.3203827466, 103.3251949289, 103.3304319593, 103.3346784154, 103.3474183073, 103.3474183073, 103.3474183073, 103.3474183073, 103.3474183073, 103.3474183073, 103.3474183073, 103.3907392799, 103.3955547389, 103.3998038713, 103.4151013766, 103.4193513122, 103.4236014226, 103.4284184122, 103.4338023573, 103.4543198773, 103.4589965794, 103.4639569423, 103.4694731302, 103.4822296406, 103.4870493609, 103.4921528318, 103.4966894742, 103.5019351968, 103.5155464102, 103.5192899861, 103.5231187818, 103.5276567815, 103.5316277053, 103.5456682959, 103.5500654407, 103.5548315807, 103.5596546825, 103.5647049889, 103.5796012821, 103.584964719, 103.5900162597, 103.5942733837, 103.5988145025, 103.6137157019, 103.6186834828, 103.6229417848, 103.6269447533, 103.6314589133, 103.6459389254, 103.6501983475, 103.6544579447, 103.6588597094, 103.6588597094, 103.6781714969, 103.6832843931, 103.6879714456, 103.6918064802, 103.6960677873, 103.7095340712, 103.7137961068, 103.7186266124, 103.723031102, 103.741389278, 103.7459368458, 103.7502003774, 103.7546062079, 103.7588700958, 103.7731120667, 103.7772345602, 103.7814993781, 103.7814993781, 103.7814993781, 103.7814993781, 103.8118661291, 103.8165589943, 103.8211098572, 103.8255186988, 103.837892425, 103.8417330046, 103.8460004731, 103.8498413525, 103.8536823741, 103.8663155343, 103.8706693826, 103.8746534631, 103.8786376964, 103.8828497617, 103.8993292008, 103.9034567084, 103.907299713, 103.911228263, 103.911228263, 103.9294483139, 103.9334631228, 103.9375065616, 103.9414932057, 103.9533681653, 103.9571560552, 103.9610580087, 103.9650170737, 103.9689478058, 103.9813386256, 103.9852699749, 103.9892014727, 103.9970649144, 104.0086043148, 104.0124512084, 104.0164122305, 104.0204588964, 104.0245342185, 104.0355636691, 104.040979219, 104.0446562837, 104.0485900269, 104.0634137836, 104.0673767465, 104.0710832558, 104.0749324603, 104.0786392387, 104.0901876904, 104.0944368515, 104.0981443246, 104.1022512103, 104.1062156522, 104.1181949976, 104.1217606892, 104.1254691354, 104.1294344615, 104.1341416825, 104.1474080869, 104.151402782, 104.155112284, 104.1589645964, 104.1623890007, 104.173090616, 104.1769150528, 104.1807681715, 104.1844787194, 104.188046681, 104.1990934685, 104.202804669, 104.2065160018, 104.210313116, 104.2140818177, 104.2261592305, 104.2302997217, 104.2344403775, 104.2385811977, 104.2426365069, 104.2550599444, 104.2588588274, 104.2622865159, 104.2661427922, 104.2699992112, 104.2846259569, 104.2883116327, 104.2920260109, 104.2957405214, 104.3068844499, 104.3105994896, 104.3143146616, 104.3181728623, 104.3220026253, 104.3340925451, 104.3382373241, 104.3424108536, 104.3465559631, 104.3507012372, 104.3634806245, 104.3674836073, 104.3714867437, 104.375318464, 104.3790359411, 104.3897598146, 104.3934778061, 104.3934778061, 104.3934778061, 104.3934778061, 104.3934778061, 104.3934778061, 104.3934778061, 104.4282279638, 104.4319473253, 104.4434491453, 104.4471118196, 104.4508318538, 104.4545234037, 104.4582437018, 104.469834274, 104.4735551175, 104.4772760934, 104.4809972019, 104.4838596949, 104.4957107409, 104.499432506, 104.5031544036, 104.5069909577, 104.5107417566, 104.522338154, 104.5260608674, 104.5297550761, 104.5336212451, 104.5372011637, 104.5488004969, 104.5529538055, 104.5569640557, 104.5609458141, 104.5646699026, 104.5767020016, 104.5809996743, 104.5851542619, 104.5891657473, 104.5928908409, 104.6040665196, 104.6077921439, 104.6114892412, 104.6188265044, 104.6298329783, 104.6335021888, 104.6371715281, 104.640840996, 104.6448546173, 104.6561218578, 104.659562607, 104.6632328602, 104.6668172175, 104.6704016975, 104.6815856583, 104.6857442418, 104.6895014562, 104.6930867131, 104.6966720928, 104.7069983399, 104.711157933, 104.7148873715, 104.7214859476, 104.7309539175, 104.7348275282, 104.7383569484, 104.7383569484, 104.7574394161, 104.7610269997, 104.7650452309, 104.7687765886, 104.7725080793, 104.7835307212, 104.7874923999, 104.791281975, 104.7957320158, 104.7996080223, 104.8145973554, 104.8184530968, 104.8223480356, 104.8264309379, 104.8386361808, 104.8427576317, 104.8466870808, 104.8506031764, 104.8543861287, 104.8657638351, 104.8696838035, 104.8734783622, 104.8772719088, 104.8809219252, 104.891885286, 104.8957378357, 104.8995985736, 104.903502563, 104.9072813884, 104.9072813884, 104.9072813884, 104.9072813884, 104.9072813884, 104.9072813884, 104.9468012547, 104.9508300617, 104.9547526349, 104.9586604023, 104.9698208148, 104.9735338706, 104.9771219523, 104.9807852224, 104.9844621385, 104.9957590418, 104.9995929692, 105.0033729545, 105.007285409, 105.0110875358, 105.0227006113, 105.0264820039, 105.0302370604, 105.0339919633, 105.0377593743, 105.0490481996, 105.0528233458, 105.0565891297, 105.0603985104, 105.0641588092, 105.075404704, 105.0790452069, 105.0826553199, 105.0862805276, 105.0898859947, 105.103885695, 105.107362186, 105.1108367762, 105.1143353832, 105.1250337187, 105.1285777284, 105.1320685732, 105.1355825766, 105.1390529149, 105.1495074815, 105.1530039187, 105.1565102672, 105.1599936846, 105.163462812, 105.1741125574, 105.1777063424, 105.181268841, 105.1848461568, 105.1848461568, 105.1848461568, 105.1848461568, 105.2074934628, 105.2111814899, 105.2147376278, 105.2251262139, 105.2286023908, 105.2322003441, 105.2358137007, 105.2394326595, 105.250289044, 105.2539082122, 105.2575341372, 105.261227379, 105.2649709296, 105.2801909282, 105.2839562093, 105.2877164331, 105.2914626565, 105.3030530831, 105.3068803442, 105.3106177286, 105.3143892913, 105.3181494478, 105.3299124752, 105.3338858658, 105.337849883, 105.3418850441, 105.3459310383, 105.3581093166, 105.3622685083, 105.3663008522, 105.3704254377, 105.3869163424, 105.3910893755, 105.3951620914, 105.399217062, 105.4032363818, 105.4149664625, 105.418796347, 105.4227401653, 105.4268198809, 105.4424330148, 105.4463375626, 105.4502656553, 105.4541895608, 105.4580980109, 105.4698784028, 105.4738533169, 105.4778555439, 105.4819073385, 105.485949174, 105.4981401707, 105.5021858076, 105.5060951694, 105.5100058323, 105.5139547972, 105.5260432274, 105.5301457331, 105.5342614088, 105.5383691492, 105.5423744026, 105.5544253176, 105.5584060208, 105.5623085006, 105.566214306, 105.5701014565, 105.5817754851, 105.5856860605, 105.5895901274, 105.5935258709, 105.5974776724, 105.6091582, 105.6130732617, 105.6169745797, 105.6209443311, 105.6249784725, 105.6371916138, 105.6412642893, 105.6453067319, 105.6493244374, 105.653192071, 105.6647207157, 105.6688011109, 105.6726911703, 105.6765593698, 105.6804349491, 105.6960980953, 105.6999972678, 105.7039944652, 105.7079060922, 105.7201731327, 105.724262331, 105.7283409703, 105.7325506963, 105.7367385743, 105.7489385661, 105.7528985017, 105.7568220791, 105.7607950587, 105.7607950587, 105.7764314301, 105.7803008189, 105.78404776, 105.78404776, 105.78404776, 105.78404776, 105.78404776, 105.78404776, 105.8157308068, 105.8195758316, 105.8308043033, 105.8345814482, 105.8382366557, 105.8418893797, 105.8455257011, 105.8564611388, 105.8600959307, 105.8637114155, 105.8673682091, 105.8710347006, 105.8822138117, 105.8859312927, 105.889630628, 105.8933451783, 105.8970607291, 105.9082469403, 105.9120004446, 105.9156316303, 105.9192774495, 105.922990428, 105.9343064858, 105.9381056093, 105.94187004, 105.9457338706, 105.9495789751, 105.9607341596, 105.9645539715, 105.9683051167, 105.9719704587, 105.9755618924, 105.9866562271, 105.9903538547, 105.9940423191, 106.0014446076, 106.0126357464, 106.0164484255, 106.0200515325, 106.0236370435, 106.027243009, 106.0379044114, 106.0414353284, 106.0450305688, 106.0486314513, 106.0522437873, 106.0630724478, 106.0666486621, 106.0702334242, 106.0739092664, 106.0776375463], "dist": {"cgb5": {"2025-09-23": 0.0102383212195, "2025-12-26": 0.0046444455567, "2026-03-25": 0.0040573114406, "2026-06-25": 0.0057557693463, "2026-09-18": 0.004390491418}, "cgb": {"2025-09-23": 0.010012412465, "2025-12-26": 0.0061607978797, "2026-03-25": 0.0049761865208, "2026-06-25": 0.00934358982, "2026-09-18": 0.0093799498548}, "cgb30": {"2024-04-24": 0.0128147880908, "2024-08-21": 0.012818020316, "2024-10-28": 0.012914306715, "2025-04-21": 0.0119537554915, "2025-12-01": 0.0126964752307}, "cdb": {"2026-05-28": 0.0050379090489, "2026-11-27": 0.0046074243776}, "local": {"2022-12-16": 0.0088190001163, "2023-03-24": 0.0068426339676, "2023-06-21": 0.007739333743, "2023-09-26": 0.0068115638081, "2023-12-22": 0.0058256393105, "2024-03-28": 0.0066892658054, "2024-06-27": 0.0056924897529, "2024-09-26": 0.0037391865784, "2024-12-26": 0.00646505014, "2025-03-14": 0.004691295872, "2025-06-20": 0.0055875725063, "2025-09-18": 0.0056211307336, "2025-12-30": 0.0047197278434, "2026-12-17": 0.0167128707259}, "corp": {"2023-07-05": 0.0237755075348, "2024-06-12": 0.0099215516776, "2024-12-24": 0.0098851501108}, "lgfv": {"2022-12-16": 0.007758404354, "2023-03-27": 0.0053830670317, "2023-06-21": 0.0044647929243, "2024-04-11": 0.0063545108004, "2024-09-26": 0.0096823831564, "2025-03-14": 0.0145659620588, "2025-09-18": 0.0145644572144, "2026-12-17": 0.0178544330258}, "convert": {}}, "shifts": [[127.56, 125.57, 124.46, 127.83, 123.06, 125.56, 125.56, 122.29, 119.27, 121.46, 122.63, 114.83, 108.47, 105.76, 102.73, 100.83, 105.36, 106.26, 107.54, 109.06, 105.34, 104.56, 107.17, 109.22, 112.81, 110.26, 110.26, 110.26, 110.26, 110.26, 110.26, 111.56, 110.55, 109.76, 109.73, 108.77, 111.27, 112.27, 112.77, 110.36, 111.26, 112.06, 112.35, 111.32, 113.18, 115.56, 121.86, 118.56, 118.81, 122.89, 126.26, 128.13, 125.53, 128.2, 126.32, 124.37, 122.87, 123.8, 121.56, 121.16, 122.27, 121.86, 121.69, 121.29, 120.56, 118.82, 119.13, 120.29, 122.9, 124.13, 122.87, 123.39, 122.77, 122.34, 121.84, 119.03, 118.87, 118.87, 117.79, 118.3, 116.44, 116.36, 116.7, 116.86, 116.56, 116.0, 114.46, 113.99, 114.12, 113.28, 112.29, 112.2, 111.19, 109.29, 109.29, 109.29, 109.29, 108.67, 107.56, 108.09, 107.23, 104.78, 99.56, 99.36, 100.67, 101.97, 102.56, 103.16, 101.12, 97.36, 93.88, 93.92, 93.89, 92.82, 93.29, 93.07, 91.89, 91.99, 90.56, 86.84, 85.09, 84.43, 81.86, 81.16, 80.46, 79.26, 80.24, 87.06, 86.76, 85.87, 85.87, 85.87, 87.03, 88.09, 90.15, 88.26, 83.36, 79.76, 76.89, 76.89, 77.86, 77.12, 77.72, 78.27, 78.39, 79.4, 76.85, 69.63, 71.37, 70.4, 70.03, 69.33, 75.66, 74.63, 73.38, 77.06, 76.29, 74.71, 71.57, 69.82, 70.25, 70.5, 71.05, 74.29, 76.74, 78.3, 77.61, 75.26, 78.31, 80.06, 80.29, 79.04, 85.36, 86.21, 83.95, 84.91, 91.38, 94.86, 90.16, 85.86, 89.82, 93.52, 98.06, 105.32, 106.05, 107.55, 107.83, 105.39, 105.46, 106.89, 112.06, 114.87, 115.1, 114.49, 114.26, 118.07, 121.52, 117.58, 107.99, 107.99, 107.99, 107.99, 107.99, 107.99, 107.99, 110.19, 114.43, 122.06, 116.73, 112.08, 116.36, 117.86, 120.54, 123.85, 127.13, 125.35, 128.26, 122.74, 124.63, 124.19, 118.78, 116.58, 119.83, 117.8, 117.06, 118.3, 119.89, 120.59, 119.36, 119.09, 117.06, 112.77, 111.54, 109.44, 109.12, 109.39, 113.06, 126.3, 128.7, 133.78, 132.18, 130.95, 128.96, 130.15, 131.29, 134.21, 134.48, 133.7, 133.32, 133.58, 133.97, 130.57, 127.08, 125.32, 124.07, 125.57, 125.82, 124.86, 123.11, 113.31, 111.89, 107.23, 106.9, 104.37, 107.37, 110.47, 108.06, 106.06, 106.96, 105.26, 105.32, 105.22, 106.22, 107.22, 105.73, 104.22, 102.22, 103.94, 103.72, 98.72, 96.48, 94.4, 83.37, 84.81, 83.68, 83.83, 82.84, 86.3, 87.5, 87.7, 87.7, 87.7, 87.7, 87.7, 87.7, 87.7, 85.92, 78.8, 76.44, 71.32, 72.0, 71.72, 73.6, 72.66, 74.27, 71.84, 71.7, 72.03, 71.59, 71.78, 70.68, 72.01, 77.04, 80.93, 79.37, 76.39, 72.58, 72.42, 73.28, 72.28, 71.32, 73.64, 72.99, 68.75, 69.55, 68.59, 67.87, 67.87, 67.87, 67.13, 65.05, 65.06, 64.76, 64.34, 65.83, 67.76, 68.62, 64.65, 64.13, 63.94, 64.81, 63.13, 59.52, 59.13, 72.89, 64.62, 64.62, 64.62, 64.62, 65.09, 65.42, 66.09, 67.52, 65.86, 61.84, 57.73, 56.54, 57.75, 56.66, 56.04, 56.54, 56.35, 55.33, 58.16, 60.73, 60.78, 60.68, 59.87, 59.46, 59.82, 58.43, 57.15, 55.86, 55.86, 54.96, 54.96, 55.48, 55.01, 55.46, 55.55, 54.96, 55.85, 54.43, 51.46, 49.71, 48.34, 49.46, 50.71, 49.6, 46.95, 48.46, 51.71, 52.1, 50.46, 50.34, 49.54, 49.34, 48.23, 48.1, 47.76, 47.88, 45.84, 42.36, 41.36, 42.11, 41.37, 41.91, 38.31, 37.31, 36.32, 34.32, 34.32, 36.33, 35.84, 37.46, 41.9, 43.16, 48.31, 47.39, 47.09, 48.42, 49.22, 50.37, 50.18, 47.24, 45.42, 45.04, 45.73, 45.29, 44.69, 44.18, 40.81, 41.07, 40.06, 38.81, 36.83, 31.58, 26.21, 28.04, 28.12, 28.12, 28.12, 29.91, 34.83, 35.17, 34.56, 36.56, 35.1, 35.6, 36.03, 38.56, 38.56, 38.56, 38.56, 38.56, 38.56, 32.38, 34.6, 34.15, 38.1, 39.85, 40.09, 39.93, 37.85, 38.77, 38.77, 39.6, 38.3, 36.18, 36.33, 35.75, 38.81, 39.48, 37.96, 35.91, 35.71, 36.0, 36.33, 35.59, 36.03, 35.63, 35.43, 35.36, 34.34, 34.16, 32.56, 31.09, 30.35, 29.86, 30.35, 31.35, 33.84, 33.62, 32.58, 29.79, 30.31, 29.72, 29.66, 29.6, 30.16, 25.63, 24.18, 16.17, 12.73, 7.33, 6.13, 3.12, -1.41, -16.14, -7.79, -16.62, -0.59, -2.37, 5.5, 4.65, 0.8, -2.76, 0.99, 1.8, 6.22, 13.81, 19.92, 17.96, 16.07, 17.72, 19.98, 24.31, 23.81, 26.31, 29.31, 23.37, 23.37, 23.37, 23.37, 23.37, 23.37, 23.37, 23.66, 16.11, 17.19, 20.32, 22.13, 21.98, 23.52, 33.32, 41.21, 41.11, 42.75, 43.14, 43.53, 43.83, 41.02, 43.68, 42.05, 38.58, 39.28, 39.78, 42.28, 50.78, 50.28, 52.53, 51.04, 53.1, 52.4, 52.6, 54.1, 54.03, 51.45, 50.6, 49.35, 49.6, 48.05, 47.85, 47.64, 49.43, 49.7, 49.23, 43.67, 43.67, 38.77, 42.9, 38.8, 36.84, 35.59, 36.59, 37.3, 36.84, 38.31, 40.06, 39.61, 40.38, 40.69, 40.63, 40.32, 40.82, 41.31, 41.31, 41.31, 41.31, 41.55, 40.05, 36.8, 37.1, 37.5, 36.88, 37.37, 39.09, 40.16, 39.89, 39.35, 40.19, 40.27, 40.26, 41.87, 41.8, 42.84, 41.34, 41.34, 41.58, 40.58, 38.83, 36.83, 36.33, 36.08, 35.88, 35.83, 35.33, 35.23, 32.39, 31.33, 30.83, 30.83, 31.58, 31.83, 31.58, 29.83, 29.55, 29.08, 28.93, 29.03, 29.33, 30.83, 31.33, 32.33, 32.34, 33.12, 31.83, 30.73, 30.64, 30.04, 30.55, 31.21, 32.71, 35.22, 34.12, 32.58, 36.31, 35.42, 33.38, 32.63, 32.15, 32.28, 31.88, 31.45, 30.64, 31.37, 31.98, 31.45, 31.96, 31.96, 33.96, 34.46, 34.06, 33.66, 33.29, 31.38, 31.14, 31.53, 32.13, 32.23, 31.77, 32.1, 32.5, 35.08, 35.65, 35.31, 36.81, 35.31, 35.31, 35.31, 35.46, 34.81, 34.06, 34.31, 33.56, 33.81, 34.31, 34.56, 34.26, 34.46, 32.31, 32.31, 32.31, 32.31, 32.31, 32.31, 32.31, 30.34, 32.77, 32.72, 35.72, 36.97, 36.97, 42.31, 39.75, 42.56, 43.18, 42.95, 42.95, 41.47, 39.42, 34.42, 33.49, 33.62, 34.07, 34.73, 35.57, 35.46, 35.42, 35.26, 35.75, 36.29, 36.21, 36.21, 36.15, 36.05, 35.67, 35.63, 35.71, 35.64, 35.8, 36.18, 35.49, 35.48, 36.12, 36.47, 36.97, 35.4, 35.47, 35.45, 34.5, 34.32, 34.1, 33.85, 33.53, 33.28, 32.78, 31.03, 30.78, 29.53, 29.03, 24.03, 28.05, 28.53, 29.03, 29.03, 28.75, 31.26, 31.24, 29.67, 26.74, 21.18, 20.93, 22.43, 21.33, 19.97, 22.65, 23.69, 23.85, 23.44, 24.44, 25.54, 25.85, 25.34, 25.39, 25.8, 26.04, 26.04, 26.59, 27.35, 26.88, 26.84, 26.82, 26.97, 26.95, 26.96, 26.96, 26.96, 26.96, 26.96, 26.24, 27.56, 28.0, 27.28, 26.49, 25.49, 24.49, 24.49, 23.89, 23.99, 23.49, 22.99, 21.74, 22.99, 22.99, 22.24, 21.74, 20.54, 20.99, 20.99, 21.49, 21.99, 20.99, 20.24, 17.55, 15.93, 17.93, 19.33, 18.98, 17.48, 16.94, 15.84, 16.16, 15.32, 14.66, 12.67, 9.88, 11.44, 10.94, 10.82, 10.19, 10.38, 10.13, 10.73, 10.07, 10.3, 11.72, 11.72, 11.72, 11.72, 12.76, 13.38, 13.95, 13.99, 14.53, 16.76, 15.78, 15.87, 15.47, 14.63, 13.05, 12.91, 12.49, 12.78, 12.03, 10.63, 11.09, 10.59, 10.94, 10.69, 11.33, 13.19, 13.06, 13.21, 14.08, 14.98, 15.23, 15.93, 15.43, 14.23, 12.48, 11.98, 11.96, 11.73, 11.09, 8.84, 5.77, 7.49, 8.45, 8.38, 8.68, 6.79, 6.29, 6.28, 6.34, 5.84, 7.04, 7.18, 7.33, 9.56, 9.66, 9.5, 9.11, 9.01, 9.01, 9.18, 9.9, 10.45, 10.93, 10.04, 11.16, 11.56, 11.82, 11.86, 15.67, 15.99, 16.82, 16.76, 16.18, 16.08, 15.86, 15.29, 15.14, 15.16, 15.29, 15.64, 15.5, 15.59, 17.0, 16.9, 17.63, 17.83, 17.63, 17.53, 18.68, 18.88, 18.76, 18.33, 18.23, 18.38, 18.38, 18.34, 18.33, 18.29, 18.14, 18.43, 18.78, 18.58, 18.58, 17.58, 17.36, 17.5, 17.5, 17.5, 17.5, 17.5, 17.5, 17.33, 17.38, 17.03, 15.18, 14.38, 13.53, 13.25, 13.56, 12.94, 13.21, 13.24, 13.2, 13.2, 13.31, 12.3, 11.74, 11.8, 12.85, 12.06, 12.17, 12.31, 12.16, 11.99, 12.88, 13.36, 13.19, 12.95, 12.48, 12.48, 12.86, 12.82, 12.67, 13.04, 13.13, 13.44, 13.23, 13.19, 12.39, 11.99, 11.67, 11.15, 10.43, 10.07, 9.89, 7.83, 6.56, 5.85, 3.65, 1.35, -0.4, 0.0], [148.14, 143.22, 141.24, 143.64, 140.21, 140.67, 140.47, 138.44, 136.21, 139.67, 138.15, 134.74, 132.71, 130.12, 129.27, 131.34, 133.64, 135.62, 139.85, 141.64, 140.44, 141.44, 144.61, 144.0, 144.84, 144.44, 144.44, 144.44, 144.44, 144.44, 144.44, 144.22, 143.55, 144.44, 143.44, 140.37, 143.65, 144.25, 145.63, 144.64, 143.75, 144.82, 143.35, 142.84, 144.04, 143.84, 146.74, 146.08, 146.57, 146.94, 147.27, 147.47, 147.05, 148.0, 146.44, 145.64, 145.44, 144.08, 144.37, 143.07, 143.58, 142.84, 143.47, 142.51, 143.21, 141.17, 141.68, 142.37, 143.64, 143.67, 143.46, 143.74, 142.98, 142.24, 140.94, 142.44, 142.24, 142.24, 141.9, 141.06, 139.85, 139.42, 139.72, 140.13, 141.04, 140.35, 139.8, 139.54, 139.51, 139.44, 139.31, 138.82, 135.54, 134.44, 134.44, 134.44, 134.44, 133.94, 131.41, 133.0, 131.8, 129.54, 126.18, 126.94, 127.05, 129.47, 127.21, 127.94, 127.02, 124.37, 121.14, 121.5, 122.98, 123.28, 119.11, 117.54, 114.25, 115.85, 115.9, 114.14, 112.41, 114.11, 113.46, 113.94, 112.31, 112.81, 115.11, 119.25, 120.95, 118.72, 118.72, 118.72, 118.11, 120.21, 119.67, 116.85, 112.6, 113.61, 114.87, 114.62, 114.87, 115.14, 114.95, 115.74, 116.45, 116.08, 114.25, 112.8, 112.71, 112.44, 111.33, 111.34, 117.23, 116.04, 113.6, 115.08, 116.42, 115.85, 114.7, 113.85, 114.13, 115.33, 115.73, 115.84, 116.92, 116.17, 115.34, 113.1, 112.09, 112.24, 110.77, 110.07, 110.44, 111.44, 110.53, 112.44, 115.08, 117.44, 115.14, 112.19, 115.09, 116.96, 121.61, 124.37, 124.27, 125.44, 124.94, 122.54, 123.44, 125.48, 128.57, 130.18, 129.55, 127.57, 129.37, 131.5, 131.68, 132.21, 127.17, 127.17, 127.17, 127.17, 127.17, 127.17, 127.17, 128.78, 133.44, 139.44, 138.44, 136.37, 136.96, 139.95, 140.77, 145.61, 141.55, 138.2, 141.17, 135.21, 136.34, 136.14, 134.44, 131.82, 134.72, 132.27, 132.47, 133.25, 134.98, 133.42, 134.11, 134.74, 133.88, 133.78, 132.2, 130.2, 129.69, 130.82, 133.82, 135.94, 138.69, 141.63, 139.33, 139.19, 137.82, 138.17, 139.32, 139.44, 141.68, 139.07, 138.32, 136.82, 137.32, 133.89, 131.94, 128.94, 129.34, 130.82, 133.37, 129.84, 128.54, 120.57, 118.14, 118.68, 120.58, 123.14, 123.94, 124.05, 121.14, 121.0, 120.52, 120.64, 119.92, 120.31, 122.27, 121.44, 121.19, 119.66, 118.95, 120.32, 118.44, 114.44, 114.52, 111.85, 109.67, 109.3, 111.44, 111.01, 109.53, 113.86, 111.45, 109.83, 109.83, 109.83, 109.83, 109.83, 109.83, 109.83, 108.67, 106.73, 106.8, 102.53, 102.77, 102.75, 101.69, 100.19, 105.31, 102.94, 101.94, 98.19, 97.94, 99.69, 101.69, 105.19, 105.69, 106.24, 103.92, 98.94, 97.44, 98.44, 99.22, 97.76, 98.37, 98.14, 96.62, 95.67, 96.37, 96.62, 94.97, 94.97, 94.97, 92.7, 91.01, 92.77, 92.31, 90.08, 91.44, 93.04, 92.26, 90.55, 90.48, 88.5, 87.94, 88.81, 85.82, 90.62, 97.11, 89.66, 89.66, 89.66, 89.66, 89.55, 86.86, 87.94, 90.87, 90.53, 86.34, 85.61, 85.34, 86.15, 85.64, 83.74, 85.34, 84.39, 83.91, 84.96, 84.59, 83.6, 83.39, 83.37, 82.63, 82.94, 80.66, 80.13, 79.66, 79.66, 79.76, 80.17, 80.95, 80.43, 81.52, 81.03, 78.45, 79.92, 79.13, 76.54, 74.54, 71.66, 70.47, 73.04, 70.34, 69.05, 72.7, 77.32, 78.27, 74.41, 73.89, 72.53, 72.52, 72.23, 72.19, 72.64, 71.22, 67.23, 65.26, 64.58, 64.44, 64.19, 64.93, 63.43, 61.29, 59.56, 58.08, 57.52, 59.22, 58.7, 59.94, 63.56, 64.64, 69.18, 67.11, 68.54, 69.17, 67.69, 68.3, 67.34, 63.87, 59.89, 58.43, 60.05, 57.89, 58.39, 57.19, 48.33, 47.81, 45.7, 46.64, 44.27, 39.37, 36.6, 37.02, 36.97, 36.45, 36.45, 36.24, 40.74, 40.58, 40.32, 42.37, 40.52, 41.67, 42.56, 45.69, 45.69, 45.69, 45.69, 45.69, 45.69, 53.55, 58.66, 58.04, 54.04, 56.59, 56.13, 55.04, 50.88, 52.08, 54.02, 57.66, 59.45, 58.92, 56.86, 54.48, 52.59, 51.42, 49.34, 46.79, 45.66, 45.15, 43.38, 40.55, 40.25, 40.84, 40.75, 40.35, 39.25, 38.33, 38.5, 36.19, 36.0, 35.02, 35.39, 35.51, 35.65, 35.74, 32.12, 28.86, 28.69, 28.7, 28.95, 29.04, 29.04, 24.6, 24.16, 21.15, 15.72, 11.96, 12.14, 10.63, 8.28, 2.16, -0.32, -0.32, 4.61, 5.28, 7.5, 9.34, 7.41, 1.78, 2.41, 6.15, 9.27, 16.81, 20.96, 17.68, 16.76, 18.77, 18.22, 18.95, 17.96, 22.66, 24.72, 21.51, 21.51, 21.51, 21.51, 21.51, 21.51, 21.51, 21.35, 19.34, 19.9, 21.77, 21.61, 21.36, 22.1, 26.52, 32.58, 33.03, 37.04, 39.26, 42.08, 42.75, 40.85, 44.19, 42.73, 39.01, 40.33, 40.84, 44.35, 50.87, 51.69, 57.92, 54.96, 52.84, 52.16, 58.83, 57.4, 56.7, 52.51, 54.32, 54.54, 54.06, 52.08, 50.59, 49.37, 51.7, 53.29, 50.62, 43.29, 43.29, 37.32, 41.33, 37.56, 34.33, 33.82, 36.44, 36.99, 36.65, 38.37, 40.11, 39.64, 40.6, 42.62, 42.57, 42.49, 40.46, 38.92, 38.92, 38.92, 38.92, 39.85, 39.08, 35.64, 37.18, 37.27, 35.8, 38.02, 40.71, 41.67, 40.64, 41.17, 40.6, 40.26, 40.17, 40.58, 40.69, 42.26, 38.47, 38.47, 39.46, 37.71, 35.72, 34.24, 34.23, 35.73, 34.53, 34.79, 33.27, 31.27, 28.73, 29.52, 30.64, 30.94, 31.97, 32.02, 31.02, 30.56, 30.4, 30.53, 29.79, 28.54, 28.75, 29.57, 30.23, 31.46, 32.12, 33.33, 31.96, 31.77, 31.8, 31.14, 32.62, 33.21, 35.23, 38.36, 37.63, 36.71, 38.69, 36.87, 34.27, 35.24, 34.7, 34.34, 33.61, 32.89, 32.38, 33.78, 33.4, 31.76, 32.11, 31.73, 35.35, 39.69, 41.26, 41.78, 41.31, 40.83, 40.41, 39.92, 40.44, 38.46, 38.2, 37.95, 37.95, 38.95, 40.45, 40.69, 40.69, 40.17, 40.17, 40.44, 40.67, 40.52, 41.22, 42.22, 41.93, 42.43, 43.39, 44.54, 44.6, 44.23, 42.68, 42.68, 42.68, 42.68, 42.68, 42.68, 42.68, 41.98, 42.88, 41.83, 41.73, 42.46, 42.62, 42.12, 44.09, 43.79, 44.05, 43.86, 43.59, 42.98, 37.63, 33.24, 32.23, 32.01, 32.65, 34.05, 34.8, 35.46, 35.23, 34.93, 34.93, 34.48, 34.54, 34.74, 34.3, 34.5, 34.55, 34.25, 34.25, 34.17, 34.07, 35.02, 34.2, 34.2, 34.37, 33.98, 34.23, 32.76, 32.24, 31.99, 31.75, 31.78, 32.28, 32.8, 32.83, 32.07, 30.55, 30.05, 30.1, 29.2, 28.45, 27.01, 28.21, 28.56, 28.59, 28.59, 29.61, 34.57, 38.25, 36.69, 36.7, 36.75, 36.7, 36.72, 35.05, 33.54, 32.64, 32.9, 33.62, 32.93, 32.87, 33.04, 32.2, 31.34, 30.57, 30.83, 29.65, 29.65, 28.4, 28.65, 28.53, 28.57, 28.57, 28.32, 28.28, 28.28, 28.28, 28.28, 28.28, 28.28, 27.41, 28.76, 29.78, 28.94, 27.95, 26.96, 26.47, 26.99, 26.98, 27.98, 28.34, 28.47, 28.25, 27.73, 28.54, 26.65, 25.85, 24.9, 25.4, 26.2, 26.32, 25.0, 24.22, 23.25, 19.97, 21.5, 23.82, 23.95, 24.15, 24.83, 26.74, 26.74, 26.66, 26.38, 25.88, 24.99, 24.66, 23.16, 23.19, 22.53, 20.93, 20.0, 17.95, 20.23, 20.53, 18.55, 18.64, 18.64, 18.64, 18.64, 19.96, 19.41, 20.09, 19.98, 19.76, 19.29, 20.05, 19.91, 19.84, 19.54, 19.38, 20.01, 20.68, 20.44, 18.69, 16.72, 17.72, 18.44, 18.28, 19.06, 18.82, 19.13, 20.03, 20.86, 21.37, 21.85, 22.1, 22.6, 21.25, 20.32, 18.9, 19.48, 20.57, 20.63, 20.06, 19.55, 18.09, 19.78, 21.42, 20.22, 18.99, 19.71, 19.47, 19.43, 19.98, 20.08, 20.28, 19.89, 19.75, 19.46, 19.52, 19.35, 19.23, 19.33, 19.22, 18.69, 19.03, 19.1, 18.75, 18.57, 19.02, 18.24, 18.08, 17.54, 17.46, 17.12, 17.31, 17.2, 16.96, 16.67, 16.41, 15.64, 14.95, 15.74, 16.14, 16.28, 16.02, 16.17, 17.19, 16.7, 16.94, 16.15, 15.97, 15.22, 15.72, 15.72, 15.74, 15.62, 16.0, 15.74, 15.35, 15.85, 16.41, 16.73, 19.19, 19.2, 19.6, 19.63, 19.63, 19.47, 19.14, 18.99, 18.99, 18.99, 18.99, 18.99, 18.99, 19.37, 18.7, 18.19, 18.18, 17.92, 17.92, 17.93, 17.73, 16.83, 17.67, 16.87, 16.71, 16.53, 16.27, 15.54, 14.53, 17.11, 16.11, 15.11, 14.39, 14.54, 13.66, 13.7, 14.36, 14.51, 14.54, 15.33, 15.68, 15.77, 15.44, 14.71, 14.96, 14.77, 14.74, 13.89, 12.46, 11.23, 9.32, 9.06, 9.39, 9.13, 8.44, 8.19, 7.03, 5.08, 4.14, 2.77, 2.29, -0.55, -1.31, 0.0], [150.18, 143.91, 143.57, 144.56, 141.17, 140.98, 141.48, 139.77, 137.1, 141.58, 142.97, 139.27, 138.57, 138.47, 135.54, 136.97, 139.57, 140.97, 143.8, 146.17, 144.01, 144.97, 149.01, 147.02, 147.02, 147.64, 147.64, 147.64, 147.64, 147.64, 147.64, 146.81, 145.34, 145.7, 145.03, 143.8, 144.84, 144.61, 144.88, 144.33, 144.31, 144.2, 143.36, 143.9, 143.95, 143.94, 148.63, 147.54, 147.9, 148.63, 148.8, 148.57, 147.51, 149.11, 148.57, 146.95, 145.15, 145.43, 145.61, 144.52, 144.67, 143.79, 144.65, 142.25, 143.1, 142.07, 141.5, 143.5, 144.0, 145.01, 144.27, 144.37, 144.87, 143.57, 143.07, 143.63, 145.01, 145.01, 144.87, 143.38, 142.87, 142.77, 142.67, 143.58, 144.43, 143.67, 142.17, 142.4, 141.7, 140.8, 141.0, 139.87, 135.7, 136.27, 136.27, 136.27, 136.27, 134.7, 131.44, 132.91, 132.47, 129.88, 126.9, 127.71, 128.34, 128.54, 129.64, 129.98, 126.9, 124.13, 121.71, 121.84, 123.57, 124.48, 122.68, 122.67, 117.25, 120.25, 119.88, 119.13, 117.94, 120.0, 118.01, 117.7, 115.57, 113.87, 117.87, 121.21, 123.51, 121.98, 121.98, 121.98, 121.47, 123.23, 121.84, 120.6, 117.44, 118.47, 119.51, 117.87, 117.77, 118.44, 118.64, 118.7, 119.46, 119.97, 118.83, 117.37, 115.97, 115.67, 114.4, 113.65, 121.39, 118.71, 117.15, 117.87, 120.53, 119.91, 119.87, 116.91, 117.27, 116.95, 117.49, 116.8, 117.4, 117.49, 115.66, 112.25, 111.57, 111.98, 111.49, 109.0, 110.5, 111.29, 111.44, 113.34, 115.88, 117.52, 115.3, 114.28, 119.36, 121.14, 123.58, 125.91, 124.5, 124.7, 123.51, 122.21, 120.97, 123.07, 126.97, 127.3, 127.14, 125.44, 128.01, 129.81, 130.96, 129.97, 125.27, 125.27, 125.27, 125.27, 125.27, 125.27, 125.27, 127.9, 129.6, 134.55, 133.27, 131.77, 131.15, 132.53, 134.65, 137.57, 134.27, 132.77, 134.27, 129.57, 131.77, 130.9, 130.4, 127.77, 128.15, 125.65, 126.65, 126.34, 127.57, 127.65, 126.78, 125.65, 124.4, 125.17, 125.02, 124.77, 124.97, 126.77, 128.65, 130.97, 133.4, 136.33, 133.45, 132.55, 132.32, 131.61, 133.13, 133.72, 133.46, 132.38, 131.58, 128.91, 130.39, 126.24, 125.37, 124.2, 124.06, 125.02, 126.25, 124.52, 122.33, 114.63, 113.75, 114.88, 114.87, 117.6, 117.76, 117.27, 114.11, 115.77, 114.32, 115.23, 114.97, 116.77, 119.08, 115.77, 115.02, 112.77, 112.52, 113.36, 112.27, 108.77, 108.91, 107.68, 103.49, 103.76, 103.97, 104.77, 103.3, 107.93, 105.31, 105.6, 105.6, 105.6, 105.6, 105.6, 105.6, 105.6, 102.02, 102.46, 98.52, 99.52, 97.27, 98.52, 96.52, 96.52, 101.02, 98.77, 97.02, 92.02, 94.02, 95.02, 97.27, 100.77, 99.02, 100.02, 98.32, 95.52, 94.52, 96.02, 94.27, 95.02, 95.77, 96.27, 94.02, 94.52, 95.02, 93.02, 92.27, 92.27, 92.27, 90.02, 88.52, 88.77, 87.52, 84.27, 86.02, 86.02, 86.02, 83.02, 82.77, 82.54, 80.47, 84.52, 82.02, 87.27, 93.52, 89.52, 89.52, 89.52, 89.52, 87.27, 84.52, 85.27, 87.52, 87.52, 84.02, 83.52, 83.52, 84.77, 83.52, 84.02, 85.35, 84.55, 83.86, 84.86, 83.88, 83.43, 83.5, 83.19, 82.02, 82.26, 80.65, 80.9, 80.72, 80.72, 80.5, 81.32, 81.56, 80.97, 81.6, 80.71, 77.53, 78.91, 77.52, 76.22, 75.56, 72.64, 72.46, 76.84, 73.99, 71.52, 74.68, 78.47, 74.02, 76.26, 75.84, 74.82, 73.91, 73.68, 70.77, 71.31, 70.34, 66.36, 64.43, 64.45, 64.02, 64.52, 64.28, 63.35, 59.93, 57.87, 56.89, 55.65, 57.21, 54.47, 58.37, 61.76, 68.02, 65.1, 63.63, 65.6, 64.6, 63.28, 63.61, 63.86, 62.13, 60.28, 58.89, 61.49, 60.32, 61.04, 60.48, 53.37, 52.55, 52.27, 52.88, 51.92, 50.56, 46.54, 47.26, 46.87, 45.23, 45.23, 46.39, 49.06, 48.46, 48.02, 50.22, 45.23, 47.47, 55.02, 56.02, 56.02, 56.02, 56.02, 56.02, 56.02, 65.04, 64.71, 59.84, 57.38, 57.77, 55.79, 56.66, 53.02, 53.57, 54.34, 58.15, 59.43, 60.2, 59.23, 58.3, 56.88, 58.18, 54.47, 51.74, 52.76, 51.88, 52.43, 50.5, 49.04, 48.99, 46.36, 46.82, 45.63, 45.92, 47.01, 46.17, 45.74, 44.76, 45.29, 44.33, 44.88, 45.15, 40.94, 36.0, 37.52, 35.59, 35.28, 36.13, 33.63, 27.77, 29.51, 25.52, 18.46, 17.55, 19.03, 19.94, 18.17, 12.14, 14.14, 16.26, 20.18, 16.32, 19.36, 16.9, 15.04, 8.21, 9.88, 13.67, 14.45, 18.81, 22.94, 16.94, 17.09, 17.59, 18.09, 16.59, 17.59, 20.59, 21.59, 15.67, 15.67, 15.67, 15.67, 15.67, 15.67, 15.67, 13.76, 13.01, 13.93, 18.57, 17.54, 18.81, 19.82, 22.82, 28.37, 25.37, 27.81, 34.31, 39.47, 37.28, 35.49, 39.42, 35.62, 30.93, 31.42, 30.41, 34.54, 41.07, 41.99, 48.71, 41.95, 42.2, 39.44, 46.2, 44.75, 45.01, 42.43, 44.78, 44.33, 42.79, 40.5, 40.69, 40.81, 40.39, 41.75, 38.71, 31.2, 31.2, 24.68, 29.44, 27.29, 24.18, 23.93, 25.47, 25.2, 24.07, 25.48, 27.92, 26.85, 28.51, 29.81, 29.37, 28.95, 26.7, 26.79, 26.79, 26.79, 26.79, 27.55, 27.2, 24.83, 25.37, 28.54, 29.21, 31.23, 32.74, 32.74, 31.72, 31.74, 31.49, 31.49, 31.51, 32.05, 32.55, 34.05, 31.3, 31.3, 32.92, 31.49, 30.82, 29.57, 29.36, 29.64, 29.23, 29.38, 29.39, 28.89, 26.03, 25.88, 25.3, 25.27, 26.29, 27.06, 26.41, 25.61, 26.22, 25.81, 24.52, 24.27, 24.31, 24.52, 26.09, 27.43, 27.88, 28.71, 26.85, 27.73, 27.5, 28.0, 29.08, 31.07, 31.61, 34.51, 34.02, 33.5, 36.02, 33.59, 32.11, 31.87, 32.63, 32.2, 31.21, 29.97, 29.48, 31.26, 30.81, 31.35, 31.39, 34.4, 38.5, 38.0, 38.73, 38.01, 38.22, 37.51, 37.14, 37.57, 39.36, 37.94, 36.51, 34.35, 34.68, 36.19, 36.98, 37.81, 39.85, 37.44, 36.47, 35.91, 34.64, 32.18, 33.9, 36.98, 35.88, 37.43, 39.9, 39.04, 37.5, 37.9, 35.52, 35.52, 35.52, 35.52, 35.52, 35.52, 35.52, 34.38, 35.17, 34.71, 34.1, 34.52, 34.76, 33.77, 35.91, 35.36, 35.3, 35.54, 36.63, 35.56, 32.26, 32.77, 31.35, 31.86, 32.64, 32.95, 32.97, 33.56, 33.73, 33.25, 32.57, 31.96, 32.82, 33.15, 33.13, 33.98, 34.71, 33.55, 34.04, 34.39, 35.16, 36.96, 36.81, 36.05, 36.63, 36.92, 39.48, 38.37, 38.39, 38.0, 37.66, 36.78, 37.75, 38.81, 38.68, 37.44, 36.93, 35.28, 35.73, 34.35, 34.84, 34.5, 36.55, 37.95, 38.05, 38.05, 39.24, 41.55, 42.53, 41.09, 40.37, 39.33, 39.29, 37.95, 37.7, 35.97, 35.15, 35.46, 36.45, 34.74, 35.07, 35.17, 34.17, 33.13, 32.57, 32.63, 32.2, 32.48, 31.75, 30.53, 30.29, 29.85, 29.14, 28.87, 29.39, 29.4, 29.4, 29.4, 29.4, 29.4, 28.85, 29.27, 30.97, 30.03, 28.77, 29.11, 28.05, 28.13, 28.39, 30.88, 30.58, 31.04, 30.35, 31.08, 32.81, 32.85, 31.07, 31.43, 31.27, 32.12, 32.47, 32.19, 31.47, 30.25, 27.79, 28.82, 30.4, 29.87, 29.38, 29.84, 30.4, 30.76, 30.47, 30.25, 29.92, 28.14, 27.4, 24.82, 25.07, 24.44, 23.16, 22.89, 23.02, 24.76, 23.63, 22.09, 22.87, 22.87, 22.87, 22.87, 23.9, 23.65, 23.57, 23.35, 22.9, 22.42, 22.38, 21.68, 20.75, 19.32, 18.7, 19.46, 20.76, 19.95, 18.87, 17.42, 17.22, 16.66, 17.46, 17.72, 16.87, 17.43, 18.24, 19.8, 21.1, 22.68, 22.76, 23.28, 20.84, 20.0, 18.96, 19.59, 19.36, 20.14, 19.43, 18.57, 16.52, 17.63, 20.98, 19.55, 18.95, 19.03, 18.99, 19.1, 19.42, 19.7, 19.79, 19.29, 19.28, 19.68, 19.88, 19.38, 18.38, 19.03, 18.83, 19.53, 20.08, 18.52, 17.35, 16.11, 16.62, 16.19, 15.95, 16.5, 15.74, 15.25, 15.8, 15.73, 15.05, 14.36, 13.87, 13.42, 14.19, 14.01, 14.22, 13.53, 13.68, 14.84, 16.61, 15.67, 16.01, 15.08, 15.36, 14.92, 14.66, 15.69, 15.99, 16.24, 17.28, 16.83, 16.66, 16.07, 16.15, 15.83, 15.67, 15.54, 15.75, 15.6, 15.6, 15.95, 15.04, 15.8, 15.8, 15.8, 15.8, 15.8, 15.8, 16.12, 15.95, 14.02, 15.02, 14.72, 14.03, 13.15, 13.42, 11.22, 10.37, 10.66, 10.49, 10.18, 9.78, 9.18, 7.82, 10.92, 8.99, 8.13, 7.55, 7.46, 6.18, 5.96, 6.34, 6.85, 7.88, 8.17, 9.89, 9.51, 8.47, 7.67, 7.89, 7.67, 7.54, 8.2, 8.02, 6.99, 5.64, 5.52, 5.89, 5.95, 5.13, 4.82, 3.65, 2.51, 1.3, -0.73, -1.33, -1.18, -2.54, 0.0], [139.24, 136.74, 137.27, 138.41, 136.54, 137.01, 135.66, 134.03, 132.95, 135.78, 136.41, 133.04, 132.54, 131.94, 130.43, 132.07, 133.2, 133.2, 135.88, 136.54, 136.51, 138.73, 140.3, 141.17, 140.67, 141.17, 141.17, 141.17, 141.17, 141.17, 141.17, 140.5, 139.27, 140.34, 139.4, 139.14, 139.44, 138.78, 139.57, 138.48, 139.3, 139.3, 139.53, 139.59, 138.04, 138.54, 141.5, 140.93, 141.17, 141.4, 140.73, 140.54, 139.14, 140.08, 140.0, 138.8, 138.0, 137.37, 136.93, 136.35, 136.7, 135.82, 136.37, 134.83, 135.5, 134.83, 135.23, 135.21, 135.8, 136.83, 134.88, 135.11, 134.9, 135.35, 134.7, 135.4, 135.4, 135.4, 135.61, 134.05, 131.81, 131.31, 132.14, 132.31, 133.64, 132.7, 132.5, 132.73, 132.2, 131.4, 131.23, 130.67, 127.75, 127.6, 127.6, 127.6, 127.6, 125.81, 122.38, 123.97, 123.5, 121.74, 119.61, 120.11, 121.27, 121.04, 121.34, 121.24, 120.97, 120.9, 119.18, 119.53, 120.15, 121.3, 119.37, 118.3, 117.53, 119.3, 118.81, 118.33, 117.34, 117.81, 115.93, 116.43, 112.34, 110.8, 113.98, 116.53, 116.9, 116.03, 116.03, 116.03, 115.94, 117.0, 115.57, 115.34, 112.57, 113.51, 113.56, 113.47, 113.33, 113.4, 112.89, 113.06, 113.42, 113.94, 112.99, 111.97, 111.94, 111.28, 110.51, 109.37, 115.8, 113.84, 112.78, 114.33, 115.91, 114.92, 114.86, 113.49, 113.94, 113.82, 113.91, 113.8, 114.09, 113.78, 111.83, 107.28, 105.65, 106.26, 105.57, 103.53, 104.52, 104.5, 104.65, 106.14, 108.49, 107.0, 104.55, 105.17, 108.05, 110.67, 115.38, 113.95, 113.42, 112.8, 111.9, 111.35, 109.6, 112.75, 114.97, 115.35, 116.1, 115.15, 116.99, 118.67, 119.06, 118.69, 116.42, 116.42, 116.42, 116.42, 116.42, 116.42, 116.42, 116.24, 117.08, 119.4, 119.27, 118.05, 116.93, 118.4, 119.67, 121.58, 120.05, 119.4, 121.02, 119.35, 120.77, 120.97, 120.82, 118.67, 118.2, 115.43, 115.5, 115.1, 115.33, 114.3, 114.42, 113.81, 114.02, 115.3, 115.83, 114.97, 114.62, 115.2, 115.97, 117.32, 119.37, 121.15, 118.96, 117.32, 116.32, 116.1, 116.45, 116.0, 116.32, 115.77, 116.67, 113.82, 114.12, 111.45, 112.8, 111.92, 110.62, 111.17, 111.17, 109.17, 108.57, 106.8, 106.39, 105.87, 105.21, 105.17, 105.07, 103.87, 101.1, 101.07, 97.92, 99.17, 99.02, 101.12, 101.84, 100.17, 100.22, 99.47, 98.82, 100.07, 99.67, 99.02, 99.37, 98.72, 95.57, 92.17, 92.77, 92.07, 89.42, 94.42, 90.67, 93.17, 92.48, 92.48, 92.48, 92.48, 92.48, 92.48, 90.67, 90.62, 89.62, 89.42, 87.62, 87.02, 85.17, 83.17, 86.67, 84.02, 81.67, 76.42, 77.42, 77.67, 79.42, 83.92, 82.67, 83.67, 81.42, 78.72, 77.17, 79.42, 78.02, 79.32, 80.67, 81.17, 78.72, 79.42, 80.42, 78.82, 77.77, 77.77, 77.77, 77.42, 77.17, 78.92, 78.82, 77.62, 77.17, 76.62, 76.17, 74.77, 74.82, 73.92, 71.42, 76.52, 75.92, 79.42, 83.92, 79.42, 79.42, 79.42, 79.42, 79.92, 78.22, 78.72, 80.92, 80.63, 78.53, 78.57, 79.45, 80.92, 80.99, 80.39, 80.62, 80.88, 80.0, 80.75, 79.46, 77.17, 77.68, 78.67, 77.93, 78.45, 77.46, 77.7, 77.7, 77.7, 77.3, 77.13, 76.22, 75.0, 75.6, 74.76, 73.71, 75.07, 73.83, 72.98, 71.97, 70.17, 69.73, 73.75, 72.93, 73.66, 76.94, 78.46, 75.92, 76.5, 75.94, 75.45, 74.81, 75.38, 75.4, 76.15, 75.55, 73.91, 72.63, 73.14, 70.42, 68.02, 65.51, 64.31, 64.17, 62.36, 62.39, 62.94, 65.38, 62.23, 66.16, 68.78, 72.92, 71.75, 68.22, 68.83, 68.92, 67.7, 67.28, 67.02, 65.37, 64.99, 65.49, 68.2, 65.92, 66.85, 66.44, 63.74, 62.49, 62.42, 63.51, 62.2, 60.72, 60.13, 59.61, 56.6, 54.06, 54.06, 52.67, 53.25, 53.42, 53.48, 56.23, 53.83, 56.56, 67.42, 64.42, 64.42, 64.42, 64.42, 64.42, 64.42, 68.93, 66.2, 64.0, 63.75, 63.3, 62.35, 62.34, 60.15, 61.26, 61.51, 63.48, 64.87, 65.51, 65.16, 65.69, 65.43, 65.41, 63.89, 63.43, 62.73, 60.87, 60.98, 60.76, 59.33, 58.67, 56.77, 58.22, 57.7, 58.35, 60.4, 59.47, 59.44, 58.27, 57.65, 56.35, 55.99, 54.92, 51.46, 47.23, 48.27, 45.53, 44.04, 44.54, 41.06, 34.1, 31.6, 31.1, 27.14, 21.63, 21.82, 24.54, 23.56, 19.42, 19.6, 21.11, 21.07, 18.14, 20.71, 17.2, 10.44, 9.69, 9.08, 10.33, 10.1, 12.85, 15.3, 14.09, 12.78, 13.32, 14.86, 14.39, 14.88, 15.94, 15.37, 12.29, 12.29, 12.29, 12.29, 12.29, 12.29, 12.29, 11.94, 9.24, 9.75, 12.63, 12.04, 12.81, 12.93, 14.78, 19.76, 15.67, 17.93, 20.92, 26.42, 22.17, 21.67, 25.18, 21.68, 19.19, 19.92, 20.21, 23.75, 29.22, 30.44, 37.45, 33.45, 34.51, 32.64, 38.67, 37.99, 37.12, 32.5, 34.01, 33.45, 31.8, 29.0, 30.05, 30.64, 30.43, 30.61, 28.17, 21.19, 21.19, 12.72, 15.85, 14.75, 14.0, 14.86, 15.1, 15.16, 13.75, 14.52, 16.05, 14.51, 15.56, 15.83, 15.62, 14.49, 11.75, 11.67, 11.67, 11.67, 11.67, 12.35, 13.7, 12.5, 12.93, 18.18, 16.32, 16.71, 17.38, 17.35, 18.32, 19.1, 20.46, 21.17, 21.43, 21.78, 17.72, 18.24, 16.44, 16.44, 17.16, 16.46, 16.89, 15.13, 14.84, 15.06, 13.89, 14.1, 13.92, 13.82, 12.94, 13.31, 13.42, 13.48, 14.2, 14.82, 14.16, 14.04, 14.24, 13.76, 13.25, 13.48, 13.6, 13.83, 13.81, 15.43, 15.88, 16.52, 15.26, 15.49, 15.64, 16.02, 17.14, 18.53, 19.77, 23.08, 22.81, 20.96, 24.16, 21.4, 19.87, 20.06, 20.21, 19.75, 19.46, 18.66, 18.18, 21.08, 22.45, 21.63, 22.89, 23.98, 28.17, 26.74, 27.67, 26.22, 27.54, 26.1, 25.35, 32.92, 34.17, 33.2, 31.09, 29.49, 30.01, 32.02, 34.52, 36.06, 39.08, 36.99, 36.1, 36.62, 34.96, 32.69, 34.91, 36.88, 35.86, 37.14, 39.62, 37.9, 37.17, 37.98, 35.12, 35.12, 35.12, 35.12, 35.12, 35.12, 35.12, 33.72, 33.67, 33.53, 33.0, 33.95, 33.36, 31.99, 33.72, 33.15, 32.49, 33.45, 34.13, 33.48, 31.2, 31.31, 30.45, 29.0, 28.41, 29.16, 29.06, 30.26, 30.92, 30.74, 30.71, 30.21, 30.63, 30.83, 30.43, 30.66, 31.02, 30.76, 31.07, 31.48, 32.4, 34.03, 33.64, 33.04, 33.83, 34.59, 36.61, 34.2, 34.37, 33.71, 33.87, 33.44, 33.31, 34.33, 34.2, 32.8, 32.97, 32.48, 33.55, 32.97, 33.04, 33.28, 35.23, 34.96, 34.19, 34.19, 35.24, 37.66, 39.56, 38.26, 37.32, 35.44, 34.62, 34.41, 35.06, 33.61, 32.65, 32.48, 33.64, 32.37, 31.9, 32.39, 31.33, 31.11, 30.46, 31.39, 31.12, 31.24, 31.1, 30.46, 30.44, 30.36, 29.44, 28.36, 28.75, 28.73, 28.73, 28.73, 28.73, 28.73, 28.36, 31.01, 32.3, 27.92, 27.0, 27.48, 27.09, 27.2, 27.51, 29.92, 29.66, 30.17, 29.92, 30.84, 32.5, 32.39, 31.16, 31.92, 32.39, 32.46, 32.18, 31.74, 31.35, 31.16, 29.99, 30.95, 31.78, 31.56, 31.37, 30.99, 30.73, 31.38, 30.69, 28.95, 27.6, 27.46, 27.61, 25.64, 25.64, 24.59, 23.22, 24.86, 25.4, 26.43, 25.94, 24.05, 24.06, 24.06, 24.06, 24.06, 25.9, 25.71, 25.88, 25.62, 25.34, 24.44, 25.16, 25.9, 25.2, 22.47, 23.22, 23.89, 24.5, 23.46, 21.57, 21.08, 20.5, 19.62, 19.81, 20.67, 20.17, 21.43, 22.14, 23.17, 24.08, 24.18, 23.67, 23.77, 22.63, 22.12, 22.17, 23.11, 23.67, 23.94, 23.06, 22.64, 20.96, 22.42, 23.82, 23.2, 23.1, 23.46, 23.13, 23.22, 23.28, 23.7, 23.45, 23.39, 23.78, 23.39, 23.86, 23.9, 22.47, 22.59, 22.22, 22.79, 22.94, 22.68, 21.36, 20.68, 21.13, 20.63, 20.73, 20.84, 20.55, 20.11, 20.91, 20.73, 19.83, 19.04, 18.66, 17.96, 17.42, 17.72, 17.99, 17.36, 17.56, 18.07, 19.29, 18.9, 18.21, 17.8, 17.96, 17.48, 17.45, 17.55, 17.57, 17.38, 18.39, 18.26, 18.05, 17.97, 17.96, 17.59, 17.7, 17.16, 17.43, 16.79, 16.79, 17.25, 16.17, 17.72, 17.72, 17.72, 17.72, 17.72, 17.72, 18.29, 18.04, 16.71, 15.89, 14.76, 15.33, 14.28, 14.22, 12.84, 13.56, 13.44, 13.41, 13.17, 12.13, 12.1, 11.72, 14.4, 14.13, 11.45, 10.37, 9.69, 8.05, 8.3, 9.01, 9.82, 9.81, 10.64, 12.4, 9.87, 8.22, 7.39, 7.72, 7.92, 7.93, 8.55, 9.04, 6.89, 6.14, 4.53, 5.21, 5.21, 4.22, 4.01, 3.08, 2.05, 1.02, 0.2, -0.86, 0.22, -2.4, 0.0], [132.67, 129.46, 130.8, 130.42, 128.16, 127.8, 127.63, 126.2, 124.78, 125.07, 124.5, 123.46, 122.76, 122.57, 122.77, 124.0, 124.7, 124.77, 127.3, 127.37, 126.9, 127.76, 129.13, 130.5, 130.6, 130.6, 130.6, 130.6, 130.6, 130.6, 130.6, 130.86, 131.24, 132.17, 132.13, 132.2, 132.1, 131.6, 131.5, 131.0, 131.76, 131.83, 132.38, 132.37, 131.2, 131.36, 133.47, 133.23, 133.13, 133.71, 133.77, 133.73, 133.83, 133.94, 134.36, 133.64, 132.38, 132.1, 131.84, 130.84, 130.97, 130.17, 130.25, 128.28, 126.9, 125.78, 125.93, 126.16, 126.67, 127.93, 126.43, 126.7, 126.14, 125.75, 126.25, 127.28, 127.53, 127.53, 127.84, 126.73, 125.2, 122.93, 123.6, 123.67, 124.6, 123.68, 122.23, 121.03, 120.63, 119.41, 119.16, 119.16, 117.03, 117.75, 117.75, 117.75, 117.75, 114.98, 112.0, 113.63, 113.22, 111.57, 109.8, 110.46, 109.7, 109.86, 111.08, 111.27, 111.23, 110.9, 109.88, 110.5, 110.81, 112.23, 111.73, 110.81, 110.1, 111.57, 111.26, 110.43, 109.53, 109.88, 107.9, 107.03, 104.43, 102.5, 105.63, 107.76, 107.83, 106.76, 106.76, 106.76, 106.18, 107.13, 105.86, 105.24, 103.71, 104.41, 104.97, 104.9, 104.37, 104.14, 103.38, 103.2, 103.83, 104.62, 103.96, 103.03, 103.1, 102.76, 101.2, 99.74, 104.58, 103.4, 102.3, 103.55, 104.37, 104.03, 102.98, 102.27, 102.48, 102.15, 102.17, 101.97, 102.27, 102.17, 100.63, 96.46, 95.74, 96.13, 95.35, 92.03, 92.56, 91.51, 91.12, 92.02, 92.82, 93.5, 93.51, 93.49, 95.84, 99.78, 100.7, 102.52, 101.51, 101.8, 101.7, 100.93, 98.11, 100.53, 102.19, 101.59, 102.42, 101.26, 102.81, 104.02, 104.53, 103.96, 102.53, 102.53, 102.53, 102.53, 102.53, 102.53, 102.53, 102.9, 103.19, 104.6, 104.83, 103.88, 102.9, 103.65, 103.32, 104.38, 102.97, 101.88, 102.93, 103.38, 103.88, 104.5, 104.24, 102.7, 102.69, 100.25, 101.25, 100.0, 100.36, 99.5, 98.99, 98.0, 97.38, 97.58, 98.07, 97.63, 96.59, 96.4, 96.76, 97.99, 100.04, 101.0, 99.3, 98.38, 97.48, 97.88, 98.13, 98.0, 98.15, 97.63, 97.86, 95.75, 96.8, 94.63, 95.1, 93.28, 92.15, 92.35, 91.73, 88.78, 87.0, 85.28, 85.15, 85.65, 86.0, 86.33, 87.5, 85.62, 83.5, 83.25, 79.9, 80.5, 80.53, 82.5, 81.55, 80.75, 80.05, 78.85, 75.35, 76.15, 76.02, 76.55, 76.5, 75.71, 72.47, 67.36, 67.87, 67.87, 63.31, 68.9, 65.79, 67.54, 67.54, 67.54, 67.54, 67.54, 67.54, 67.54, 64.32, 63.49, 63.13, 61.03, 58.34, 55.75, 53.31, 49.09, 53.81, 50.59, 51.43, 47.39, 46.64, 46.7, 50.5, 57.32, 56.07, 56.8, 54.18, 51.89, 48.63, 49.12, 50.37, 49.88, 52.46, 52.79, 50.67, 49.76, 51.63, 51.03, 49.61, 49.61, 49.61, 49.71, 49.31, 51.14, 52.86, 51.92, 51.82, 50.52, 48.92, 47.32, 47.4, 46.61, 44.17, 50.4, 51.98, 55.39, 60.32, 57.58, 57.58, 57.58, 57.58, 59.08, 57.9, 58.08, 60.43, 60.8, 59.5, 59.27, 60.17, 61.71, 62.42, 62.71, 62.61, 60.48, 57.85, 58.41, 56.27, 55.52, 56.47, 58.77, 57.77, 58.13, 56.98, 57.03, 56.18, 56.18, 55.08, 55.7, 54.9, 53.3, 53.65, 51.92, 50.07, 51.33, 49.32, 48.17, 47.67, 46.12, 45.92, 50.82, 49.97, 50.62, 54.23, 55.1, 53.4, 53.97, 53.58, 52.5, 51.11, 51.17, 51.41, 52.27, 51.56, 50.37, 50.17, 49.76, 46.85, 45.45, 42.6, 41.05, 41.45, 39.95, 38.01, 36.22, 39.25, 35.95, 39.75, 41.25, 47.0, 43.25, 40.75, 42.25, 42.25, 40.25, 39.25, 40.0, 38.01, 37.46, 37.76, 41.0, 39.25, 39.75, 39.75, 37.15, 35.35, 34.25, 34.25, 32.25, 30.53, 29.5, 28.25, 25.01, 21.56, 21.56, 19.5, 19.5, 18.5, 17.1, 21.5, 19.25, 24.25, 37.75, 41.75, 41.75, 41.75, 41.75, 41.75, 41.75, 42.25, 38.75, 34.25, 33.0, 34.5, 34.5, 35.75, 32.5, 33.75, 34.0, 37.0, 38.75, 39.0, 39.25, 40.95, 40.25, 39.35, 36.75, 34.91, 34.0, 31.55, 32.0, 31.2, 29.75, 29.45, 26.95, 28.75, 29.3, 31.0, 35.0, 32.5, 33.35, 30.85, 29.35, 27.4, 27.75, 28.5, 23.75, 19.65, 19.85, 17.05, 17.5, 19.0, 15.0, 8.51, 7.26, 7.51, 3.75, -1.5, -0.99, 2.76, 2.51, -1.34, -1.49, 2.41, 0.5, -2.35, -1.98, -5.49, -12.79, -12.63, -13.49, -10.73, -10.33, -8.73, -6.93, -10.24, -10.48, -9.98, -5.5, -7.5, -7.75, -6.25, -7.75, -10.0, -10.0, -10.0, -10.0, -10.0, -10.0, -10.0, -12.7, -15.18, -15.2, -14.2, -16.35, -15.85, -16.7, -15.0, -10.45, -12.5, -10.0, -6.75, -2.0, -5.25, -6.0, -3.75, -6.25, -7.75, -6.75, -7.5, -3.5, 0.75, 2.0, 6.5, 5.15, 6.75, 7.25, 14.0, 14.75, 13.86, 9.26, 10.01, 8.51, 5.86, 3.26, 4.26, 5.76, 5.56, 5.51, 1.26, -6.24, -6.24, -14.23, -10.98, -11.24, -10.73, -10.73, -10.73, -10.83, -10.23, -6.73, -4.73, -6.23, -4.23, -3.46, -4.13, -6.1, -9.2, -14.35, -14.35, -14.35, -14.35, -14.05, -12.0, -13.05, -12.5, -6.0, -8.75, -9.0, -8.45, -9.0, -10.5, -9.5, -8.35, -8.1, -7.75, -6.75, -6.25, -5.05, -7.45, -7.45, -7.15, -7.75, -7.05, -8.85, -9.75, -9.85, -11.6, -11.95, -11.75, -11.65, -12.5, -12.15, -13.0, -12.95, -11.74, -10.49, -11.74, -11.74, -10.64, -11.69, -12.09, -11.89, -11.54, -10.69, -10.99, -9.49, -9.24, -8.54, -10.64, -10.24, -8.55, -7.95, -5.55, -3.35, -2.85, 1.25, 0.75, -1.35, 2.95, -0.65, -2.0, -1.95, -1.25, -1.25, -1.15, -1.55, -1.05, 2.55, 5.2, 4.7, 6.25, 8.0, 14.25, 12.9, 13.95, 11.35, 11.0, 8.5, 6.55, 15.45, 17.25, 17.0, 13.35, 11.15, 11.75, 14.35, 17.75, 20.5, 24.1, 23.8, 21.65, 22.25, 20.25, 18.25, 19.95, 23.31, 22.26, 24.75, 28.5, 26.01, 25.15, 27.25, 26.25, 26.25, 26.25, 26.25, 26.25, 26.25, 26.25, 29.5, 31.65, 30.43, 29.79, 29.38, 27.18, 23.29, 24.85, 21.97, 21.56, 22.76, 24.36, 23.5, 20.31, 21.0, 19.35, 17.6, 16.57, 17.36, 16.96, 19.01, 19.16, 18.01, 18.56, 17.67, 18.11, 18.06, 17.16, 17.16, 18.31, 18.66, 19.01, 19.11, 20.76, 22.76, 21.81, 22.16, 23.76, 27.06, 30.86, 29.06, 29.06, 28.37, 27.47, 25.87, 28.17, 31.02, 31.17, 27.57, 28.37, 25.97, 27.17, 25.57, 25.27, 25.62, 28.78, 29.48, 29.78, 29.78, 31.49, 34.08, 36.69, 34.8, 33.7, 32.39, 32.5, 33.56, 34.03, 33.58, 37.05, 33.51, 34.26, 31.86, 30.26, 31.75, 31.15, 31.25, 32.05, 31.35, 31.35, 31.55, 30.5, 28.05, 28.05, 27.95, 27.77, 27.85, 27.65, 27.65, 27.65, 27.65, 27.65, 27.65, 27.5, 28.76, 32.75, 32.0, 30.11, 31.51, 30.77, 30.52, 31.27, 36.17, 36.52, 38.08, 37.28, 39.79, 42.55, 41.62, 39.31, 42.02, 42.05, 40.66, 37.8, 37.82, 38.12, 38.33, 36.12, 38.31, 39.86, 40.47, 40.38, 39.1, 36.92, 37.12, 34.03, 31.4, 30.86, 31.1, 31.59, 28.35, 28.85, 27.06, 24.8, 26.72, 28.13, 28.96, 27.42, 27.35, 25.05, 25.05, 25.05, 25.05, 27.3, 27.35, 27.75, 26.9, 26.55, 26.65, 27.25, 28.55, 27.85, 25.25, 26.45, 26.35, 26.65, 25.35, 24.05, 24.25, 23.95, 22.3, 22.45, 23.7, 22.35, 23.75, 24.45, 25.25, 26.75, 26.97, 25.5, 25.35, 25.05, 25.1, 25.16, 25.36, 26.06, 26.36, 25.36, 25.21, 24.0, 26.85, 28.6, 29.05, 28.7, 29.3, 28.75, 28.4, 28.55, 29.45, 28.85, 27.85, 28.4, 27.65, 28.2, 28.03, 24.55, 23.75, 21.75, 22.55, 22.75, 23.85, 21.65, 21.95, 22.16, 21.46, 22.01, 22.0, 21.03, 19.01, 20.16, 20.56, 19.26, 19.56, 19.49, 18.29, 17.5, 16.45, 16.45, 15.5, 15.85, 16.65, 17.85, 18.05, 18.15, 17.05, 17.7, 16.45, 16.65, 17.1, 17.01, 17.15, 17.85, 18.35, 17.25, 17.05, 17.2, 15.9, 15.25, 14.1, 14.25, 11.4, 11.4, 12.96, 10.45, 13.15, 13.15, 13.15, 13.15, 13.15, 13.15, 13.75, 12.35, 10.1, 10.05, 9.05, 10.1, 9.35, 9.45, 8.35, 9.5, 9.7, 10.05, 9.55, 7.27, 7.75, 7.95, 11.65, 9.75, 8.55, 7.5, 7.5, 6.0, 6.0, 7.3, 8.43, 8.95, 10.0, 10.95, 8.95, 8.75, 7.96, 7.55, 7.95, 7.99, 9.5, 10.52, 9.57, 8.56, 6.96, 7.33, 7.61, 5.28, 5.6, 3.85, 2.54, 0.98, -1.42, -2.92, -0.3, -1.42, 0.0], [184.57, 193.64, 189.03, 185.09, 182.75, 179.42, 178.05, 174.54, 167.91, 162.64, 163.12, 161.32, 156.72, 151.56, 146.11, 139.4, 140.17, 141.01, 144.91, 148.98, 149.2, 150.42, 153.97, 153.98, 154.52, 153.82, 153.82, 153.82, 153.82, 153.82, 153.82, 157.79, 157.66, 158.8, 158.99, 158.65, 157.33, 156.51, 154.67, 151.65, 150.29, 149.21, 148.47, 147.61, 146.06, 145.2, 147.61, 150.35, 149.85, 150.04, 153.42, 154.66, 155.67, 156.42, 156.72, 156.56, 153.96, 151.88, 150.58, 147.79, 147.0, 147.32, 148.32, 148.04, 148.38, 146.26, 144.67, 144.58, 144.72, 146.68, 147.47, 148.05, 146.15, 145.93, 144.78, 143.56, 143.31, 143.31, 143.38, 143.13, 142.24, 141.03, 140.44, 139.63, 139.43, 140.4, 139.12, 140.29, 139.4, 138.59, 137.72, 137.1, 135.15, 134.02, 134.02, 134.02, 134.02, 132.99, 131.69, 130.98, 129.94, 128.52, 125.29, 126.13, 127.13, 127.7, 128.22, 128.06, 128.36, 127.53, 125.97, 124.82, 125.8, 125.22, 125.42, 124.67, 123.91, 121.6, 121.29, 120.27, 117.97, 117.36, 115.56, 113.98, 111.36, 108.56, 108.87, 113.64, 119.09, 119.15, 119.15, 119.15, 118.7, 118.87, 119.07, 119.77, 116.67, 115.9, 111.69, 110.51, 109.39, 107.96, 106.9, 106.47, 107.15, 106.36, 106.56, 106.88, 106.15, 104.38, 103.5, 102.59, 105.69, 109.19, 109.32, 110.08, 111.96, 112.39, 111.7, 112.39, 111.64, 110.42, 110.06, 108.39, 107.69, 107.45, 105.83, 102.84, 101.71, 102.22, 102.77, 101.98, 100.67, 101.08, 101.13, 102.55, 103.56, 105.53, 108.0, 107.11, 108.53, 114.41, 116.0, 120.57, 127.67, 131.21, 131.38, 127.49, 123.29, 120.65, 122.63, 123.71, 122.49, 120.15, 122.78, 119.6, 121.75, 124.65, 124.38, 124.38, 124.38, 124.38, 124.38, 124.38, 124.38, 121.44, 123.45, 124.15, 126.17, 125.62, 125.01, 125.99, 126.0, 129.35, 132.68, 130.94, 131.83, 132.64, 130.05, 128.84, 127.44, 125.44, 126.33, 124.9, 122.89, 122.13, 121.9, 121.43, 121.54, 121.88, 120.61, 123.01, 122.42, 121.45, 121.48, 121.27, 120.99, 122.22, 126.24, 127.7, 128.96, 129.36, 128.72, 128.94, 129.81, 130.17, 131.74, 132.28, 132.02, 131.92, 131.47, 130.61, 127.87, 124.63, 123.95, 123.07, 121.2, 120.99, 119.1, 118.01, 115.47, 112.72, 110.2, 109.78, 112.28, 112.34, 110.63, 109.14, 106.62, 104.93, 106.69, 107.2, 108.52, 108.93, 109.0, 108.24, 107.69, 106.92, 105.68, 104.58, 103.44, 104.46, 101.47, 98.7, 97.58, 96.86, 93.85, 95.38, 95.58, 95.03, 95.03, 95.03, 95.03, 95.03, 95.03, 95.03, 94.55, 94.17, 92.04, 89.66, 87.75, 85.48, 83.91, 83.28, 83.43, 85.08, 85.73, 85.72, 84.47, 83.49, 84.52, 85.84, 90.74, 91.94, 93.01, 91.52, 90.81, 89.78, 88.72, 88.46, 89.35, 90.44, 90.54, 90.18, 88.32, 86.64, 84.96, 84.96, 84.96, 83.47, 80.84, 78.53, 75.83, 72.93, 70.81, 71.19, 69.71, 67.46, 65.57, 64.12, 61.22, 61.72, 65.44, 67.39, 77.13, 79.37, 79.37, 79.37, 79.37, 75.22, 70.91, 68.84, 67.38, 69.34, 69.55, 67.84, 66.13, 65.19, 67.03, 66.27, 66.55, 66.1, 64.0, 64.3, 64.22, 61.42, 61.07, 61.52, 59.54, 58.74, 57.2, 56.56, 55.57, 55.57, 55.16, 54.27, 54.59, 53.85, 53.62, 54.08, 54.37, 54.01, 53.68, 53.1, 53.46, 53.05, 52.51, 52.35, 53.05, 51.19, 50.42, 53.75, 53.2, 52.31, 52.52, 51.23, 50.23, 49.16, 48.37, 48.59, 48.22, 46.02, 44.13, 42.93, 41.3, 40.57, 39.34, 38.53, 37.6, 37.71, 36.5, 35.72, 37.23, 36.65, 38.24, 41.37, 46.57, 47.24, 43.41, 42.5, 42.76, 43.05, 43.07, 44.53, 46.12, 47.48, 47.92, 53.88, 55.9, 52.94, 52.77, 47.49, 46.1, 45.39, 45.83, 45.6, 46.38, 45.94, 45.76, 44.28, 44.28, 44.28, 44.15, 43.65, 45.34, 45.64, 44.63, 43.21, 42.29, 49.13, 67.32, 67.32, 67.32, 67.32, 67.32, 67.32, 75.07, 85.45, 80.85, 69.01, 55.46, 53.48, 53.1, 52.77, 52.15, 53.23, 55.8, 60.71, 60.32, 62.27, 64.43, 65.86, 65.51, 64.32, 60.54, 58.92, 58.33, 56.18, 53.69, 51.95, 51.52, 49.69, 49.6, 50.67, 50.26, 50.78, 51.82, 52.31, 51.43, 49.44, 48.04, 46.53, 44.78, 42.92, 35.56, 34.13, 33.5, 30.96, 30.81, 30.64, 26.48, 26.5, 23.85, 20.48, 17.71, 18.97, 20.0, 22.65, 20.93, 18.11, 17.95, 20.64, 18.12, 17.54, 13.62, 8.11, 4.73, 6.13, 5.87, 7.93, 13.55, 16.51, 19.29, 17.13, 19.59, 20.74, 24.05, 22.04, 22.74, 23.35, 21.61, 21.61, 21.61, 21.61, 21.61, 21.61, 21.61, 20.82, 18.94, 16.9, 18.07, 19.56, 20.74, 20.56, 22.89, 28.5, 29.18, 30.64, 35.59, 39.6, 42.53, 42.96, 43.84, 45.16, 44.49, 42.01, 41.32, 42.3, 48.06, 50.5, 53.01, 53.45, 48.24, 46.02, 47.44, 46.93, 45.03, 41.48, 38.87, 40.38, 38.08, 38.22, 37.88, 37.47, 37.29, 38.19, 37.22, 32.07, 32.07, 23.41, 25.57, 25.58, 27.06, 25.02, 25.31, 24.98, 24.94, 25.04, 26.52, 26.56, 28.49, 29.41, 30.45, 30.55, 29.74, 27.96, 27.96, 27.96, 27.96, 27.29, 27.0, 25.08, 21.85, 20.75, 21.23, 20.25, 19.75, 20.36, 20.6, 21.87, 19.68, 18.81, 18.73, 17.55, 18.8, 21.78, 20.86, 20.86, 20.57, 21.03, 21.31, 20.58, 19.6, 18.07, 17.66, 17.36, 17.17, 18.26, 18.1, 17.2, 16.96, 15.89, 16.12, 16.97, 18.49, 18.89, 19.26, 18.98, 16.57, 14.9, 12.78, 14.0, 14.02, 14.49, 15.99, 17.46, 16.75, 15.04, 14.26, 13.83, 15.06, 15.9, 18.32, 21.47, 24.27, 23.22, 23.34, 26.12, 22.7, 21.67, 20.77, 19.56, 18.26, 17.13, 17.95, 18.25, 19.65, 19.95, 20.69, 21.35, 26.23, 29.54, 29.17, 29.5, 28.81, 27.49, 27.5, 26.42, 26.23, 25.45, 26.94, 26.51, 25.21, 25.27, 26.53, 27.5, 27.05, 29.31, 30.2, 28.69, 30.51, 29.95, 30.71, 31.44, 31.23, 32.72, 34.19, 38.81, 39.3, 38.81, 36.76, 36.76, 36.76, 36.76, 36.76, 36.76, 36.76, 36.23, 35.27, 32.79, 33.42, 33.56, 31.93, 30.85, 30.49, 30.66, 29.99, 28.72, 28.2, 27.27, 25.99, 25.51, 23.45, 22.71, 22.41, 22.58, 22.2, 22.7, 23.78, 24.87, 24.83, 25.3, 25.52, 24.19, 23.29, 22.6, 22.11, 23.09, 22.22, 22.49, 23.03, 25.6, 27.71, 28.15, 28.66, 29.13, 29.92, 30.41, 30.69, 30.47, 29.55, 28.17, 26.2, 27.38, 27.83, 26.33, 25.21, 23.57, 23.35, 23.62, 22.15, 21.11, 21.59, 23.09, 23.27, 23.27, 22.97, 23.66, 23.93, 24.45, 24.49, 24.28, 23.85, 23.92, 23.71, 24.26, 22.55, 21.44, 20.66, 20.14, 20.22, 20.13, 20.44, 19.58, 19.77, 20.14, 20.12, 20.34, 20.6, 19.7, 19.0, 18.68, 18.19, 16.59, 17.13, 17.13, 17.13, 17.13, 17.13, 17.13, 16.72, 16.79, 17.56, 18.27, 17.87, 17.11, 16.44, 16.09, 15.73, 16.18, 17.22, 16.88, 16.85, 16.46, 16.46, 16.57, 15.95, 15.39, 14.67, 14.38, 14.64, 13.84, 12.93, 12.36, 11.51, 11.19, 10.67, 10.73, 9.49, 8.33, 7.49, 7.09, 7.32, 7.56, 7.97, 8.23, 8.25, 8.75, 8.33, 7.93, 7.47, 7.61, 7.81, 8.38, 8.6, 8.62, 8.39, 8.39, 8.39, 8.39, 8.21, 9.0, 8.76, 8.19, 8.19, 7.27, 6.35, 5.83, 5.39, 5.05, 4.1, 4.17, 3.28, 2.45, 1.66, 0.74, -0.34, -1.35, -1.16, -2.13, -1.68, -2.73, -2.32, -0.97, 0.14, 2.49, 4.76, 5.24, 4.67, 4.66, 3.21, 1.76, 2.07, 1.8, 0.8, 0.65, -0.06, -1.17, -0.65, 0.94, 0.25, -0.04, 0.99, 1.14, 0.29, 1.05, 1.37, 1.31, 0.46, 1.4, 3.36, 2.85, 2.76, 2.11, 0.63, 1.88, 2.86, 3.0, 3.82, 4.71, 4.21, 4.11, 3.44, 2.46, 2.02, 2.76, 2.55, 3.53, 3.17, 3.14, 3.42, 1.69, 0.13, 0.5, 0.9, 1.42, 0.39, -0.32, 0.15, 0.68, 1.57, 1.2, 0.55, 0.45, 0.08, -0.77, -1.28, -1.82, -1.42, -1.41, 1.29, 1.38, 1.57, -0.21, -0.93, -1.94, -1.43, -2.23, -2.23, -2.58, -3.44, -3.35, -3.35, -3.35, -3.35, -3.35, -3.35, -2.7, -3.33, -2.48, -3.69, -4.26, -5.33, -5.46, -6.0, -6.54, -6.24, -6.82, -8.11, -8.06, -8.32, -8.37, -8.42, -4.56, 0.08, -1.84, -3.19, -4.67, -5.62, -6.92, -6.52, -4.49, -1.47, 4.48, 4.99, 7.72, 4.85, 3.75, 2.79, 2.85, 3.12, 4.07, 9.42, 10.24, 9.03, 5.35, 1.93, 1.78, -1.67, -2.44, -2.43, -3.81, -4.17, -4.47, -5.58, -4.69, -3.14, 0.0]], "drEnd": 1.3393, "drBp": [36.07, -3.93, 15.07, 41.07, 36.07, 41.07, 36.07, -63.93, -13.93, -73.93, -33.93, 136.07, 156.07, 16.07, 8.07, -13.93, 26.07, 36.07, -13.93, 11.07, 66.07, 66.07, 61.07, 116.07, 121.07, 61.07, 61.07, 61.07, 61.07, 61.07, 61.07, 61.07, 81.07, 71.07, 41.07, 48.07, 61.07, 116.07, 90.53, 56.07, 61.07, 56.07, 62.07, 68.07, 166.07, 76.07, 82.07, 46.07, 84.07, 106.07, 116.07, 111.07, 66.07, 65.79, 51.07, 16.07, 61.07, 56.07, 56.07, 56.07, 63.07, 74.07, 79.07, 96.07, 76.07, 71.07, 89.07, 61.07, 64.07, 36.07, 76.07, 126.07, 81.07, 106.07, 86.07, 9.07, 56.07, 56.07, 63.07, 66.07, 8.07, 61.07, 68.07, 71.07, 69.07, 77.07, 80.07, 86.07, 76.07, 111.07, 71.07, 16.07, 91.07, 56.07, 56.07, 56.07, 56.07, 56.07, 6.07, 31.07, 51.07, 51.07, 26.07, 47.07, 26.07, 31.07, 36.07, 44.07, 53.07, 2.07, 43.07, 41.07, 36.07, 76.07, 73.07, 71.07, 26.07, 51.07, 1.07, 46.07, 51.07, 26.07, 66.07, 46.07, 46.07, 41.07, 46.07, 59.07, 76.07, 16.07, 16.07, 16.07, 76.07, -3.93, 54.07, 51.07, 56.07, -3.93, 44.07, 38.07, 6.07, 36.07, 26.07, 41.07, 46.07, 48.07, 53.07, 36.07, 41.07, 21.07, 41.07, 36.07, 31.07, 31.07, 26.07, -3.93, 71.07, 6.07, 39.07, 26.07, 36.07, 51.07, 28.07, 41.07, 39.07, 36.07, 46.07, 41.07, 56.07, 51.07, 59.07, 56.07, 49.07, 46.07, 43.07, 49.07, 71.07, 96.07, 96.07, 126.07, 16.07, 46.07, 60.07, 61.07, 56.07, 61.07, 51.07, 56.07, 64.07, 61.07, 62.07, 64.07, 71.07, 76.07, 56.07, 66.07, 86.07, 61.07, 116.07, 116.07, 116.07, 116.07, 116.07, 116.07, 116.07, 46.07, 52.07, 46.07, 61.07, 54.07, 46.07, 53.07, 51.07, 146.07, 97.07, 116.07, 76.07, 73.07, 74.07, 76.07, 81.07, 146.07, 46.07, 49.07, 56.07, 36.07, 51.07, 56.07, 49.07, 51.07, 54.07, 70.07, 61.07, 71.07, 66.07, 59.07, 61.07, 70.07, 126.07, 145.07, 76.07, 82.07, 46.07, 46.07, 44.07, 50.07, 56.07, 48.46, 61.07, 56.07, 55.07, 41.07, 56.07, 86.07, 36.07, 36.07, 56.07, 66.07, 6.07, 52.07, 166.07, 146.07, 32.07, 46.07, 29.07, 41.07, 41.07, 51.07, 36.07, 48.07, 51.07, 26.07, 91.07, 51.07, 56.07, 53.07, 55.07, 52.07, 66.07, 76.07, 66.07, 76.07, 66.07, 36.07, 50.07, 46.07, 71.07, 101.07, 81.07, 56.07, 56.07, 56.07, 56.07, 56.07, 56.07, 56.07, 61.07, 52.07, 50.07, 56.07, 56.07, 35.07, 36.07, 36.07, 56.07, 48.07, 54.07, 46.07, 50.07, 50.07, 51.07, 51.07, 56.07, 56.07, 56.07, 51.07, 55.07, 56.07, 54.07, 53.07, 55.07, 64.07, 46.07, 63.07, 53.07, 56.07, 46.07, 46.07, 46.07, 46.07, 31.07, 51.07, 46.07, 49.07, 41.07, 47.07, 51.07, 52.07, 61.07, 51.07, 51.07, 53.07, 61.07, 41.07, 86.07, 56.07, 56.07, 56.07, 56.07, 54.07, 53.07, 56.07, 54.07, 49.07, 51.07, 46.07, 48.07, 48.07, 47.07, 47.07, 54.07, 26.07, 47.07, 46.07, 61.07, 61.07, 57.84, 53.07, 51.07, 41.07, 46.07, 49.07, 47.07, 47.07, 26.07, 44.07, 48.07, 53.07, 54.07, 51.07, 58.07, 51.07, 86.07, 73.07, 63.07, 84.07, 83.07, 41.07, 46.07, 41.07, 44.07, 42.07, 36.07, 36.07, 36.07, 56.07, 51.07, 57.07, 54.07, 53.07, 46.07, 41.07, 44.07, 41.07, 56.07, 59.07, 58.07, 41.07, 46.07, 37.07, 36.07, 26.07, 38.07, 42.07, 46.07, 48.07, 58.07, 53.07, 54.07, 49.07, 49.07, 44.07, 54.07, 54.07, 46.07, 49.07, 36.07, 26.07, 59.07, 51.07, 26.07, 36.07, 37.07, 54.07, 46.07, 56.07, 50.07, 48.07, 49.07, 48.07, 48.07, 48.07, 54.07, 61.07, 63.07, 51.07, 66.07, 31.07, 36.07, 81.07, 96.07, 96.07, 96.07, 96.07, 96.07, 96.07, 42.07, 56.07, 31.07, 36.07, 46.07, 16.07, 31.07, 27.0, 27.07, 14.07, 51.07, 32.07, 46.07, 36.07, 56.07, 46.07, 26.07, 36.51, 21.07, 6.07, 36.07, 21.07, 36.07, 44.07, 44.07, 41.07, 38.07, 39.07, 46.07, 39.07, 46.07, 38.07, 56.07, 30.07, 45.07, 51.07, 16.07, 26.07, 11.07, 23.07, 10.07, 38.07, 46.07, 61.07, 48.07, 41.07, 26.07, 36.07, 86.07, 56.07, 47.07, 34.07, 23.2, 16.07, 15.07, 96.07, 45.07, 116.07, 41.07, 33.07, 34.07, 16.07, 16.07, 28.07, 41.07, 112.07, 96.07, 91.07, 100.07, 66.07, 66.07, 86.07, 97.07, 16.07, 56.07, 56.07, 56.07, 56.07, 56.07, 56.07, 56.07, 46.07, 50.07, 26.07, 46.07, 54.07, 46.07, 56.07, 66.07, 76.07, 76.07, 72.29, 41.07, 73.07, 76.07, 96.07, 96.07, 56.07, 51.07, 34.07, 44.07, 46.07, 46.07, 48.07, 46.07, 46.07, 46.07, 50.07, 58.07, 56.07, 76.07, 51.07, 42.07, 43.07, 49.07, 66.07, 81.07, 56.07, 115.07, 46.07, 41.07, 36.07, 36.07, 41.07, 49.07, 49.07, 36.07, 31.07, 36.07, 37.07, 38.07, 36.07, 38.07, 31.07, 31.07, 29.07, 31.07, 25.07, 41.07, 61.07, 61.07, 61.07, 61.07, 36.07, 34.07, 29.07, 20.07, 21.07, 18.07, 11.07, 21.07, 26.07, 26.07, 25.07, 26.07, 24.07, 25.07, 36.07, 16.07, 36.07, 41.07, 41.07, 22.07, 16.07, 26.07, 19.07, 11.07, 21.07, 21.07, 20.07, 16.07, 21.07, 16.07, 19.07, 16.07, 16.07, 21.07, 35.07, 38.07, 36.07, 96.07, 21.07, 7.07, 10.07, 13.07, 16.07, 14.07, 21.07, 16.07, 21.07, 23.07, 21.07, 19.07, 17.07, 16.07, 11.07, 26.07, 24.07, 30.07, 26.07, 26.07, 19.07, 21.07, 9.07, 16.07, 10.52, 16.07, 11.07, 11.07, 11.07, 14.07, 14.07, 17.07, 15.07, 19.07, 21.07, 23.07, 17.07, 11.07, 21.07, 26.07, 11.07, 20.07, 19.07, 2.07, 11.07, 11.07, 11.07, 14.07, 11.07, 11.07, 14.07, 11.07, 11.07, 16.07, 20.07, 22.07, 19.07, 14.07, 18.07, 25.07, 26.07, 16.07, 56.07, 11.07, 11.07, 11.07, 11.07, 11.07, 11.07, 11.07, 18.07, 3.07, 12.07, 6.07, 9.07, 11.07, 6.92, 6.07, 10.07, 6.07, 11.07, 0.07, 16.07, 14.07, 16.07, 14.07, 12.07, 9.07, 11.07, 10.07, 9.07, 7.07, 16.07, 17.07, 14.07, 12.07, 13.07, 18.07, 21.07, 17.07, 16.07, 11.07, 11.07, 11.07, 16.07, 16.07, 6.07, 14.07, 6.07, 6.07, 6.07, 12.07, 13.07, 12.07, 11.07, 12.07, 14.07, 14.07, 14.07, 12.07, 10.07, 1.07, -0.93, 4.07, 2.07, 21.07, 32.07, 46.07, 46.07, 10.07, 14.07, 16.07, 6.07, 16.07, 11.07, 21.07, 18.07, 16.07, 6.07, 15.65, 16.21, 17.7, 16.06, 24.26, 21.11, 21.04, 25.78, 25.98, 14.99, 14.68, 16.14, 14.71, 13.08, 23.64, 22.64, 22.08, 20.91, 6.97, 6.97, 6.97, 6.97, 6.97, 6.97, 18.12, 15.28, 13.4, 13.79, 11.98, 10.31, 8.27, 8.79, 9.37, 11.02, 9.4, 13.13, 14.24, 13.28, 11.78, 10.06, 10.04, 9.01, 9.25, 8.78, 8.49, 12.19, 11.37, 10.77, 10.65, 1.2, 6.23, 7.13, -0.69, -0.26, -2.08, -0.58, -0.33, 4.83, 2.9, 2.32, -1.12, -0.21, -0.41, -0.75, -1.65, -1.62, 0.67, 3.08, 3.29, 4.28, 4.92, 4.92, 4.92, 4.92, 4.56, 2.52, -4.32, -0.67, -3.74, -4.57, -5.03, -1.83, -1.48, -2.0, -1.06, 0.29, 3.22, 3.15, 2.95, 2.15, 4.83, 2.54, 0.2, 1.0, 1.2, 4.05, 6.25, 7.11, 7.54, 11.85, 11.4, 14.05, 14.14, 12.35, 12.57, 12.53, 13.71, 20.11, 14.78, 12.39, 11.67, 11.66, 11.53, 6.66, 5.34, 4.1, 4.19, 4.22, 4.93, 6.91, 7.99, 9.55, 10.64, 10.52, 6.22, 4.46, 5.95, 5.69, 6.97, 9.2, 12.63, 16.1, 10.54, 11.81, 5.79, 4.03, 3.52, 5.0, 5.23, 4.3, 5.09, 4.56, 4.33, 5.12, 4.09, 2.4, 4.56, 5.38, 10.15, 9.84, 10.55, 8.84, 5.94, 4.13, 7.53, 3.19, 3.16, 5.05, 3.52, 5.24, 5.13, 7.23, 8.79, 7.63, 8.71, 9.88, 11.06, 10.91, 5.45, 3.81, 4.42, 5.17, 5.17, 4.9, 4.37, 3.07, 3.07, 3.07, 3.07, 3.07, 3.07, 4.28, -0.78, -0.14, -0.18, 1.3, -1.57, -1.67, -0.88, -1.71, -0.37, -1.46, -1.32, 4.18, 1.07, 2.86, 0.76, 4.5, 2.58, 0.39, -1.36, -1.76, 0.24, 1.72, 0.72, 5.33, 5.99, 3.86, 4.55, 6.98, 3.7, 2.17, 3.02, 2.51, 6.07, 4.42, 5.02, 8.87, 3.64, -4.28, -4.96, -6.19, -5.68, -5.67, -6.4, -6.09, -6.15, -5.82, -6.28, -5.53, -4.79, 0.0]};
+  let CNY;
+  const cnCashName = bt('现金 · DR001','Cash · DR001');
+  const cnAdvTitle = () => bt('中债 ETF 趋势对比','CNY ETF trend comparison');
+  const cnStateName = (o,s) => o.cn && s==='coupon' ? bt('利率拖累，总收益向上','Up despite rate drag') : BT.states[s][0];
+  const cnNoDrivers = e => e.kind==='convert' ?
+    bt('可转债含转股权，不用纯债久期解释。','Convertibles include equity options; a straight-bond duration model is not used.') :
+    bt('所选窗口数据不足。','Not enough data for this window.');
+  const cnTrendNote = () => bt(
+    '超额为 ETF 相对 DR001 现金指数的净值趋势。利率按国债代表期限估算，国开债参考 1 年，地方债参考 5 年。公司债和城投债以 3 年 AAA 企业债减同期限国债作利差代理。转债只比较总收益和超额。各列独立标准化，不能相减。',
+    'Excess uses the ETF / DR001 index ratio. CGB rate proxies: 1Y for CDB, 5Y for local bonds. Corporate and LGFV spreads use 3Y AAA minus 3Y CGB. Convertibles show total and excess only. Scores are standardized separately; do not subtract them.');
+  function cnTrendHeading(rows) {
+    const count=k=>rows.filter(r=>r.L[k]?.dir===1).length;
+    const n=k=>rows.filter(r=>r.L[k]?.dir!=null).length;
+    $('bondHead').textContent=bt('趋势向上：总收益 '+count('tr')+'/'+n('tr')+'，超额 '+count('er')+'/'+n('er')+'，利率驱动 '+count('rt')+'/'+n('rt'),
+      'Uptrends: total '+count('tr')+'/'+n('tr')+', excess '+count('er')+'/'+n('er')+', rates '+count('rt')+'/'+n('rt'));
+    $('bondSub').textContent=winLabel(sel)+' · '+S.asOf+' · '+bt('人民币现金基准 DR001','CNY benchmark DR001');
+  }
+  function cnPrep() {
+    const b=cnBook, vector=a=>Array.isArray(a)&&a.length===N&&a.every(Number.isFinite);
+    if(!cnReady || !b || b.asOf!==S.asOf || b.boardChecked!==cnData.checked || !vector(b.cash) ||
+       !b.cash.every(x=>x>0) || !vector(b.drBp) || !Number.isFinite(b.drEnd) ||
+       !Array.isArray(b.shifts) || b.shifts.length!==6 ||
+       !b.shifts.every((a,j)=>vector(a)&&cnData.shifts[j].every((v,i)=>a[N-253+i]===v)) ||
+       !cnBonds.every(a=>b.dist?.[a.cnBond] && Object.entries(b.dist[a.cnBond]).every(([d,v])=>D.includes(d)&&Number.isFinite(v)&&v>0&&v<.08)))return null;
+    const windows=[...new Set([5,21,63,126,N-1-ytdBase,252,756])].filter(n=>n>0&&n<N).sort((a,b)=>a-b).concat(0);
+    const book={by:{},windows,order:cnBonds.map(a=>a.k),dr:b.drBp.map(x=>b.drEnd+x/100)};
+    const y=b.shifts.map((path,j)=>path.map(v=>cnData.yields[j]+v/100));
+    const oas={aaa:y[5].map((v,i)=>v-y[1][i])};
+    const last={aaa:S.asOf}, raw={};
+    const tenor={cgb5:2,cgb:3,cgb30:4,cdb:0,local:2,corp:1,lgfv:1,convert:1};
+    for(const {k,cnBond:id,name} of cnBonds){
+      const j=tenor[id], T=[1,3,5,10,30][j], yy=y[j], tr=CL[k], cash=b.cash;
+      const credit=id==='corp'||id==='lgfv', convert=id==='convert';
+      const m={y:[j],T,kind:convert?'convert':credit?'credit':'cgb',oas:credit?'aaa':null};
+      raw[k]=b.dist[id];
+      last[j]=S.asOf;
+      const er=bxRatio(tr,cash), rt=convert?null:bxNav(yy,T), os=credit?bxNavS(oas.aaa,yy,T):null;
+      const z={};
+      for(const [lens,path] of Object.entries({tr,er,rt,os})){
+        if(!path) continue;
+        // Require a full history for the ETF even if the benchmark predates it.
+        z[lens]=trendHistory({cnBond:id,k},path.map((v,i)=>tr[i]?v:null));
+      }
+      book.by[k]={cn:id,k,name,m,tr,cash,er,yy,rt,os,oas:credit?oas.aaa:null,z};
+    }
+    book.e=baCompute({asOf:S.asOf,px:{dates:D,close:CL},bx:{raw,cash:{c:b.cash},y,oas,last}},book).e;
+    return book;
+  }
+
+  function cnMethod(e) {
+    const id=e.cn.cn, tenor=e.cn.m.T;
+    const rate=tenor+bt(' 年国债','Y CGB');
+    const model=e.kind==='convert' ? cnNoDrivers(e)+bt('3 年国债仅作环境参照。',' 3Y CGB is context only.') :
+      bt('以'+rate+'为利率参照，按半年付息平价债估算修正久期，并非基金披露的久期。','Rate proxy: '+rate+'. Duration uses a semiannual par bond, not fund-reported duration.')+
+      (e.cn.oas?bt('利差用 3 年 AAA 企业债收益率减 3 年国债，不是持仓利差或 OAS。',' Spread proxy: 3Y AAA corporate yield less 3Y CGB, not portfolio spread or OAS.'):'')+
+      bt('按前期收益率（含适用的利差）和实际天数/365 估算计提，利率和利差贡献为负久期乘各自变动。残差含期限错配、费用等；与上方价格和分红是两种拆法。',' Carry uses prior yield including any spread, ACT/365. Rate and spread effects use negative duration times each change. Residual includes mismatch and fees. This is an alternative decomposition.');
+    return '<details class="bmeth bv-method"><summary>'+bt('数据与计算说明','Data and definitions')+'</summary><p>'+
+      bt('总收益用后复权收盘价。价格贡献按境内交易日不复权涨跌乘前一日累计净值加总，分红贡献为两者之差，含再投资，不等于票息。已剔除城投债和公司债的份额折算影响。','Total return uses adjusted closes. Price links local daily unadjusted returns at previous wealth, corrected for LGFV and corporate share conversions. Distributions are the remainder, including reinvestment, not coupons.')+
+      '</p><p>'+bt('现金以 DR001.IB 上一交易日收盘利率按实际天数/365 滚存，不是可交易产品。DR007.IB 是市场资金利率，不是政策利率。区间按主表 21、63、126、252、756 期，休市沿用最近境内收盘；全部从首个有效价算起。','Cash compounds previous DR001.IB closes on ACT/365, not an investable product. DR007.IB is a market rate, not a policy rate. Windows use 21/63/126/252/756 board sessions, carrying the last mainland close. All starts at the first valid quote.')+
+      '</p><p>'+model+'</p><p>Wind WSD · '+esc(cnData.wsd[id])+' / DR001.IB / DR007.IB · Wind EDB · '+esc(cnData.edb[e.cn.m.y[0]])+(e.cn.oas?' / '+esc(cnData.edb[5]):'')+
+      ' · '+bt('查询（北京时间）：后复权 ','Checked (UTC+8): adjusted ')+esc(cnData.checked)+bt('；不复权及资金利率 ','; unadjusted and funding ')+esc(cnBook.checked)+'</p></details>';
+  }
+
+  function cnIncomeRows(start) {
+    const cash=cnBook.cash.at(-1)/cnBook.cash[start]-1;
+    return CNY.order.map(k=>{
+      const e=CNY.e[k], o=baLink(start,N-1,e.R,e.obs);
+      return o && {...o,k,name:e.cn.name,cash,gap:o.total-cash};
+    }).filter(Boolean);
+  }
+  function cnIncomeSummary(start,label) {
+    const rows=cnIncomeRows(start);
+    if(!rows.length)return '';
+    const top=rows.reduce((a,b)=>a.total>=b.total?a:b), n=rows.filter(r=>r.gap>0).length;
+    return bt((label==='年初至今'?label:'近'+label)+'，'+rows.length+' 只中有 '+n+' 只跑赢现金（DR001 滚存 '+baPct(top.cash)+'）。'+top.name+' ETF 收益最高，为 '+baPct(top.total)+'，其中价格贡献 '+baPct(top.price)+'、分红贡献 '+baPct(top.dist)+'。',
+      label+': '+n+' of '+rows.length+' beat DR001 cash ('+baPct(top.cash)+'). '+top.name+' led at '+baPct(top.total)+' (price '+baPct(top.price)+', distributions '+baPct(top.dist)+').');
+  }
+  function cnIncome(start,label){
+    if(!CNY)return '';
+    const rows=cnIncomeRows(start);
+    const termComparison=cnPair(bt('30年国债','30Y CGB'),bt('5年国债','5Y CGB'),100*(cnData.indexed.cgb30.at(-1)/cnData.indexed.cgb30[start]-cnData.indexed.cgb5.at(-1)/cnData.indexed.cgb5[start]));
+    const delta=cnBook.shifts[1][start]-cnBook.shifts[5][start];
+    const spread=bt('3 年 AAA 企业债与国债利差','3Y AAA spread')+
+      (Math.abs(delta)<.005?bt('持平',' flat'):bt(delta>0?'扩大 ':'收窄 ',delta>0?' widened ':' narrowed ')+Math.abs(delta).toFixed(2)+' bp');
+    const scale=Math.max(...rows.map(r=>Math.abs(r.gap)),.0001);
+    const heads=bt(['品种','总收益','分红贡献','价格贡献','超额 (百分点)'],['ETF','Return','Dist.','Price','Gap (pp)']);
+    const windows=cnKeys.map((key,i)=>baBtn('income',key,cnLabels[i],key===cnKey)).join('');
+    return '<article class="cn-panel" id="cnIncome"><div class="cn-bar"><h3>'+bt('中债 ETF 收益来源','CNY bond ETF returns')+'</h3><span>'+D[start]+' → '+S.asOf+'</span></div>'+
+      '<div class="bv-options">'+windows+'</div>'+
+      '<p>'+cnIncomeSummary(start,label)+'</p><p class="inc-insight">'+termComparison+bt('。同期','; ')+spread+bt('。','.')+'</p><table><thead><tr>'+heads.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+
+      rows.map(r=>'<tr data-income="'+r.k+'"><th scope="row"><button type="button">'+esc(r.name)+' ›</button></th>'+
+      [r.total,r.dist,r.price].map(v=>'<td>'+baPct(v)+'</td>').join('')+
+      '<td class="'+(r.gap>=0?'ahead':'behind')+'"><i><b style="width:'+Math.abs(49*r.gap/scale)+'%"></b></i>'+baNum(r.gap*100)+'</td></tr>').join('')+
+      '</tbody></table><p>'+bt('点击品种查看累计贡献、利率环境和趋势对比。分红含再投资，不等于底层票息。','Select an ETF for charts, rates and trend comparisons. Distributions include reinvestment, not coupons.')+'</p></article>';
+  }
+
   function baAdvanced(e, w) {
     var h = [], md = w.mod, sp = e.kind === 'credit' || e.kind === 'em';
     if (md) h.push('<div class="ba-card ba-wide"><h4>' + bt('收益驱动估算','Estimated return drivers') +
       baBadge(w.qc) + '</h4><p class="m">' + D[md.a] + ' – ' + D[md.b] + ' · ' +
-      bt('单独估算，不与上方贡献相加。', 'Separate estimate. Do not add to the figures above.') + '</p>' +
+      bt('单独估算，不与上方贡献相加。', 'Separate estimate. Do not add to the figures above.') +
+      (e.cn ? bt('利率参照：'+e.cn.m.T+' 年国债。',' Rates: '+e.cn.m.T+'Y CGB.') +
+        (sp ? bt('利差参照：3 年 AAA 企业债减国债，非基金实际利差。',' Spread: 3Y AAA minus CGB, not portfolio spread.') : '') : '') + '</p>' +
       baWf(baModItems(e, md), baPct) + '</div>');
-    else if (e.kind !== 'tips') h.push('<p>' + bt('该区间缺少完整的估算数据。','Incomplete data for this estimate.') + '</p>');
+    else if (e.kind !== 'tips' && e.kind !== 'convert') h.push('<p>' + bt('该区间缺少完整的估算数据。','Incomplete data for this estimate.') + '</p>');
     /* 4 趋势度归因：视角一在首页当前日期，视角二在估算截止日，各自与同一天的趋势度对账 */
     var wl = winLabel(sel), tv = baTrendViews(e), gap = tv.B && e.M < e.L;
     h.push('<div class="ba-card ba-wide"><h4>' + esc(BAT.trT) + '</h4><p class="m">' + esc(BAT.trM(wl)) + '</p>');
@@ -5220,9 +5400,9 @@ function baTrendViews(e) { /* 视角一在 L（观测截止），视角二在 M�
     if (tv.A) h.push('<div><h5>' + esc(BAT.trA) + '</h5>' + baWf([{ lab: BAT.trCash, v: tv.A.parts.cash }, { lab: BAT.trEx, v: tv.A.parts.excess }, { lab: BAT.trNow(e.trendEnd), v: tv.A.S, total: true }], baNum) + '</div>');
     if (tv.B) { var it = [{ lab: BAT.carry, v: tv.B.parts.carry }, { lab: BAT.rate, v: tv.B.parts.rate }]; if (sp) it.push({ lab: BAT.spread, v: tv.B.parts.spread }); it.push({ lab: BAT.resid, v: tv.B.parts.resid }); it.push({ lab: gap ? BAT.trLast(e.modelEnd) : BAT.trNow(e.modelEnd), v: tv.B.S, total: true });
       h.push('<div><h5>' + esc(BAT.trB) + '</h5>' + baWf(it, baNum) + '</div>'); }
-    else h.push('<div><h5>' + esc(BAT.trB) + '</h5><p class="m">' + esc(BAT.trNoB) + '</p></div>');
+    else h.push('<div><h5>' + esc(BAT.trB) + '</h5><p class="m">' + esc(e.cn ? cnNoDrivers(e) : BAT.trNoB) + '</p></div>');
     h.push('</div></div>');
-    h.push('<details class="bmeth"><summary>' + esc(BAT.methT) + '</summary>' + BAT.meth.map(function (p) { return '<h5>' + esc(p[0]) + '</h5><p>' + esc(p[1]) + '</p>'; }).join('') + '</details>');
+    if (!e.cn) h.push('<details class="bmeth"><summary>' + esc(BAT.methT) + '</summary>' + BAT.meth.map(function (p) { return '<h5>' + esc(p[0]) + '</h5><p>' + esc(p[1]) + '</p>'; }).join('') + '</details>');
     return h.join('');
   }
   /* ==== BA_UI_END ==== */
@@ -5556,7 +5736,7 @@ function baTrendViews(e) { /* 视角一在 L（观测截止），视角二在 M�
     const j=cnState.term;
     const values=dates.map((d,i)=>cnAttribution(cnTerms[j],ys[j][i],(ys[j][i]-prior[j])*100,(Date.parse(d)-Date.parse(dates[0]))/86400000/365));
     const items=[[3,t('估算总收益','Est. return'),'total'],[0,t('票息','Coupon'),'dist'],[1,t('资本利得','Price'),'price']];
-    const title=t('中债收益归因','Bond attribution');
+    const title=t('平价债收益估算','Par bond estimates');
     el.innerHTML=`<div class="cn-bar"><h3>${title}</h3>${cnTabs('term',names.slice(0,5).concat(t('3年AAA','AAA 3Y')))}</div>
       ${cnMetrics(items.map(([k,label,color])=>[label,cnFmt(attr[j][k], '%',3),color]))}
       <div class="cn-chart"></div>
@@ -5649,6 +5829,7 @@ function baTrendViews(e) { /* 视角一在 L（观测截止），视角二在 M�
         <article class="cn-panel" id="cnYields"></article>
         <article class="cn-panel" id="cnAttribution"></article>
       </div>
+      ${cnIncome(idx,label)}
       <details class="cn-details" ${detailOpen?'open':''}><summary>${t('各期限收益归因明细 · 平价债模型估算','Attribution by tenor · par bond estimates')}</summary>
       <p>${t('票息 + 资本利得 = 估算总收益。久期贡献已计入资本利得，不重复相加。','Coupon + price = estimated return. Duration is included in price, not added again.')}</p>
       <table class="cn-table"><thead><tr>${heads.map(h=>'<th>'+h+'</th>').join('')}</tr></thead>
@@ -5667,6 +5848,15 @@ function baTrendViews(e) { /* 视角一在 L（观测截止），视角二在 M�
     const views={pair:()=>cnComparison($('cnCompare'),idx),rates:()=>cnRates($('cnYields'),ctx),term:()=>cnBond($('cnAttribution'),ctx)};
     Object.values(views).forEach(draw=>draw());
     body.onclick=e=>{
+      const period=e.target.closest('[data-bv="income"]');
+      if(period){
+        const y=$('cnIncome').getBoundingClientRect().top;
+        $('cnWindows').querySelector('[data-cn="'+period.dataset.value+'"]').click();
+        window.scrollBy({top:$('cnIncome').getBoundingClientRect().top-y,behavior:'instant'});
+        return;
+      }
+      const income=e.target.closest('[data-income]');
+      if(income){cnDrawerState.n=N-1-idx;openDrawer(income.dataset.income);return;}
       const btn=e.target.closest('[data-view]');
       if(!btn)return;
       const {view,i}=btn.dataset;
@@ -6019,6 +6209,7 @@ function baTrendViews(e) { /* 视角一在 L（观测截止），视角二在 M�
         const lead=scores.length?deskText('趋势度最高：','Strongest: ')+term(scores[0])+deskText('，最低：',' · weakest: ')+term(scores.at(-1))+deskText('。 ','. '):'';
         h+='<tr class="mx-note"><td colspan="'+nc+'">'+esc(lead+deskText('按人民币 ETF 后复权价计算，点行看走势与历史信号。','CNY adjusted ETF closes. Select a row for the chart and signals.'))+'</td></tr>';
       }
+      if (g[0] === 'A债' && CNY) h += '<tr class="mx-note"><td colspan="' + nc + '">' + esc(cnIncomeSummary(N-253,BAT.win[252])) + '</td></tr>';
       if (g[0] === '债券') { var bl = dkBaText(); if (bl) h += '<tr class="mx-note"><td colspan="' + nc + '">' + esc(bl) + '</td></tr>'; }
       list.forEach(function (x) { any = true;
         var fl = []; if (x.tag) fl.push('<i class="tg tg-' + x.tag + '">' + esc(x.tag === 'div' ? TXT.tagDiv : TXT.tagWeak) + '</i>'); if (x.changed) fl.push('<i class="tg mx-chg">' + esc(DKT.chgT) + '</i>');
@@ -6030,12 +6221,12 @@ function baTrendViews(e) { /* 视角一在 L（观测截止），视角二在 M�
     box.innerHTML = h + '</table>' + (any ? '' : '<p class="rv">' + esc(DKT.noRow) + '</p>');
   }
   function dkDrawerBA(k) {   /* 债券详情的“收益来源”：完整归因面板，跟着当前打开的债券 */
-    if (typeof BA_MAP === 'undefined' || !BA_MAP[k] || !$('dbody')) return;
-    if(!BAR)BAR=baCompute(S);if(!BAR||!BAR.e[k])return;
+    if ((!BA_MAP[k] && !CNY?.by[k]) || !$('dbody')) return;
+    if(!CNY?.by[k]){if(!BAR)BAR=baCompute(S);if(!BAR?.e[k])return;}
     $('dbody').insertAdjacentHTML('beforeend', '<div class="dsec ba-dr"><div class="ba-panel"></div></div>');
-    if(DESK && BXD && dk.advanced){
+    if(DESK && (BXD || CNY?.by[k]) && dk.advanced){
       var advanced=dk.advanced.cloneNode(true);
-      advanced.querySelector('summary').textContent=BAT.adv;
+      advanced.querySelector('summary').textContent=CNY?.by[k]?cnAdvTitle():BAT.adv;
       advanced.id='deskBondTools';$('dbody').querySelector('.ba-dr').appendChild(advanced);
       advanced.addEventListener('click',function(ev){
         var btn=ev.target.closest('button[data-m]'),row=ev.target.closest('tr[data-k]');
@@ -6044,8 +6235,9 @@ function baTrendViews(e) { /* 视角一在 L（观测截止），视角二在 M�
       });
       renderBond(cur.R);
     }
-    drawerState.k = k;
-    renderPanel($('dbody').querySelector('.ba-panel'), drawerState);
+    const state=CNY?.by[k]?cnDrawerState:drawerState;
+    state.k = k;
+    renderPanel($('dbody').querySelector('.ba-panel'), state);
   }
   /* ---- 日历：按北京时间的实际打开时刻分过去和接下来；全量可展开 ---- */
   function dkNowBJ() { return new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 16).replace('T', ' '); }
@@ -6161,7 +6353,7 @@ function baTrendViews(e) { /* 视角一在 L（观测截止），视角二在 M�
   if (DESK) {dkBuild();deskPrepare();}
   /* ==== DK_END ==== */
   function setupBond() {
-    BXD = bxPrep(); baSetup();
+    BXD = bxPrep(); CNY=cnPrep(); baSetup();
     var box = $('s-bond'); if (!box) return;
     box.addEventListener('click', function (ev) {
       var e = ev.target, n = 0;
@@ -6199,12 +6391,21 @@ function baTrendViews(e) { /* 视角一在 L（观测截止），视角二在 M�
   renderWinBtns(); renderFilters(); renderHeatTabs(); renderRuleBtns(); renderFail(); renderOpinion(); renderRules(); renderFoot(); renderKeys(); setupExt();
   renderMacro();
   refresh(); renderLong(); if(DESK){dkTocSync();dkSpy();}
-  if (/^#bond-[A-Z]+$/.test(location.hash) && BA_ORDER.indexOf(location.hash.slice(6)) >= 0) openDrawer(location.hash.slice(6));
+  function openBondLink(){
+    const k=location.hash.slice(6);
+    if(location.hash.startsWith('#bond-') && (BA_ORDER.includes(k)||CNY?.order.includes(k))) openDrawer(k);
+    if(location.hash==='#cnIncome' && $('cnIncome')){
+      closeDrawer();
+      requestAnimationFrame(()=>$('cnIncome').scrollIntoView({behavior:'instant'}));
+    }
+  }
+  openBondLink();
+  window.addEventListener('hashchange',openBondLink);
   if (location.hash === '#s-china') requestAnimationFrame(()=> $('s-china').scrollIntoView({behavior:'instant'}));
   paintBg(); setupReveal(); setupScroll(); setupDots(); setupTone(); setupTips();
   var rz;
   window.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(function () { renderQuad(cur.R); renderHeat(cur.R); showClimate(); renderRule(cur.chartRB); renderLong(); renderTrack();
-    renderMacro(); renderNews(cur.R); renderVal(cur.R); renderCal(); dkRender(cur.R); if (drK) { drawDChart(RK[drK]); if (BXD && hasOwn(BXD.by, drK)) drawBondCharts(drK); } }, 180); });
+    renderMacro(); renderNews(cur.R); renderVal(cur.R); renderCal(); dkRender(cur.R); if (drK) { drawDChart(RK[drK]); if (CNY?.by[drK] || (BXD && hasOwn(BXD.by, drK))) drawBondCharts(drK); } }, 180); });
 })();
 </script>
 </body>

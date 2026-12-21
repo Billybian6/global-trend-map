@@ -74,6 +74,16 @@ def render():
     require(app.count('/* INSERT_CHINA_DATA */') == china.count('/* CHINA_JSON */ null') == 1,
             '缺少中国市场模块入口')
     app = app.replace('/* INSERT_CHINA_DATA */', china.replace('/* CHINA_JSON */ null', json.dumps(cn)))
+    cny = json.loads((ROOT / 'data/cny-bonds.json').read_text())
+    require(cny['asOf']==cn['asOf'] and cny['boardChecked']==cn['checked'], '中债分析版本不匹配')
+    require(cny['cash'][0]==100 and all(v>0 for v in cny['cash']), '现金指数异常')
+    require(len(cny['shifts'])==6 and all(x[-253:]==y for x,y in zip(cny['shifts'], cn['shifts'])), '中债利率不匹配')
+    require(all(len(a)==len(cn['axis']) for a in [cny['cash'],cny['drBp'],*cny['shifts']]), '中债序列未对齐')
+    require(cny['dist'].keys()==cn['fresh'].keys() and all(d in cn['axis'] and 0<v<.08
+            for ev in cny['dist'].values() for d,v in ev.items()), '中债分红数据异常')
+    cny_view = (SRC / 'cny-bonds.js').read_text(encoding='utf-8')
+    require(app.count('/* INSERT_CNY_VIEW */') == cny_view.count('/* CNY_JSON */ null') == 1, '缺少中债分析')
+    app = app.replace('/* INSERT_CNY_VIEW */', cny_view.replace('/* CNY_JSON */ null', json.dumps(cny, allow_nan=False)))
     panel = (SRC / 'bond-view.js').read_text(encoding='utf-8')
     require(app.count('/* INSERT_BOND_VIEW */') == panel.count('/* FOMC_JSON */ null') == 1,
             '缺少债券模块或政策数据入口')

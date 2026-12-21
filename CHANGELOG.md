@@ -4,6 +4,13 @@
 
 界面版本、行情日期和 Driven 的平台版本是三件事。每次发布保留 Git 标签、相对上一版的改动、数据口径和 Driven 交付状态。标签链接指向该次提交，不随分支后续提交变动。
 
+## v40 · 2026-12-21 · 中债 ETF 归因与利率联动
+
+[看板](https://billybian6.github.io/global-trend-map/?lang=zh&v=40#cnIncome) · [源码](https://github.com/Billybian6/global-trend-map/tree/v40-cny-attribution) · [Driven UI 包](https://raw.githubusercontent.com/Billybian6/global-trend-map/v40-cny-attribution/handoff/driven-ui.zip)
+
+- 8 只境内 ETF 接入海外债同款详情，新增分红、价格、DR001 超额、DR007 环境、久期与信用利差代理、趋势对比和分歧历史。转债保留可观测收益和相对现金，不估纯债久期。行情截至 2026-12-18。
+- v39 样本、整体信号和回测不变；新增按交易日链接的派生数据，处理两次份额折算。已准备可回迁 UI 包，未更新 Driven 原址。
+
 ## v39 · 2026-12-21 · A债进入主样本
 
 [看板](https://billybian6.github.io/global-trend-map/?lang=zh&v=39) · [源码](https://github.com/Billybian6/global-trend-map/tree/v39-cn-bonds) · [Driven UI 包](https://raw.githubusercontent.com/Billybian6/global-trend-map/v39-cn-bonds/handoff/driven-ui.zip)

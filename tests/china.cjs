@@ -94,7 +94,7 @@ function verifyRow(cells,i,s){
         assert.equal(await p.locator('#cnTrends'+target+' b').innerText(),value);
         await p.click(source+target);
         await p.locator('#drawer.on .dchart svg').waitFor();
-        assert.ok((await p.locator('#drawer .dlv').innerText()).includes(value.replace('*','')));
+        assert.ok((await p.locator('#dbody > .dlv').innerText()).includes(value.replace('*','')));
         await p.keyboard.press('Escape');
       }
       await p.click('#winBtns [data-w="1m"]');

@@ -2222,7 +2222,7 @@
     if (!x && !bref) return;
     var same = drK === k;
     drK = k;
-    if(DESK)$('drawer').classList.toggle('has-ba',!!(x&&BA_MAP[k]));
+    if(DESK)$('drawer').classList.toggle('has-ba',!!(x&&(BA_MAP[k]||CNY?.by[k])));
     $('dbody').innerHTML = x ? drawerHtml(x) : bondRefHtml(k);
     if (!$('drawer').classList.contains('on')) drOpenT = Date.now();
     $('drawer').classList.add('on'); $('drawer').setAttribute('aria-hidden', 'false'); $('scrim').classList.add('on');
@@ -2283,7 +2283,7 @@
       return '<div class="dev"><span class="dt">' + esc(o.v.date.slice(5)) + ' · ' + (o.v.by === 'me' ? Tn('我') : 'Driven') + '</span><span class="cl ' + (o.c.d > 0 ? 'up' : 'dn') + (o.c.k == null ? ' grp' : '') + '">' +
         (o.c.d > 0 ? TXT.up : TXT.dn) + (o.c.k == null ? ' ' + esc(gName(o.c.g)) + Tn('整组') : '') + '</span><span class="m">' + (s ? TXT.dScore(s) : TXT.dWait) + '</span></div>';
     }).join('') + '</div>');
-    if (BXD && hasOwn(BXD.by, a.k)) out.push('<details class="bmeth ba-history"><summary>' +
+    if (CNY?.by[a.k] || (BXD && hasOwn(BXD.by, a.k))) out.push('<details class="bmeth ba-history"><summary>' +
       bt('趋势度与历史信号', 'Trend scores and past signals') + '</summary>' + bondDrawerHtml(a.k) + '</details>');
     if (a.cnBond) out.push('<p class="dnote">'+deskText('Wind WSD · 人民币 ETF 后复权收盘价，走势从首个有效收盘归一为 100。计入全球信号和规则回测。','Wind WSD · CNY ETF adjusted close, rebased to 100. Included in global signals and rule backtests.')+'</p>');
     if (a.supplement) out.push('<p class="dnote">'+deskText('Wind · 走势按首日 100 归一化。补充观察，不计入全球统计与回测。','Wind · Rebased to 100. Supplement only, outside global totals and tests.')+'</p>');
@@ -2691,13 +2691,13 @@
     return out.order.length ? out : null;
   }
   function RK0(k) { var i = KIDX[k]; return i == null ? k : A[i].a.name; }
-  function bxCalc() {
-    return BXD.order.map(function (k) {
-      var o = BXD.by[k], L = {}, i;
+  function bxCalc(book=BXD) {
+    return book.order.map(function (k) {
+      var o = book.by[k], L = {}, i;
       ['tr', 'er', 'rt', 'os'].forEach(function (id) { if (!o.z[id]) return; var ser = windowSeries(o.z[id],sel), s = ser[N - 1]; L[id] = { ser: ser, s: s, dir: dir3(s), lv: lvl(s) }; });
       var st = new Array(N), dv = new Array(N);
       for (i = 0; i < N; i++) {
-        var a = dir3(L.tr.ser[i]), b = dir3(L.er.ser[i]), c = dir3(L.rt.ser[i]);
+        var a = dir3(L.tr.ser[i]), b = dir3(L.er.ser[i]), c = L.rt ? dir3(L.rt.ser[i]) : null;
         if (a == null || b == null || c == null) { st[i] = null; dv[i] = false; } else { st[i] = bxState(a, b, c); dv[i] = Math.max(a, b, c) === 1 && Math.min(a, b, c) === -1; }
       }
       return { o: o, L: L, st: st, dv: dv, state: st[N - 1] };
@@ -2719,12 +2719,14 @@
     for (i = Math.max(0, x0); i <= t; i++) { if (lp[i] == null) continue; var xx = i - x0, yy = lp[i]; sx += xx; sy += yy; sxx += xx * xx; syy += yy * yy; sxy += xx * yy; kk++; }
     var cxx = sxx - sx * sx / kk, cyy = syy - sy * sy / kk, cxy = sxy - sx * sy / kk, r2 = (kk > 60 && cxx > 0 && cyy > 0) ? (cxy * cxy) / (cxx * cyy) : null;
     var ser = row.L[id].ser, d0 = dir3(ser[t]), n = 0, j2 = t;
-    while (j2 >= START && ser[j2] != null && dir3(ser[j2]) === d0) { n++; j2--; }
+    while (j2 >= START && ser[j2] != null && dir3(ser[j2]) === d0) { if(!o.cn || cnData.fresh[o.cn][j2]==='1') n++; j2--; }
     var from = (j2 >= START && ser[j2] != null) ? dir3(ser[j2]) : null;
     return { ch: ch, mom: mom, maS: maS, slope: (m60 != null && m60p != null && m60p > 0) ? m60 / m60p - 1 : null, r2: r2, n: n, since: D[j2 + 1], open: j2 < START, from: from };
   }
   function bxPill(l) { return (!l || l.s == null) ? '<span class="m">—</span>' : '<span class="chip lv-' + l.lv + '">' + TXT.word[l.lv] + '</span> <span class="bs">' + fS(l.s) + '</span>'; }
   function bxStatePill(row) {
+    if (row.o.cn && row.state==='coupon') return '<span class="chip lv-f">'+cnStateName(row.o,row.state)+'</span>';
+    if (row.o.cn && !row.L.rt) return '<span class="m">'+bt('含转股权','Equity option')+'</span>';
     if (!row.state) return '<span class="m">' + BT.na + '</span>';
     var s = BT.states[row.state], cl = row.state === 'bull' || row.state === 'improve' ? 'lv-u' : (row.state === 'bear' ? 'lv-d' : 'lv-f');
     return '<span class="chip ' + cl + '" title="' + esc(s[1]) + '">' + esc(s[0]) + '</span><small class="bsd">' + esc(s[1]) + '</small>';
@@ -2741,17 +2743,23 @@
     return cells.join('') + '<td class="num">' + (a.mom == null ? '—' : fS(a.mom)) + '</td><td>' + esc(ma) + '</td><td class="num">' + (a.r2 == null ? '—' : Math.round(a.r2 * 100) + '%') + '</td><td>' + esc(chg) + '</td>';
   }
   function renderBond(R) {
+    if (CNY) cur.cnyRows=bxCalc(CNY);
     var sec = DESK ? $('deskBondTools') : $('s-bond'); if (!sec) { if (BXD) cur.BX = bxCalc(); return; }   /* 电脑端没有债券独立页，归因在详情里 */
-    if (!BXD) { sec.hidden = true; return; }
+    if (!BXD && !CNY) { sec.hidden = true; return; }
     sec.hidden = false;
     if(!DESK)renderBA();
-    var rows = bxCalc(); cur.BX = rows;
-    var main = rows.filter(function (r) { return !r.o.ref; }), c = { n: main.length, tr: 0, er: 0, rt: 0, coupon: [], bear: [], bull: [] };
-    main.forEach(function (r) { if (r.L.tr.dir === 1) c.tr++; if (r.L.er.dir === 1) c.er++; if (r.L.rt.dir === 1) c.rt++; if (r.state === 'coupon') c.coupon.push(r.o.name); if (r.state === 'bear') c.bear.push(r.o.name); if (r.state === 'bull') c.bull.push(r.o.name); });
-    $('bondHead').textContent = BT.head(c);
-    var lab = winLabel(sel), yd = BXD.last.DGS2 || '—';
-    $('bondSub').textContent = BT.sub(lab, yd);
-    var lg = BXD.last.DFII5 || BXD.last.BAMLC0A0CM; if (lg && lg !== yd) $('bondSub').textContent += (LANG === 'en' ? ' TIPS real yields and credit spreads are as of ' + lg + '.' : ' 实际收益率和信用利差最新一期是 ' + lg + '。');
+    var local=!!CNY?.by[DESK?drK:screenState.k];
+    cur.BX = BXD?bxCalc():[];
+    var rows = local ? cur.cnyRows : cur.BX;
+    if(local) cnTrendHeading(rows);
+    else {
+      var main = rows.filter(function (r) { return !r.o.ref; }), c = { n: main.length, tr: 0, er: 0, rt: 0, coupon: [], bear: [], bull: [] };
+      main.forEach(function (r) { if (r.L.tr.dir === 1) c.tr++; if (r.L.er.dir === 1) c.er++; if (r.L.rt.dir === 1) c.rt++; if (r.state === 'coupon') c.coupon.push(r.o.name); if (r.state === 'bear') c.bear.push(r.o.name); if (r.state === 'bull') c.bull.push(r.o.name); });
+      $('bondHead').textContent = BT.head(c);
+      var lab = winLabel(sel), yd = BXD.last.DGS2 || '—';
+      $('bondSub').textContent = BT.sub(lab, yd);
+      var lg = BXD.last.DFII5 || BXD.last.BAMLC0A0CM; if (lg && lg !== yd) $('bondSub').textContent += (LANG === 'en' ? ' TIPS real yields and credit spreads are as of ' + lg + '.' : ' 实际收益率和信用利差最新一期是 ' + lg + '。');
+    }
     $('bondBtns').innerHTML = BT.btns.map(function (b) { return '<button class="fbtn" type="button" data-m="' + b[0] + '" aria-pressed="' + (bxMode === b[0]) + '">' + esc(b[1]) + '</button>'; }).join('');
     var h = [];
     if (bxMode === 'all') {
@@ -2762,10 +2770,11 @@
       h.push('</tbody></table>');
     } else {
       h.push('<table class="btab"><thead><tr><th>' + BT.colAsset + '</th><th>' + BT.lens[bxMode] + '</th>' + BT.colAux.map(function (t) { return '<th>' + t + '</th>'; }).join('') + '<th>' + BT.colMom + '</th><th>' + BT.colMa + '</th><th>' + BT.colR2 + '</th><th>' + BT.colChg + '</th></tr></thead><tbody>');
-      rows.forEach(function (r) { h.push('<tr class="bx-r" data-k="' + esc(r.o.k) + '"><td class="bx-n"><b>' + esc(r.o.name) + '</b><i>' + esc(r.o.k) + (r.o.ref ? ' · ' + esc(BT.ref) : '') + '</i></td><td>' + bxPill(r.L[bxMode]) + '</td>' + bxAuxCells(r, bxMode) + '</tr>'); });
+      rows.forEach(function (r) { h.push('<tr class="bx-r" data-k="' + esc(r.o.k) + '"><td class="bx-n"><b>' + esc(r.o.name) + '</b><i>' + esc(r.o.k) + (r.o.ref ? ' · ' + esc(BT.ref) : '') + '</i></td><td>' + bxPill(r.L[bxMode]) + '</td>' + (r.L[bxMode]?bxAuxCells(r, bxMode):'<td colspan="8">—</td>') + '</tr>'); });
       h.push('</tbody></table><p class="foot-note">' + esc(BT.auxNote) + (bxMode === 'rt' ? '' : '') + '</p>');
     }
     $('bondBox').innerHTML = '<div class="btw">' + h.join('') + '</div>';
+    if(local) { $('bondNote').textContent=cnTrendNote(); return; }
     var ms = BT.method(S.asOf).map(function (p) { return '<h5>' + esc(p[0]) + '</h5><p>' + esc(p[1]) + '</p>'; }).join('');
     var maps = '<h5>' + (LANG === 'en' ? 'Maturity and spread mapping' : '期限和利差对应') + '</h5><p>' + BXD.order.map(function (k) { var m = BXMAP[k]; return k + ' → ' + BT.mapTxt[k] + (m.oas ? (LANG === 'en' ? ', spread: ' : '，利差：') + BT.oasTxt[k] : ''); }).join(LANG === 'en' ? '; ' : '；').replace(/；/g, LANG === 'en' ? '; ' : '；') + '</p>';
     $('bondNote').innerHTML = '<details class="bmeth"><summary>' + esc(BT.methodT) + '</summary>' + ms + maps + bxValHtml() + '<p class="m">' + esc(BT.srcLine) + '</p></details>';
@@ -2777,22 +2786,23 @@
     return '<h5>' + esc(BT.valT) + '</h5><p>' + esc(BT.valLead(v.lead)) + '</p><p>' + esc(BT.valDur(v.dur)) + '</p><div class="btw"><table class="btab bval"><thead><tr>' + BT.valCols.map(function (t) { return '<th>' + esc(t) + '</th>'; }).join('') + '</tr></thead><tbody>' + rows.join('') + '</tbody></table></div><p class="m">' + esc(BT.valNote) + '</p>';
   }
   /* ---- 资产详情里的债券部分 ---- */
-  function bxRow(k) { if (!cur.BX) return null; for (var i = 0; i < cur.BX.length; i++) if (cur.BX[i].o.k === k) return cur.BX[i]; return null; }
+  function bxRow(k) { if(CNY?.by[k])return cur.cnyRows?.find(r=>r.o.k===k); if (!cur.BX) return null; for (var i = 0; i < cur.BX.length; i++) if (cur.BX[i].o.k === k) return cur.BX[i]; return null; }
   function bxIntervals(flags) { var out = [], i = 0; while (i < N) { if (flags[i]) { var j = i; while (j + 1 < N && flags[j + 1]) j++; if (j - i + 1 >= 5) out.push([i, j]); i = j + 1; } else i++; } return out; }
   function bondDrawerHtml(k) {
     var r = bxRow(k); if (!r) return '';
-    var o = r.o, ids = r.L.os ? ['tr', 'er', 'rt', 'os'] : ['tr', 'er', 'rt'], h = [];
-    h.push('<div class="dsec"><h4>' + BT.dSec + '</h4><div class="dlv">' + bxStatePill(r) + '</div>');
+    var o = r.o, ids = Object.keys(r.L), h = [];
+    h.push('<div class="dsec"><h4>' + (o.cn?bt('中债趋势','CNY bond trends'):BT.dSec) + '</h4><div class="dlv">' + bxStatePill(r) + '</div>');
     h.push('<table class="dtab"><tr><th></th>' + WINS.map(function (w) { return '<th' + (sel.indexOf(w.key) < 0 ? ' class="off"' : '') + '>' + esc(wTiny(w)) + '</th>'; }).join('') + '<th>' + BT.dSel + '</th><th>' + BT.dAgo + '</th></tr>' +
       ids.map(function (id) { var z = o.z[id], ser = r.L[id].ser; return '<tr><td>' + BT.lensShort[id] + '</td>' + WINS.map(function (w) { return '<td>' + fS(z.z[w.key][N - 1]) + '</td>'; }).join('') + '<td><b>' + fS(r.L[id].s) + '</b></td><td>' + fS(ser[N - 61]) + '</td></tr>'; }).join('') + '</table>');
-    h.push('<p class="dp m">' + ids.map(function (id) { return BT.lensShort[id] + '：' + BT.lensDesc[id]; }).join('；') + '</p></div>');
+    h.push('<p class="dp m">' + ids.map(function (id) { return BT.lensShort[id] + '：' + (o.cn && id==='er'?bt('相对 DR001 的净值','NAV vs DR001'):BT.lensDesc[id]); }).join('；') + '</p></div>');
     h.push('<div class="dsec"><h4>' + BT.dAux + '</h4><div class="btw"><table class="dtab bax"><tr><th></th>' + BT.colAux.map(function (t) { return '<th>' + t + '</th>'; }).join('') + '<th>' + BT.colMom + '</th><th>' + BT.colMa + '</th><th>' + BT.colR2 + '</th><th>' + BT.colChg + '</th></tr>' +
       ids.map(function (id) { return '<tr><td>' + BT.lensShort[id] + '</td>' + bxAuxCells(r, id) + '</tr>'; }).join('') + '</table></div><p class="dnote">' + esc(BT.auxNote) + '</p></div>');
     h.push('<div class="dsec">' +
       (o.ref ? '<p class="bch-t">' + BT.cA + '</p><div class="bch" id="bchA"></div><div class="bleg" id="blegA"></div>' +
       '<p class="bch-t">' + BT.cB + '</p><div class="bch" id="bchB"></div>' +
       '<p class="bch-t">' + BT.cC + '</p><div class="bch" id="bchC"></div>' : '') +
-      '<p class="bch-t">' + BT.cD + '</p><div class="bch" id="bchD"></div><div class="bleg" id="blegD"></div></div>');
+      '<p class="bch-t">' + (o.cn?bt('选中窗口的趋势度','Selected trend scores'):BT.cD) + '</p><div class="bch" id="bchD"></div><div class="bleg" id="blegD"></div></div>');
+    if(!r.L.rt)return h.join('');
     var iv = bxIntervals(r.dv), nd = r.dv.filter(function (v) { return v; }).length, tot = r.st.filter(function (v) { return v != null; }).length;
     h.push('<div class="dsec"><h4>' + BT.dDiv + '</h4><p class="dp m">' + BT.dDivDays(nd, tot) + '</p>' + (iv.length ? iv.slice(-8).reverse().map(function (p) {
       var e = p[1], dd = [dir3(r.L.tr.ser[e]), dir3(r.L.er.ser[e]), dir3(r.L.rt.ser[e])].map(function (d) { return BT.dir[String(d)]; }).join(' ');
@@ -2800,7 +2810,7 @@
     }).join('') : '<p class="dp">' + BT.dDivNone + '</p>') + '</div>');
     var ch = [], prev = null, i;
     for (i = 0; i < N; i++) { var s = r.st[i]; if (s == null) continue; if (prev != null && s !== prev) ch.push([i, prev, s]); prev = s; }
-    h.push('<div class="dsec"><h4>' + BT.dChg + '</h4>' + (ch.length ? ch.slice(-6).reverse().map(function (c2) { return '<div class="dev"><span class="dt">' + esc(D[c2[0]].slice(2)) + '</span><span>' + esc(BT.states[c2[1]][0]) + ' → ' + esc(BT.states[c2[2]][0]) + '</span></div>'; }).join('') : '<p class="dp">' + BT.dChgNone + '</p>') + '</div>');
+    h.push('<div class="dsec"><h4>' + BT.dChg + '</h4>' + (ch.length ? ch.slice(-6).reverse().map(function (c2) { return '<div class="dev"><span class="dt">' + esc(D[c2[0]].slice(2)) + '</span><span>' + esc(cnStateName(o,c2[1])) + ' → ' + esc(cnStateName(o,c2[2])) + '</span></div>'; }).join('') : '<p class="dp">' + BT.dChgNone + '</p>') + '</div>');
     return h.join('');
   }
   function bxLine(boxId, spec) {
@@ -2826,17 +2836,17 @@
   }
   function bxLegend(id, items) { var e = $(id); if (e) e.innerHTML = items.map(function (it) { return '<span><i style="background:' + it[1] + '"></i>' + esc(it[0]) + '</span>'; }).join(''); }
   function drawBondCharts(k) {
-    var r = bxRow(k); if (!r) return; var o = r.o, i;
+    var r = bxRow(k); if (!r) return; var o = r.o, i, nm=o.name;
     if (o.ref) {
     var c0 = 0; for (i = 0; i < N; i++) if (o.tr[i] != null && o.cash[i] != null) { c0 = i; break; }
     var nT = o.tr.map(function (v) { return (v != null && o.tr[c0]) ? v / o.tr[c0] : null; }), nC = o.cash.map(function (v) { return (v != null && o.cash[c0]) ? v / o.cash[c0] : null; });
-    var nm = o.name;
     bxLine('bchA', { series: [{ a: nT, col: '#121418' }, { a: nC, col: '#9aa1ad' }], aria: nm + BT.cA });
     bxLegend('blegA', [[BT.legETF, '#121418'], [BT.legCash, '#9aa1ad']]);
     bxLine('bchB', { series: [{ a: o.er, col: '#3f6fb5' }], aria: nm + BT.cB, bands: [1] });
     bxLine('bchC', { series: [{ a: o.yy, col: '#ec7a08' }], aria: nm + BT.cC, fmt: function (v) { return v.toFixed(2) + '%'; } });
     }
-    var ser = [{ a: r.L.tr.ser, col: '#121418' }, { a: r.L.er.ser, col: '#3f6fb5' }, { a: r.L.rt.ser, col: '#ec7a08' }], lg = [[BT.legTR, '#121418'], [BT.legER2, '#3f6fb5'], [BT.legRT, '#ec7a08']];
+    var ser = [{ a: r.L.tr.ser, col: '#121418' }, { a: r.L.er.ser, col: '#3f6fb5' }], lg = [[BT.legTR, '#121418'], [BT.legER2, '#3f6fb5']];
+    if (r.L.rt) { ser.push({ a: r.L.rt.ser, col: '#ec7a08' }); lg.push([BT.legRT, '#ec7a08']); }
     if (r.L.os) { ser.push({ a: r.L.os.ser, col: '#8a63d2' }); lg.push([BT.legOS, '#8a63d2']); }
     bxLine('bchD', { series: ser, i0: observationStart(), bands: [LV_U, -LV_U], aria: nm + BT.cD, H: 150 });
     bxLegend('blegD', lg);
@@ -2882,21 +2892,25 @@ function baGrade(m, r2) { /* 质量：同时看残差绝对值、残差占各项
   if (ar <= 0.0025 || ratio <= 0.10) g = 'good'; else if (ar > 0.01 && ratio > 0.25) g = 'weak'; else g = 'fair';
   if (g === 'good' && r2 != null && r2 < 0.7) g = 'fair';
   return { grade: g, absResid: ar, gross: gross, residShareGross: ratio, residShareTotal: Math.abs(m.total) > 0 ? ar / Math.abs(m.total) : null }; }
-function baCompute(SN) {
+function baCompute(SN, universe) {
   var D = SN.px.dates, N = D.length, bx = SN.bx; if (!bx || !bx.raw || !bx.cash) return null;
   var CP = bx.cash.c, out = { asOf: SN.asOf, e: {} };
-  BA_ORDER.forEach(function (k) {
-    var m = BA_MAP[k], P = SN.px.close[k], RW = bx.raw[k]; if (!P || !RW) return;
+  (universe ? universe.order : BA_ORDER).forEach(function (k) {
+    var m = universe ? universe.by[k].m : BA_MAP[k], P = SN.px.close[k], RW = bx.raw[k];
+    if (!P || !RW) return;
+    // Onshore distributions are already linked from local sessions, including
+    // those that fall on a US holiday. The first available close may be post-IPO.
+    var first = universe ? P.findIndex(function(v){return v>0;}) : 0;
     var L = N - 1; while (L > 0 && !(P[L] > 0)) L--;
     /* 可观测层截止 Lo：不复权价格的真实截止日（bx.rawLast）与复权价取较早的一天；复权价也只用到 Lo，不让旧的不复权价格和新的复权价格混算 */
-    var Lo = L, rl = bx.rawLast && bx.rawLast[k]; if (rl) Lo = Math.min(Lo, baIdx(D, rl)); while (Lo > 0 && !(RW[Lo] > 0)) Lo--;
+    var Lo = L, rl = bx.rawLast && bx.rawLast[k]; if (rl) Lo = Math.min(Lo, baIdx(D, rl)); while (!universe && Lo > 0 && !(RW[Lo] > 0)) Lo--;
     var lp = [], last = NaN, i; for (i = 0; i < N; i++) { if (P[i] > 0) last = Math.log(P[i]); lp.push(i <= L ? last : NaN); }
     var R = [NaN], price = [NaN], dist = [NaN], cashLog = [NaN], exLog = [NaN];
-    for (i = 1; i < N; i++) { var r = P[i] > 0 && P[i - 1] > 0 ? P[i] / P[i - 1] - 1 : NaN, p = RW[i] > 0 && RW[i - 1] > 0 ? RW[i] / RW[i - 1] - 1 : NaN;
+    for (i = 1; i < N; i++) { var r = P[i] > 0 && P[i - 1] > 0 ? P[i] / P[i - 1] - 1 : NaN, p = universe ? r - (RW[D[i]] || 0) : RW[i] > 0 && RW[i - 1] > 0 ? RW[i] / RW[i - 1] - 1 : NaN;
       R.push(r); price.push(p); dist.push(r - p); var cl = CP[i] > 0 && CP[i - 1] > 0 ? Math.log(CP[i] / CP[i - 1]) : NaN; cashLog.push(cl); exLog.push((lp[i] - lp[i - 1]) - cl); }
     /* 估算层截止：所需序列真实观察的最早“最新日” */
     var need = m.y.slice(); if (m.oas) need.push(m.oas); var mEnd = null; need.forEach(function (id) { var d = bx.last && bx.last[id]; if (!d) mEnd = ''; else if (mEnd !== '' && (mEnd == null || d < mEnd)) mEnd = d; });
-    var model = m.kind !== 'tips' && mEnd, M = model ? Math.min(baIdx(D, mEnd), L) : -1;
+    var model = m.kind !== 'tips' && m.kind !== 'convert' && mEnd, M = model ? Math.min(baIdx(D, mEnd), L) : -1;
     var carry = [NaN], rate = [NaN], spread = [NaN], resid = [NaN], logB = { carry: [NaN], rate: [NaN], spread: [NaN], resid: [NaN] };
     for (i = 1; i < N; i++) {
       var ok = model && i <= M, y0 = null, y1 = null, o0 = 0, o1 = 0;
@@ -2912,13 +2926,14 @@ function baCompute(SN) {
     var r2 = null; if (M > 252) { var rr = [], re = []; for (i = M - 251; i <= M; i++) { if (!isNaN(resid[i])) { rr.push(R[i]); re.push(resid[i]); } }
       if (rr.length > 200) { var vr = function (a) { var mu = a.reduce(function (s, x) { return s + x; }, 0) / a.length; return a.reduce(function (s, x) { return s + (x - mu) * (x - mu); }, 0); }; r2 = 1 - vr(re) / vr(rr); } }
     var e = { k: k, kind: m.kind, L: L, Lo: Lo, M: M, obsEnd: D[Lo], trendEnd: D[L], modelEnd: M > 0 ? D[M] : null, r2: r2, R: R, obs: { price: price, dist: dist }, mod: { carry: carry, rate: rate, spread: spread, resid: resid }, lp: lp, logA: { cash: cashLog, excess: exLog }, logB: logB, win: {} };
-    BA_WINS.forEach(function (q) {
-      var start = q ? Lo - q : 0, ma = q ? M - q : 0;
+    (universe ? universe.windows : BA_WINS).forEach(function (q) {
+      var start = q ? Lo - q : first, ma = q ? M - q : first;
       var o = baLink(start, Lo, R, e.obs), md = baLink(ma, M, R, e.mod);
       var cash = CP[Lo] > 0 && CP[start] > 0 ? CP[Lo] / CP[start] - 1 : NaN;
-      if (o) o.priceChg = RW[Lo] / RW[start] - 1;
+      if (o && !universe) o.priceChg = RW[Lo] / RW[start] - 1;
       e.win[q] = { obs: o, mod: md, cash: cash, diff: o ? o.total - cash : NaN, qc: md ? baGrade(md, r2) : null };
     });
+    if (universe) e.cn = universe.by[k];
     out.e[k] = e;
   });
   return out; }
@@ -2990,13 +3005,16 @@ function baTrendViews(e) { /* 视角一在 L（观测截止），视角二在 M�
   function baBadge(qc) { var g = qc ? qc.grade : 'na'; return '<span class="ba-badge ' + g + '"' + (qc ? ' title="' + esc(BAT.qTip(qc)) + '"' : '') + '>' + esc(BAT.q[g]) + '</span>'; }
   function baModItems(e, m) { var it = [{ lab: BAT.carry, v: m.carry }, { lab: BAT.rate, v: m.rate }]; if (e.kind === 'credit' || e.kind === 'em') it.push({ lab: BAT.spread, v: m.spread }); it.push({ lab: BAT.resid, v: m.resid }); it.push({ lab: BAT.total, v: m.total, total: true }); return it; }
   /* INSERT_BOND_VIEW */
+  /* INSERT_CNY_VIEW */
   function baAdvanced(e, w) {
     var h = [], md = w.mod, sp = e.kind === 'credit' || e.kind === 'em';
     if (md) h.push('<div class="ba-card ba-wide"><h4>' + bt('收益驱动估算','Estimated return drivers') +
       baBadge(w.qc) + '</h4><p class="m">' + D[md.a] + ' – ' + D[md.b] + ' · ' +
-      bt('单独估算，不与上方贡献相加。', 'Separate estimate. Do not add to the figures above.') + '</p>' +
+      bt('单独估算，不与上方贡献相加。', 'Separate estimate. Do not add to the figures above.') +
+      (e.cn ? bt('利率参照：'+e.cn.m.T+' 年国债。',' Rates: '+e.cn.m.T+'Y CGB.') +
+        (sp ? bt('利差参照：3 年 AAA 企业债减国债，非基金实际利差。',' Spread: 3Y AAA minus CGB, not portfolio spread.') : '') : '') + '</p>' +
       baWf(baModItems(e, md), baPct) + '</div>');
-    else if (e.kind !== 'tips') h.push('<p>' + bt('该区间缺少完整的估算数据。','Incomplete data for this estimate.') + '</p>');
+    else if (e.kind !== 'tips' && e.kind !== 'convert') h.push('<p>' + bt('该区间缺少完整的估算数据。','Incomplete data for this estimate.') + '</p>');
     /* 4 趋势度归因：视角一在首页当前日期，视角二在估算截止日，各自与同一天的趋势度对账 */
     var wl = winLabel(sel), tv = baTrendViews(e), gap = tv.B && e.M < e.L;
     h.push('<div class="ba-card ba-wide"><h4>' + esc(BAT.trT) + '</h4><p class="m">' + esc(BAT.trM(wl)) + '</p>');
@@ -3005,9 +3023,9 @@ function baTrendViews(e) { /* 视角一在 L（观测截止），视角二在 M�
     if (tv.A) h.push('<div><h5>' + esc(BAT.trA) + '</h5>' + baWf([{ lab: BAT.trCash, v: tv.A.parts.cash }, { lab: BAT.trEx, v: tv.A.parts.excess }, { lab: BAT.trNow(e.trendEnd), v: tv.A.S, total: true }], baNum) + '</div>');
     if (tv.B) { var it = [{ lab: BAT.carry, v: tv.B.parts.carry }, { lab: BAT.rate, v: tv.B.parts.rate }]; if (sp) it.push({ lab: BAT.spread, v: tv.B.parts.spread }); it.push({ lab: BAT.resid, v: tv.B.parts.resid }); it.push({ lab: gap ? BAT.trLast(e.modelEnd) : BAT.trNow(e.modelEnd), v: tv.B.S, total: true });
       h.push('<div><h5>' + esc(BAT.trB) + '</h5>' + baWf(it, baNum) + '</div>'); }
-    else h.push('<div><h5>' + esc(BAT.trB) + '</h5><p class="m">' + esc(BAT.trNoB) + '</p></div>');
+    else h.push('<div><h5>' + esc(BAT.trB) + '</h5><p class="m">' + esc(e.cn ? cnNoDrivers(e) : BAT.trNoB) + '</p></div>');
     h.push('</div></div>');
-    h.push('<details class="bmeth"><summary>' + esc(BAT.methT) + '</summary>' + BAT.meth.map(function (p) { return '<h5>' + esc(p[0]) + '</h5><p>' + esc(p[1]) + '</p>'; }).join('') + '</details>');
+    if (!e.cn) h.push('<details class="bmeth"><summary>' + esc(BAT.methT) + '</summary>' + BAT.meth.map(function (p) { return '<h5>' + esc(p[0]) + '</h5><p>' + esc(p[1]) + '</p>'; }).join('') + '</details>');
     return h.join('');
   }
   /* ==== BA_UI_END ==== */
@@ -3252,6 +3270,7 @@ function baTrendViews(e) { /* 视角一在 L（观测截止），视角二在 M�
         const lead=scores.length?deskText('趋势度最高：','Strongest: ')+term(scores[0])+deskText('，最低：',' · weakest: ')+term(scores.at(-1))+deskText('。 ','. '):'';
         h+='<tr class="mx-note"><td colspan="'+nc+'">'+esc(lead+deskText('按人民币 ETF 后复权价计算，点行看走势与历史信号。','CNY adjusted ETF closes. Select a row for the chart and signals.'))+'</td></tr>';
       }
+      if (g[0] === 'A债' && CNY) h += '<tr class="mx-note"><td colspan="' + nc + '">' + esc(cnIncomeSummary(N-253,BAT.win[252])) + '</td></tr>';
       if (g[0] === '债券') { var bl = dkBaText(); if (bl) h += '<tr class="mx-note"><td colspan="' + nc + '">' + esc(bl) + '</td></tr>'; }
       list.forEach(function (x) { any = true;
         var fl = []; if (x.tag) fl.push('<i class="tg tg-' + x.tag + '">' + esc(x.tag === 'div' ? TXT.tagDiv : TXT.tagWeak) + '</i>'); if (x.changed) fl.push('<i class="tg mx-chg">' + esc(DKT.chgT) + '</i>');
@@ -3263,12 +3282,12 @@ function baTrendViews(e) { /* 视角一在 L（观测截止），视角二在 M�
     box.innerHTML = h + '</table>' + (any ? '' : '<p class="rv">' + esc(DKT.noRow) + '</p>');
   }
   function dkDrawerBA(k) {   /* 债券详情的“收益来源”：完整归因面板，跟着当前打开的债券 */
-    if (typeof BA_MAP === 'undefined' || !BA_MAP[k] || !$('dbody')) return;
-    if(!BAR)BAR=baCompute(S);if(!BAR||!BAR.e[k])return;
+    if ((!BA_MAP[k] && !CNY?.by[k]) || !$('dbody')) return;
+    if(!CNY?.by[k]){if(!BAR)BAR=baCompute(S);if(!BAR?.e[k])return;}
     $('dbody').insertAdjacentHTML('beforeend', '<div class="dsec ba-dr"><div class="ba-panel"></div></div>');
-    if(DESK && BXD && dk.advanced){
+    if(DESK && (BXD || CNY?.by[k]) && dk.advanced){
       var advanced=dk.advanced.cloneNode(true);
-      advanced.querySelector('summary').textContent=BAT.adv;
+      advanced.querySelector('summary').textContent=CNY?.by[k]?cnAdvTitle():BAT.adv;
       advanced.id='deskBondTools';$('dbody').querySelector('.ba-dr').appendChild(advanced);
       advanced.addEventListener('click',function(ev){
         var btn=ev.target.closest('button[data-m]'),row=ev.target.closest('tr[data-k]');
@@ -3277,8 +3296,9 @@ function baTrendViews(e) { /* 视角一在 L（观测截止），视角二在 M�
       });
       renderBond(cur.R);
     }
-    drawerState.k = k;
-    renderPanel($('dbody').querySelector('.ba-panel'), drawerState);
+    const state=CNY?.by[k]?cnDrawerState:drawerState;
+    state.k = k;
+    renderPanel($('dbody').querySelector('.ba-panel'), state);
   }
   /* ---- 日历：按北京时间的实际打开时刻分过去和接下来；全量可展开 ---- */
   function dkNowBJ() { return new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 16).replace('T', ' '); }
@@ -3394,7 +3414,7 @@ function baTrendViews(e) { /* 视角一在 L（观测截止），视角二在 M�
   if (DESK) {dkBuild();deskPrepare();}
   /* ==== DK_END ==== */
   function setupBond() {
-    BXD = bxPrep(); baSetup();
+    BXD = bxPrep(); CNY=cnPrep(); baSetup();
     var box = $('s-bond'); if (!box) return;
     box.addEventListener('click', function (ev) {
       var e = ev.target, n = 0;
@@ -3432,10 +3452,19 @@ function baTrendViews(e) { /* 视角一在 L（观测截止），视角二在 M�
   renderWinBtns(); renderFilters(); renderHeatTabs(); renderRuleBtns(); renderFail(); renderOpinion(); renderRules(); renderFoot(); renderKeys(); setupExt();
   renderMacro();
   refresh(); renderLong(); if(DESK){dkTocSync();dkSpy();}
-  if (/^#bond-[A-Z]+$/.test(location.hash) && BA_ORDER.indexOf(location.hash.slice(6)) >= 0) openDrawer(location.hash.slice(6));
+  function openBondLink(){
+    const k=location.hash.slice(6);
+    if(location.hash.startsWith('#bond-') && (BA_ORDER.includes(k)||CNY?.order.includes(k))) openDrawer(k);
+    if(location.hash==='#cnIncome' && $('cnIncome')){
+      closeDrawer();
+      requestAnimationFrame(()=>$('cnIncome').scrollIntoView({behavior:'instant'}));
+    }
+  }
+  openBondLink();
+  window.addEventListener('hashchange',openBondLink);
   if (location.hash === '#s-china') requestAnimationFrame(()=> $('s-china').scrollIntoView({behavior:'instant'}));
   paintBg(); setupReveal(); setupScroll(); setupDots(); setupTone(); setupTips();
   var rz;
   window.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(function () { renderQuad(cur.R); renderHeat(cur.R); showClimate(); renderRule(cur.chartRB); renderLong(); renderTrack();
-    renderMacro(); renderNews(cur.R); renderVal(cur.R); renderCal(); dkRender(cur.R); if (drK) { drawDChart(RK[drK]); if (BXD && hasOwn(BXD.by, drK)) drawBondCharts(drK); } }, 180); });
+    renderMacro(); renderNews(cur.R); renderVal(cur.R); renderCal(); dkRender(cur.R); if (drK) { drawDChart(RK[drK]); if (CNY?.by[drK] || (BXD && hasOwn(BXD.by, drK))) drawBondCharts(drK); } }, 180); });
 })();

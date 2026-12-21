@@ -1422,3 +1422,39 @@ html.desk #cnQuick .cn-quick-group{grid-template-columns:auto 1fr 1fr}
   .rates-grid .mc .mp .tk{min-width:30px}
   .rates-grid .rate-title{margin-bottom:0}
 }
+
+/* CNY bond attribution: keep all five columns visible on phones. */
+#cnIncome{margin-top:12px;scroll-margin-top:86px}
+#cnIncome p{margin:8px 0 0}
+#cnIncome table{border-collapse:collapse;margin-top:10px;font-size:14px;white-space:nowrap}
+#cnIncome :is(td,th){border-bottom:1px solid var(--line);padding:8px 6px;text-align:right}
+#cnIncome thead th{font-size:12px;font-weight:540;color:var(--ink-2)}
+#cnIncome th:first-child{text-align:left;padding-left:0}
+#cnIncome tbody tr{cursor:pointer}
+#cnIncome tbody tr:is(:hover,:focus-within){background:#f1f6fc}
+#cnIncome tbody button{padding:2px 0;color:#235992;font:600 14px var(--f-text);cursor:pointer;background:none;border:none}
+#cnIncome td:last-child{width:35%;font-weight:600}
+#cnIncome .ahead{color:#a83e38}
+#cnIncome .behind{color:#217558}
+#cnIncome i{display:inline-block;width:calc(100% - 6em);height:7px;vertical-align:middle;margin-right:1em;position:relative;background:linear-gradient(90deg,transparent 49.6%,#bbc3cd 49.6% 50.4%,transparent 50.4%)}
+#cnIncome b{height:100%;position:absolute;background:currentColor;opacity:.78;border-radius:2px}
+#cnIncome .ahead b{left:50%}
+#cnIncome .behind b{right:50%}
+#baMarket:not([hidden]){flex-basis:100%;margin-bottom:6px}
+#baMarket[hidden]{display:none}
+.ba-history .dsec{min-width:0;overflow-x:auto}
+@container cnpanel (max-width:590px){
+  #cnIncome :is(td,th){padding:8px 2px}
+  #cnIncome td:last-child{width:auto}
+  #cnIncome i{display:none}
+  #cnIncome :is(table,tbody button,thead th){font-size:clamp(10px,3.33cqw,13px)}
+  #cnIncome :is(th,tbody button){white-space:normal;line-height:1.35;text-align:right}
+  #cnIncome tbody button{text-align:left}
+}
+#cnIncome .bv-options{margin-top:12px}
+#cnIncome .bv-options button{padding:4px 10px;font-size:12px;font-weight:500}
+#cnIncome .inc-insight{margin-top:3px;color:var(--ink)}
+@container (max-width:520px){
+ .cny-panel>.bv-top .bv-options{display:grid;grid-template-columns:repeat(4,1fr);width:100%}
+ .cny-panel>.bv-top .bv-options button{padding:5px 1px}
+}

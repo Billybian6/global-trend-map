@@ -44,6 +44,17 @@ def load_data():
 def render():
     template, css, app = [(SRC / name).read_text(encoding='utf-8')
                           for name in ('index.html', 'style.css', 'app.js')]
+    policy = json.loads((ROOT / 'data/fomc.json').read_text(encoding='utf-8'))
+    prev = ''
+    for decision, effective, low, high in policy['rows']:
+        for date in (decision, effective, policy['through']):
+            datetime.date.fromisoformat(date)
+        require(prev < decision <= effective <= policy['through'] and high > low, 'FOMC 数据错误')
+        prev = effective
+    panel = (SRC / 'bond-view.js').read_text(encoding='utf-8')
+    require(app.count('/* INSERT_BOND_VIEW */') == panel.count('/* FOMC_JSON */ null') == 1,
+            '缺少债券模块或政策数据入口')
+    app = app.replace('/* INSERT_BOND_VIEW */', panel.replace('/* FOMC_JSON */ null', json.dumps(policy)))
     for token in (CSS, DATA, APP):
         require(template.count(token) == 1, '缺少或重复的入口 '+token)
     require(template.index(DATA) < template.index(APP), 'data.js 应先于 app.js 加载')

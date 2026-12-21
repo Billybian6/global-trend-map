@@ -2140,18 +2140,19 @@
     $('drawer').classList.add('on'); $('drawer').setAttribute('aria-hidden', 'false'); $('scrim').classList.add('on');
     if (!same) $('drawer').scrollTop = 0;
     if (x) drawDChart(x);
-    if (BXD && hasOwn(BXD.by, k)) drawBondCharts(k);
+    var history = $('dbody').querySelector('.ba-history');
+    if (history) history.addEventListener('toggle', function () { if (history.open) drawBondCharts(k); });
+    else if (BXD && hasOwn(BXD.by, k)) drawBondCharts(k);
     dkDrawerBA(k);
-    if(DESK){
-      var ba=$('dbody').querySelector('.ba-dr');
-      if(ba)$('dbody').querySelector('.dname').after(ba);
-      $('drawer').classList.toggle('has-ba',!!ba);
-      if(!same)$('drawer').scrollTop=0;
-    }
+    var ba=$('dbody').querySelector('.ba-dr');
+    if(ba)$('dbody').querySelector('.dname').after(ba);
+    $('drawer').classList.toggle('has-ba',!!ba);
+    if(!same)$('drawer').scrollTop=0;
     tipK = null; hideTip(); setHL(null);
   }
   function closeDrawer() {
     if (!drK) return;
+    hideBondTip();
     drK = null;
     $('drawer').classList.remove('on'); $('drawer').setAttribute('aria-hidden', 'true'); $('scrim').classList.remove('on');
   }
@@ -2189,7 +2190,8 @@
       return '<div class="dev"><span class="dt">' + esc(o.v.date.slice(5)) + ' · ' + (o.v.by === 'me' ? Tn('我') : 'Driven') + '</span><span class="cl ' + (o.c.d > 0 ? 'up' : 'dn') + (o.c.k == null ? ' grp' : '') + '">' +
         (o.c.d > 0 ? TXT.up : TXT.dn) + (o.c.k == null ? ' ' + esc(gName(o.c.g)) + Tn('整组') : '') + '</span><span class="m">' + (s ? TXT.dScore(s) : TXT.dWait) + '</span></div>';
     }).join('') + '</div>');
-    if (BXD && hasOwn(BXD.by, a.k)) out.push(bondDrawerHtml(a.k));
+    if (BXD && hasOwn(BXD.by, a.k)) out.push('<details class="bmeth ba-history"><summary>' +
+      bt('趋势度与历史信号', 'Trend scores and past signals') + '</summary>' + bondDrawerHtml(a.k) + '</details>');
     out.push('<p class="dnote">' + TXT.dNote + '</p>');
     return out.join('');
   }
@@ -2687,11 +2689,10 @@
     h.push('<p class="dp m">' + ids.map(function (id) { return BT.lensShort[id] + '：' + BT.lensDesc[id]; }).join('；') + '</p></div>');
     h.push('<div class="dsec"><h4>' + BT.dAux + '</h4><div class="btw"><table class="dtab bax"><tr><th></th>' + BT.colAux.map(function (t) { return '<th>' + t + '</th>'; }).join('') + '<th>' + BT.colMom + '</th><th>' + BT.colMa + '</th><th>' + BT.colR2 + '</th><th>' + BT.colChg + '</th></tr>' +
       ids.map(function (id) { return '<tr><td>' + BT.lensShort[id] + '</td>' + bxAuxCells(r, id) + '</tr>'; }).join('') + '</table></div><p class="dnote">' + esc(BT.auxNote) + '</p></div>');
-    h.push('<div class="dsec"><h4>' + BT.dCharts + '</h4>' +
-      '<p class="bch-t">' + BT.cA + '</p><div class="bch" id="bchA"></div><div class="bleg" id="blegA"></div>' +
+    h.push('<div class="dsec">' +
+      (o.ref ? '<p class="bch-t">' + BT.cA + '</p><div class="bch" id="bchA"></div><div class="bleg" id="blegA"></div>' +
       '<p class="bch-t">' + BT.cB + '</p><div class="bch" id="bchB"></div>' +
-      '<p class="bch-t">' + BT.cC + '</p><div class="bch" id="bchC"></div>' +
-      (o.oas ? '<p class="bch-t">' + BT.cC2 + '</p><div class="bch" id="bchC2"></div>' : '') +
+      '<p class="bch-t">' + BT.cC + '</p><div class="bch" id="bchC"></div>' : '') +
       '<p class="bch-t">' + BT.cD + '</p><div class="bch" id="bchD"></div><div class="bleg" id="blegD"></div></div>');
     var iv = bxIntervals(r.dv), nd = r.dv.filter(function (v) { return v; }).length, tot = r.st.filter(function (v) { return v != null; }).length;
     h.push('<div class="dsec"><h4>' + BT.dDiv + '</h4><p class="dp m">' + BT.dDivDays(nd, tot) + '</p>' + (iv.length ? iv.slice(-8).reverse().map(function (p) {
@@ -2712,7 +2713,6 @@
     var pad = (hi - lo) * 0.08; lo -= pad; hi += pad;
     var X = function (k) { return M.l + (k - i0) / Math.max(1, N - 1 - i0) * iw; }, Y = function (v) { return M.t + (hi - v) / (hi - lo) * ih; };
     var svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H, height: H, role: 'img', 'aria-label': spec.aria || '' });
-    (spec.shade || []).forEach(function (p) { svg.appendChild(svgEl('rect', { x: X(p[0]).toFixed(1), y: M.t, width: Math.max(1.5, X(p[1]) - X(p[0])).toFixed(1), height: ih, fill: 'rgba(236,122,8,.12)' })); });
     [lo + (hi - lo) * 0.06, (lo + hi) / 2, hi - (hi - lo) * 0.06].forEach(function (v) {
       svg.appendChild(svgEl('line', { x1: M.l, x2: M.l + iw, y1: Y(v).toFixed(1), y2: Y(v).toFixed(1), stroke: '#e3e5ea' }));
       var t = svgEl('text', { x: W - 2, y: (Y(v) + 3).toFixed(1), 'text-anchor': 'end', 'font-size': 10, fill: '#7b8290' }); t.textContent = spec.fmt ? spec.fmt(v) : v.toFixed(2); svg.appendChild(t);
@@ -2727,19 +2727,19 @@
   }
   function bxLegend(id, items) { var e = $(id); if (e) e.innerHTML = items.map(function (it) { return '<span><i style="background:' + it[1] + '"></i>' + esc(it[0]) + '</span>'; }).join(''); }
   function drawBondCharts(k) {
-    var r = bxRow(k); if (!r) return; var o = r.o, shade = bxIntervals(r.dv).map(function (p) { return [p[0], p[1]]; }), i;
-    var base = function (a) { var b = null; for (i = 0; i < N; i++) if (a[i] != null) { b = a[i]; break; } return a.map(function (v) { return (v != null && b) ? v / b : null; }); };
+    var r = bxRow(k); if (!r) return; var o = r.o, i;
+    if (o.ref) {
     var c0 = 0; for (i = 0; i < N; i++) if (o.tr[i] != null && o.cash[i] != null) { c0 = i; break; }
     var nT = o.tr.map(function (v) { return (v != null && o.tr[c0]) ? v / o.tr[c0] : null; }), nC = o.cash.map(function (v) { return (v != null && o.cash[c0]) ? v / o.cash[c0] : null; });
     var nm = o.name;
-    bxLine('bchA', { series: [{ a: nT, col: '#121418' }, { a: nC, col: '#9aa1ad' }], shade: shade, aria: nm + BT.cA });
+    bxLine('bchA', { series: [{ a: nT, col: '#121418' }, { a: nC, col: '#9aa1ad' }], aria: nm + BT.cA });
     bxLegend('blegA', [[BT.legETF, '#121418'], [BT.legCash, '#9aa1ad']]);
-    bxLine('bchB', { series: [{ a: o.er, col: '#3f6fb5' }], shade: shade, aria: nm + BT.cB, bands: [1] });
-    bxLine('bchC', { series: [{ a: o.yy, col: '#ec7a08' }], shade: shade, aria: nm + BT.cC, fmt: function (v) { return v.toFixed(2) + '%'; } });
-    if (o.oas) bxLine('bchC2', { series: [{ a: o.oas, col: '#8a63d2' }], shade: shade, aria: nm + BT.cC2, fmt: function (v) { return v.toFixed(2) + '%'; } });
+    bxLine('bchB', { series: [{ a: o.er, col: '#3f6fb5' }], aria: nm + BT.cB, bands: [1] });
+    bxLine('bchC', { series: [{ a: o.yy, col: '#ec7a08' }], aria: nm + BT.cC, fmt: function (v) { return v.toFixed(2) + '%'; } });
+    }
     var ser = [{ a: r.L.tr.ser, col: '#121418' }, { a: r.L.er.ser, col: '#3f6fb5' }, { a: r.L.rt.ser, col: '#ec7a08' }], lg = [[BT.legTR, '#121418'], [BT.legER2, '#3f6fb5'], [BT.legRT, '#ec7a08']];
     if (r.L.os) { ser.push({ a: r.L.os.ser, col: '#8a63d2' }); lg.push([BT.legOS, '#8a63d2']); }
-    bxLine('bchD', { series: ser, i0: START, shade: shade, bands: [LV_U, -LV_U], aria: nm + BT.cD, H: 150 });
+    bxLine('bchD', { series: ser, i0: START, bands: [LV_U, -LV_U], aria: nm + BT.cD, H: 150 });
     bxLegend('blegD', lg);
   }
   function bondRefHtml(k) {
@@ -2752,7 +2752,7 @@
    模型估算层：每日 R = 持有计提（估算）+ 利率 + 利差 + 残差；只算到所需序列都有真实观察的那一天（M），之后不算，不让滞后数据落进残差。TIP 缺通胀计提，不算估算层。
    区间链接：贡献_j = Σ V_{t−1} · c_{j,t}，V 为区间起点等于 1 的累计净值；各项相加 = 区间总收益（不另列复利差）。
    趋势度归因：与首页同一算法（对数收益、四个窗口等权、总收益 252 日波动做分母），只把分子按日拆开：视角一 现金基准 + 超现金；视角二 计提 + 利率 + 利差 + 残差。 */
-var BA_WINS = [21, 63, 126, 252];
+var BA_WINS = [21, 63, 126, 252, 756, 0]; // 0 = full history
 var BA_MAP = {
   SHY: { y: ['DGS2'], T: 2, kind: 'ust' }, IEF: { y: ['DGS7', 'DGS10'], T: 8.5, kind: 'ust' }, TLT: { y: ['DGS20', 'DGS30'], T: 25, kind: 'ust' },
   TIP: { y: ['DFII5', 'DFII10'], T: 7, kind: 'tips' },
@@ -2771,7 +2771,7 @@ function baTrend(lp, t, wins, parts) { /* 返回 {S, parts:{名:贡献}}；各�
     for (var j = 0; j < keys.length; j++) { var a = parts[keys[j]], s = 0; for (var i = t - n + 1; i <= t; i++) { if (isNaN(a[i])) return null; s += a[i]; } out[keys[j]] += w * s / den; } }
   return { S: S, sd: sd, parts: out }; }
 function baLink(a, b, R, comps) { /* 前一日累计净值加权链接；任何一天缺数就返回 null */
-  if (a < 1 || b <= a) return null; var V = 1, res = {}, keys = Object.keys(comps); keys.forEach(function (k) { res[k] = 0; });
+  if (a < 0 || b <= a) return null; var V = 1, res = {}, keys = Object.keys(comps); keys.forEach(function (k) { res[k] = 0; });
   for (var t = a + 1; t <= b; t++) { if (isNaN(R[t])) return null; for (var j = 0; j < keys.length; j++) { var c = comps[keys[j]][t]; if (isNaN(c)) return null; res[keys[j]] += V * c; } V *= 1 + R[t]; }
   res.total = V - 1; res.a = a; res.b = b; return res; }
 function baCum(a, b, R, comps) { /* 累计贡献走势：每天的各项累计贡献和累计总收益 */
@@ -2813,10 +2813,12 @@ function baCompute(SN) {
     var r2 = null; if (M > 252) { var rr = [], re = []; for (i = M - 251; i <= M; i++) { if (!isNaN(resid[i])) { rr.push(R[i]); re.push(resid[i]); } }
       if (rr.length > 200) { var vr = function (a) { var mu = a.reduce(function (s, x) { return s + x; }, 0) / a.length; return a.reduce(function (s, x) { return s + (x - mu) * (x - mu); }, 0); }; r2 = 1 - vr(re) / vr(rr); } }
     var e = { k: k, kind: m.kind, L: L, Lo: Lo, M: M, obsEnd: D[Lo], trendEnd: D[L], modelEnd: M > 0 ? D[M] : null, r2: r2, R: R, obs: { price: price, dist: dist }, mod: { carry: carry, rate: rate, spread: spread, resid: resid }, lp: lp, logA: { cash: cashLog, excess: exLog }, logB: logB, win: {} };
-    BA_WINS.forEach(function (n) {
-      var o = baLink(Lo - n, Lo, R, e.obs), md = M > n ? baLink(M - n, M, R, e.mod) : null, cash = CP[Lo] > 0 && CP[Lo - n] > 0 ? CP[Lo] / CP[Lo - n] - 1 : NaN;
-      if (o) o.priceChg = RW[Lo] / RW[Lo - n] - 1; /* 实际价格涨跌幅（参考，不参与加总） */
-      e.win[n] = { obs: o, mod: md, cash: cash, diff: o ? o.total - cash : NaN, relNav: o ? (1 + o.total) / (1 + cash) - 1 : NaN, qc: md ? baGrade(md, r2) : null };
+    BA_WINS.forEach(function (q) {
+      var start = q ? Lo - q : 0, ma = q ? M - q : 0;
+      var o = baLink(start, Lo, R, e.obs), md = baLink(ma, M, R, e.mod);
+      var cash = CP[Lo] > 0 && CP[start] > 0 ? CP[Lo] / CP[start] - 1 : NaN;
+      if (o) o.priceChg = RW[Lo] / RW[start] - 1;
+      e.win[q] = { obs: o, mod: md, cash: cash, diff: o ? o.total - cash : NaN, qc: md ? baGrade(md, r2) : null };
     });
     out.e[k] = e;
   });
@@ -2824,26 +2826,15 @@ function baCompute(SN) {
 function baTrendViews(e, wins) { /* 视角一在 L（观测截止），视角二在 M（估算截止） */
   var A = baTrend(e.lp, e.L, wins, e.logA), B = e.M > 0 ? baTrend(e.lp, e.M, wins, e.logB) : null; return { A: A, B: B }; }
 /* ==== BA_LIB_END ==== */
-  /* ==== BA_UI_BEGIN 债券的收益来源：收益归因（可观测层 / 模型估算层，两层不混加）+ 趋势度归因（两种视角）。原三种口径下沉到“高级分析”。 ==== */
+  /* ==== BA_UI_BEGIN ==== */
   var BAT_ZH = {
-    eyebrow: '债券的收益来源', adv: '高级分析：三种收益口径的趋势度（各自标准化，不能相减）',
+    eyebrow: '债券的收益来源', adv: '债券 ETF 趋势对比',
     names: { SHY: '美债短端', IEF: '美债中端', TLT: '美债长端', TIP: '通胀保值', LQD: '投资级债', HYG: '高收益债', EMB: '新兴市场债' },
-    win: { 21: '1个月', 63: '3个月', 126: '6个月', 252: '1年' }, winLong: { 21: '近 1 个月', 63: '近 3 个月', 126: '近 6 个月', 252: '近 1 年' },
-    title: function (e, n, o, diff) { return BAT_ZH.names[e.k] + ' ' + e.k + ' ' + BAT_ZH.winLong[n] + '：\n总收益 ' + baPct(o.total) + '，\n比现金' + (diff >= 0 ? '多 ' : '少 ') + (Math.abs(diff) * 100).toFixed(2) + ' 个百分点'; },
-    more: function (o) { var d = '分配及再投资 ' + baPct(o.dist), p = '价格贡献 ' + baPct(o.price);
-      return (o.price < 0 && o.dist > 0 ? (o.total < 0 ? d + ' 没有抵消' + p + '。' : d + ' 抵消了' + p + '。') : p + '，' + d + '。') + '现金指 SGOV，差额为收益率之差。'; },
-    sub: function (e) { var s = '可观测层截至 ' + e.obsEnd + (e.Lo < e.L ? '（不复权价格只更新到这一天，复权价也截到同一天；首页数据到 ' + e.trendEnd + '）' : '') + '。';
-      if (e.kind === 'tips') s += '通胀计提尚未建模，TIP 只展示可观测层。'; else if (e.modelEnd) s += '模型估算层截至 ' + e.modelEnd + (e.modelEnd < e.trendEnd ? '（所需收益率或利差只更新到这一天，之后不做估算）' : '') + '。';
-      if (e.kind === 'em') s += 'EMB 的利差是新兴市场公司债利差，EMB 主要持有主权债，口径不匹配。'; return s; },
-    obsT: '可观测层', obsM: '价格贡献 = 每天的不复权价格涨跌 × 前一日累计净值；分配及再投资 = 复权总收益 − 价格贡献', modT: '模型估算层', modM: '持有计提是按收益率估算的，不是实际票息',
+    win: { 21: '1个月', 63: '3个月', 126: '6个月', 252: '1年', 756: '3年', 0: '全部' },
     pchg: function (v, a, b) { return '实际价格涨跌幅（不复权收盘价 ' + a + ' 至 ' + b + '）' + baPct(v) + '：仅供参考，不参与加总；它和价格贡献不同，因为价格贡献按前一日累计净值加权。'; },
     total: '区间总收益', price: '价格贡献', dist: '分配及再投资', carry: '持有计提（估算）', rate: '利率变动', spread: '信用利差变动', resid: '残差',
-    noModel: '通胀计提尚未建模：TIP 的估算层暂不展示，避免把通胀收益算进残差或计提。', twoLayer: '两层各自加总到区间总收益，不能相加。',
-    cash: function (c, d, r) { return '持有现金（SGOV）同期 ' + baPct(c) + '。收益率之差（债券 − 现金）' + baPct(d) + '；相对净值涨跌（债券净值 ÷ 现金净值 − 1）' + baPct(r) + '。'; },
     q: { good: '解释力良好', fair: '解释力一般', weak: '解释力弱', na: '未建模' },
     qTip: function (g) { return '残差 ' + baPct(g.absResid) + '，占各项绝对值之和 ' + (g.residShareGross * 100).toFixed(0) + '%'; },
-    tabT: '多周期贡献表', tabM: '各层贡献按前一日累计净值加权，分别加总至各自区间的总收益。价格涨跌幅仅供参考。', grpObs: '可观测层', grpMod: '模型估算层', grpCash: '相对现金', colWin: '周期', colPchg: '价格涨跌幅（参考）', colRange: '估算区间', colQ: '质量', colCash: 'SGOV', colDiff: '收益率之差', colRel: '相对净值涨跌',
-    cumT: '累计贡献走势', cumObs: '可观测层', cumMod: '模型估算层', cumNo: '该周期没有可用的估算层数据。',
     trT: '趋势度归因', trM: function (lab) { return '与首页同一算法：对数收益，窗口 ' + lab + '，各窗口等权，用总收益的 252 日波动做分母；只把分子按日拆开，所以各项相加正好等于同一天的趋势度。'; },
     trA: '视角一：现金基准 + 超现金', trB: '视角二：计提 + 利率 + 利差 + 残差', trCash: '现金基准贡献', trEx: '超现金贡献',
     trNow: function (d) { return '当前趋势度\n' + d + ''; }, trLast: function (d) { return '可归因趋势度\n' + d + ''; },
@@ -2863,24 +2854,13 @@ function baTrendViews(e, wins) { /* 视角一在 L（观测截止），视角二
     ]
   };
   var BAT_EN = {
-    eyebrow: 'Where bond returns come from', adv: 'Advanced: trend strength under three return definitions (each standardized separately; do not subtract)',
+    eyebrow: 'Where bond returns come from', adv: 'Compare bond ETF trends',
     names: { SHY: 'Short Treasuries', IEF: 'Intermediate Treasuries', TLT: 'Long Treasuries', TIP: 'TIPS', LQD: 'Investment-grade credit', HYG: 'High yield', EMB: 'EM bonds' },
-    win: { 21: '1M', 63: '3M', 126: '6M', 252: '1Y' }, winLong: { 21: 'over the past month', 63: 'over the past 3 months', 126: 'over the past 6 months', 252: 'over the past year' },
-    title: function (e, n, o, diff) { return e.k + ', ' + BAT_EN.win[n] + ': ' + baPct(o.total) + ', ' + (Math.abs(diff) * 100).toFixed(2) + ' pts ' + (diff >= 0 ? 'ahead of' : 'behind') + ' cash'; },
-    more: function (o, e, n) { var d = 'distributions and reinvestment of ' + baPct(o.dist), p = 'a price contribution of ' + baPct(o.price);
-      return BAT_EN.names[e.k] + ' ' + BAT_EN.winLong[n] + ': ' + (o.price < 0 && o.dist > 0 ? (o.total < 0 ? d + ' did not offset ' + p + '.' : d + ' offset ' + p + '.') : p + ' and ' + d + '.') + ' Cash means SGOV; the gap is the return difference.'; },
-    sub: function (e) { var s = 'Observed layer as of ' + e.obsEnd + (e.Lo < e.L ? ' (unadjusted prices only run to that day, so adjusted prices are cut there too; the front page runs to ' + e.trendEnd + ')' : '') + '. ';
-      if (e.kind === 'tips') s += 'Inflation accrual is not modelled yet, so TIP shows the observed layer only. '; else if (e.modelEnd) s += 'Model-estimate layer as of ' + e.modelEnd + (e.modelEnd < e.trendEnd ? ' (the yields or spreads it needs only run to that day; later days are not estimated)' : '') + '. ';
-      if (e.kind === 'em') s += 'The EMB spread is an EM corporate spread, while EMB mainly holds sovereign debt, so the proxy is mismatched.'; return s.trim(); },
-    obsT: 'Observed layer', obsM: 'Price contribution = each day’s unadjusted price change × the previous day’s cumulative NAV; distributions and reinvestment = adjusted total return − price contribution', modT: 'Model-estimate layer', modM: 'Carry is estimated from yields; it is not the actual coupon',
+    win: { 21: '1M', 63: '3M', 126: '6M', 252: '1Y', 756: '3Y', 0: 'All' },
     pchg: function (v, a, b) { return 'Actual price change (unadjusted close, ' + a + ' to ' + b + '): ' + baPct(v) + '. Reference only, not part of the sum; it differs from the price contribution, which is weighted by the previous day’s cumulative NAV.'; },
     total: 'Total return', price: 'Price contribution', dist: 'Distributions & reinvestment', carry: 'Carry (estimate)', rate: 'Rate change', spread: 'Credit spread change', resid: 'Residual',
-    noModel: 'Inflation accrual is not modelled yet: the TIP estimate layer is not shown, so inflation gains are not booked as residual or carry.', twoLayer: 'Each layer adds up to the total return on its own; the two layers must not be added together.',
-    cash: function (c, d, r) { return 'Holding cash (SGOV) returned ' + baPct(c) + ' over the same period. Return difference (bond − cash) ' + baPct(d) + '; relative NAV change (bond NAV ÷ cash NAV − 1) ' + baPct(r) + '.'; },
     q: { good: 'Good fit', fair: 'Fair fit', weak: 'Weak fit', na: 'Not modelled' },
     qTip: function (g) { return 'Residual ' + baPct(g.absResid) + ', ' + (g.residShareGross * 100).toFixed(0) + '% of the sum of absolute components'; },
-    tabT: 'Contributions by period', tabM: 'Each layer sums to its own period return using prior-day NAV weights. Price change is for reference only.', grpObs: 'Observed layer', grpMod: 'Model-estimate layer', grpCash: 'Versus cash', colWin: 'Period', colPchg: 'Price change (ref.)', colRange: 'Estimate window', colQ: 'Fit', colCash: 'SGOV', colDiff: 'Return diff.', colRel: 'Relative NAV',
-    cumT: 'Cumulative contributions', cumObs: 'Observed layer', cumMod: 'Model-estimate layer', cumNo: 'No model-estimate data for this period.',
     trT: 'Trend-strength attribution', trM: function (lab) { return 'Same algorithm as the front page: log returns, windows ' + lab + ', equal weights, with the 252-day volatility of total return as the denominator. Only the numerator is split day by day, so the parts add up exactly to the trend strength on the same day.'; },
     trA: 'View 1: cash benchmark + excess over cash', trB: 'View 2: carry + rates + spread + residual', trCash: 'Cash benchmark', trEx: 'Excess over cash',
     trNow: function (d) { return 'Current trend\n' + d + ''; }, trLast: function (d) { return 'Attributable trend\n' + d + ''; },
@@ -2900,7 +2880,7 @@ function baTrendViews(e, wins) { /* 视角一在 L（观测截止），视角二
     ]
   };
   var BAT = LANG === 'en' ? BAT_EN : BAT_ZH;
-  var baSt = { k: 'TLT', n: 252, layer: 'obs' }, BAR = null;
+  var BAR = null;
   function baPct(v) { if (v == null || !isFinite(v)) return '—'; var s = (v * 100).toFixed(2); if (s === '-0.00') s = '0.00'; return (v > 0 && s !== '0.00' ? '+' : '') + s.replace('-', '−') + '%'; }
   function baNum(v) { if (v == null || !isFinite(v)) return '—'; var s = v.toFixed(2); if (s === '-0.00') s = '0.00'; return (v > 0 && s !== '0.00' ? '+' : '') + s.replace('-', '−'); }
   function baWf(items, fmt) {
@@ -2910,45 +2890,14 @@ function baTrendViews(e, wins) { /* 视角一在 L（观测截止），视角二
       return '<div class="ba-row' + (g.it.total ? ' ba-tot' : '') + '"><span class="ba-lab">' + esc(g.it.lab) + '</span><span class="ba-track"><i class="ba-zero" style="left:' + pos(0).toFixed(2) + '%"></i><b class="ba-bar ' + cls + '" style="left:' + pos(a).toFixed(2) + '%;width:' + Math.max(pos(b) - pos(a), 0.6).toFixed(2) + '%"></b></span><span class="ba-val">' + fmt(g.it.v) + '</span></div>'; }).join('') + '</div>'; }
   function baBadge(qc) { var g = qc ? qc.grade : 'na'; return '<span class="ba-badge ' + g + '"' + (qc ? ' title="' + esc(BAT.qTip(qc)) + '"' : '') + '>' + esc(BAT.q[g]) + '</span>'; }
   function baModItems(e, m) { var it = [{ lab: BAT.carry, v: m.carry }, { lab: BAT.rate, v: m.rate }]; if (e.kind === 'credit' || e.kind === 'em') it.push({ lab: BAT.spread, v: m.spread }); it.push({ lab: BAT.resid, v: m.resid }); it.push({ lab: BAT.total, v: m.total, total: true }); return it; }
-  function baCumHtml(e, n) {
-    var lay = baSt.layer, src = lay === 'obs' ? e.obs : e.mod, b = lay === 'obs' ? e.Lo : e.M;
-    if (lay === 'mod' && !(e.M > n)) return '<p class="m">' + esc(BAT.cumNo) + '</p>';
-    var keys = lay === 'obs' ? ['price', 'dist'] : (e.kind === 'credit' || e.kind === 'em' ? ['carry', 'rate', 'spread', 'resid'] : ['carry', 'rate', 'resid']);
-    var comps = {}; keys.forEach(function (q) { comps[q] = src[q]; }); var c = baCum(b - n, b, e.R, comps), ser = keys.concat(['total']), lo = 0, hi = 0;
-    ser.forEach(function (q) { c[q].forEach(function (v) { lo = Math.min(lo, v); hi = Math.max(hi, v); }); }); var span = hi - lo || 1, W = 600, H = 220, m = c.t.length - 1;
-    var y = function (v) { return (H - 6) - (v - lo) / span * (H - 12); }, x = function (i) { return m ? i / m * W : 0; };
-    var lines = ser.map(function (q) { return '<polyline class="ba-s ba-s-' + q + '" vector-effect="non-scaling-stroke" fill="none" points="' + c[q].map(function (v, i) { return x(i).toFixed(1) + ',' + y(v).toFixed(1); }).join(' ') + '"/>'; }).join('');
-    var D0 = S.px.dates;
-    return '<div class="ba-chart"><div class="ba-ax"><span>' + baPct(hi) + '</span></div><svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" role="img" aria-label="' + esc(BAT.cumT) + '"><line class="ba-z" vector-effect="non-scaling-stroke" x1="0" x2="' + W + '" y1="' + y(0).toFixed(1) + '" y2="' + y(0).toFixed(1) + '"/>' + lines + '</svg><div class="ba-ax"><span>' + baPct(lo) + '</span></div><div class="ba-ax"><span>' + esc(D0[b - n]) + '</span><span>' + esc(D0[b]) + '</span></div></div>' +
-      '<div class="ba-leg">' + ser.map(function (q) { return '<span><i class="ba-k-' + q + '"></i>' + esc(BAT[q]) + ' ' + baPct(c[q][m]) + '</span>'; }).join('') + '</div>'; }
-  function renderBA() {
-    var box = $('baBox'); if (!box) return; if (!BAR) BAR = baCompute(S); if (!BAR || !BAR.e[baSt.k]) { box.innerHTML = ''; return; }
-    var e = BAR.e[baSt.k], n = baSt.n, w = e.win[n], o = w.obs, md = w.mod, D0 = S.px.dates;
-    if ($('baEyebrow')) $('baEyebrow').textContent = BAT.eyebrow; if ($('baAdvT')) $('baAdvT').textContent = BAT.adv;
-    if ($('baEtf')) $('baEtf').innerHTML = BA_ORDER.filter(function (k) { return BAR.e[k]; }).map(function (k) { return '<button class="fbtn" type="button" data-ba-k="' + k + '" aria-pressed="' + (k === baSt.k) + '">' + esc(BAT.names[k]) + ' ' + k + '</button>'; }).join('');
-    $('baWin').innerHTML = BA_WINS.map(function (q) { return '<button class="fbtn" type="button" data-ba-n="' + q + '" aria-pressed="' + (q === n) + '">' + esc(BAT.win[q]) + '</button>'; }).join('');
-    if (!o) { $('baHead').textContent = ''; $('baSub').textContent = ''; box.innerHTML = ''; return; }
-    /* 短标题 + 补充说明 */
-    $('baHead').textContent = BAT.title(e, n, o, w.diff);
-    $('baSub').textContent = BAT.more(o, e, n) + (LANG === 'en' ? ' ' : '') + BAT.sub(e);
-    var h = [], sp = e.kind === 'credit' || e.kind === 'em';
-    /* 1 瀑布图 */
-    h.push('<div class="ba-grid"><div class="ba-card"><h4>' + esc(BAT.obsT) + ' <span class="m">' + esc(D0[o.a] + ' – ' + D0[o.b]) + '</span></h4><p class="m">' + esc(BAT.obsM) + '</p>' + baWf([{ lab: BAT.price, v: o.price }, { lab: BAT.dist, v: o.dist }, { lab: BAT.total, v: o.total, total: true }], baPct) + '<p class="m ba-note">' + esc(BAT.pchg(o.priceChg, D0[o.a], D0[o.b])) + '</p></div>');
-    if (e.kind === 'tips') h.push('<div class="ba-card"><h4>' + esc(BAT.modT) + baBadge(null) + '</h4><p class="m">' + esc(BAT.noModel) + '</p></div>');
-    else if (md) h.push('<div class="ba-card"><h4>' + esc(BAT.modT) + ' <span class="m">' + esc(D0[md.a] + ' – ' + D0[md.b]) + '</span>' + baBadge(w.qc) + '</h4><p class="m">' + esc(BAT.modM) + '</p>' + baWf(baModItems(e, md), baPct) + '</div>');
-    else h.push('<div class="ba-card"><h4>' + esc(BAT.modT) + '</h4><p class="m">' + esc(BAT.cumNo) + '</p></div>');
-    h.push('</div><p class="m ba-note">' + esc(md && md.b !== o.b ? (LANG === 'en' ? 'Different periods: the model explains ' + baPct(md.total) + ' through ' + D0[md.b] + ', not ' + baPct(o.total) + ' through ' + D0[o.b] + '. Do not add the layers.' : '两层区间不同。模型解释的是截至 ' + D0[md.b] + ' 的 ' + baPct(md.total) + '，不是截至 ' + D0[o.b] + ' 的 ' + baPct(o.total) + '。两层不能相加。') : (md ? BAT.twoLayer : '')) + '</p><p class="ba-cash">' + esc(BAT.cash(w.cash, w.diff, w.relNav)) + '</p>');
-    /* 2 多周期贡献表 */
-    var tabHint = LANG === 'en' ? 'Observed & cash through ' + D0[o.b] + (md ? ' · Model through ' + D0[md.b] : '') + '. Swipe sideways →' : '观测与现金截至 ' + D0[o.b] + (md ? ' · 模型截至 ' + D0[md.b] : '') + '。左右滑动查看各列 →';
-    h.push('<div class="ba-card ba-wide"><h4>' + esc(BAT.tabT) + '</h4><p class="m">' + esc(BAT.tabM) + '</p><p class="ba-help">' + esc(tabHint) + '</p><div class="btw"><table class="ba-tab"><thead><tr><th></th><th colspan="4">' + esc(BAT.grpObs) + '</th><th colspan="7">' + esc(BAT.grpMod) + '</th><th colspan="3">' + esc(BAT.grpCash) + '</th></tr><tr><th>' + esc(BAT.colWin) + '</th><th>' + esc(BAT.total) + '</th><th>' + esc(BAT.price) + '</th><th>' + esc(BAT.dist) + '</th><th class="ba-ref">' + esc(BAT.colPchg) + '</th><th>' + esc(BAT.colRange) + '</th><th>' + (LANG === 'en' ? 'Return in model window' : '模型区间总收益') + '</th><th>' + esc(BAT.carry) + '</th><th>' + esc(BAT.rate) + '</th><th>' + esc(BAT.spread) + '</th><th>' + esc(BAT.resid) + '</th><th>' + esc(BAT.colQ) + '</th><th>' + esc(BAT.colCash) + '</th><th>' + esc(BAT.colDiff) + '</th><th>' + esc(BAT.colRel) + '</th></tr></thead><tbody>');
-    BA_WINS.forEach(function (q) { var x = e.win[q], a = x.obs, m = x.mod; if (!a) return;
-      h.push('<tr' + (q === n ? ' class="on"' : '') + '><td>' + esc(BAT.win[q]) + '</td><td>' + baPct(a.total) + '</td><td>' + baPct(a.price) + '</td><td>' + baPct(a.dist) + '</td><td class="ba-ref">' + baPct(a.priceChg) + '</td>' +
-        (m ? '<td>' + esc(D0[m.a].slice(5) + '–' + D0[m.b].slice(5)) + '</td><td>' + baPct(m.total) + '</td><td>' + baPct(m.carry) + '</td><td>' + baPct(m.rate) + '</td><td>' + (sp ? baPct(m.spread) : '—') + '</td><td>' + baPct(m.resid) + '</td><td>' + baBadge(x.qc) + '</td>' : '<td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>' + baBadge(null) + '</td>') +
-        '<td>' + baPct(x.cash) + '</td><td>' + baPct(x.diff) + '</td><td>' + baPct(x.relNav) + '</td></tr>'); });
-    h.push('</tbody></table></div></div>');
-    /* 3 累计贡献走势 */
-    var lb = [['obs', BAT.cumObs]]; if (e.kind !== 'tips') lb.push(['mod', BAT.cumMod]); if (e.kind === 'tips') baSt.layer = 'obs';
-    h.push('<div class="ba-card ba-wide"><h4>' + esc(BAT.cumT) + ' <span class="m">' + esc(BAT.winLong[n]) + '</span></h4><div class="ba-filters">' + lb.map(function (b) { return '<button class="fbtn" type="button" data-ba-l="' + b[0] + '" aria-pressed="' + (baSt.layer === b[0]) + '">' + esc(b[1]) + '</button>'; }).join('') + '</div>' + baCumHtml(e, n) + '</div>');
+  /* INSERT_BOND_VIEW */
+  function baAdvanced(e, w) {
+    var h = [], md = w.mod, sp = e.kind === 'credit' || e.kind === 'em';
+    if (md) h.push('<div class="ba-card ba-wide"><h4>' + bt('收益驱动估算','Estimated return drivers') +
+      baBadge(w.qc) + '</h4><p class="m">' + D[md.a] + ' – ' + D[md.b] + ' · ' +
+      bt('单独估算，不与上方贡献相加。', 'Separate estimate. Do not add to the figures above.') + '</p>' +
+      baWf(baModItems(e, md), baPct) + '</div>');
+    else if (e.kind !== 'tips') h.push('<p>' + bt('该区间缺少完整的估算数据。','Incomplete data for this estimate.') + '</p>');
     /* 4 趋势度归因：视角一在首页当前日期，视角二在估算截止日，各自与同一天的趋势度对账 */
     var ws = WINS.filter(function (x) { return sel.indexOf(x.key) >= 0; }); if (!ws.length) ws = WINS; var wn = ws.map(function (x) { return x.n; }), wl = ws.map(function (x) { return wShort(x); }).join(LANG === 'en' ? ', ' : '、'), tv = baTrendViews(e, wn), gap = tv.B && e.M < e.L;
     h.push('<div class="ba-card ba-wide"><h4>' + esc(BAT.trT) + '</h4><p class="m">' + esc(BAT.trM(wl)) + '</p>');
@@ -2960,14 +2909,7 @@ function baTrendViews(e, wins) { /* 视角一在 L（观测截止），视角二
     else h.push('<div><h5>' + esc(BAT.trB) + '</h5><p class="m">' + esc(BAT.trNoB) + '</p></div>');
     h.push('</div></div>');
     h.push('<details class="bmeth"><summary>' + esc(BAT.methT) + '</summary>' + BAT.meth.map(function (p) { return '<h5>' + esc(p[0]) + '</h5><p>' + esc(p[1]) + '</p>'; }).join('') + '</details>');
-    box.innerHTML = h.join('');
-  }
-  function baSetup() {
-    /* 债券屏和资产抽屉都可能放着归因面板（驾驶舱版把它放进债券资产的抽屉） */
-    [$('s-bond'), $('drawer')].forEach(function (sec) { if (!sec) return;
-      sec.addEventListener('click', function (ev) { var t = ev.target, i = 0;
-        while (t && t !== sec && i++ < 6) { if (t.getAttribute) { var k = t.getAttribute('data-ba-k'), q = t.getAttribute('data-ba-n'), l = t.getAttribute('data-ba-l');
-            if (k) { baSt.k = k; renderBA(); return; } if (q) { baSt.n = +q; renderBA(); return; } if (l) { baSt.layer = l; renderBA(); return; } } t = t.parentNode; } }); });
+    return h.join('');
   }
   /* ==== BA_UI_END ==== */
   /* ==== DK_BEGIN 电脑端：左侧常驻目录 + 右侧连续长页（scripts/desk_assemble.js 生成；只在 html.desk 下生效，手机端不变） ==== */
@@ -2991,7 +2933,7 @@ function baTrendViews(e, wins) { /* 视角一在 L（观测截止），视角二
     colA: '资产', colS: '综合分', colT: '标记', sortD: '默认顺序', sortH: '综合分 高→低', sortL: '综合分 低→高',
     f: [['all', '全部'], ['up', '向上'], ['flat', '中性'], ['dn', '向下'], ['chg', '今日换向']],
     stale: '今日无新价（休市或缺数）', miss: '缺数', chgT: '换向', noRow: '当前筛选下没有资产', cnt: function (n) { return n + ' 类'; },
-    baLine: function (n, lose, nm, k, pc, dist, d) { return '收益来源（近 1 年，可观测层，截至 ' + d + '）：' + n + ' 只债券 ETF 中 ' + lose + ' 只跑输现金 SGOV；价格贡献最弱的是' + nm + '（' + k + '，' + baPct(pc) + '），同期分配及再投资 ' + baPct(dist) + '（分配不等于票息）。点任一债券看完整拆解。'; },
+    baLine: function (n, lose, nm, k, pc, dist, d) { return '近 1 年（截至 ' + d + '）：' + n + ' 只债券 ETF 中 ' + lose + ' 只跑输现金 SGOV；价格贡献最弱的是' + nm + '（' + k + '，' + baPct(pc) + '），同期分红贡献 ' + baPct(dist) + '。点任一债券看完整拆解。'; },
     baSec: '收益来源',
     nextT: '下一件重要事件', tbd: '时间待定', nowBJ: function (n) { return '按北京时间 ' + n + ' 打开时计算'; }, snap: function (s) { return '日历快照 ' + s; },
     defT: '接下来两周的重要事件', allT: function (n) { return '展开接下来 14 天全部 ' + n + ' 条'; }, pastT: '过去 7 天', pastAll: function (n) { return '展开过去 7 天全部 ' + n + ' 条'; },
@@ -3017,7 +2959,7 @@ function baTrendViews(e, wins) { /* 视角一在 L（观测截止），视角二
     colA: 'Asset', colS: 'Score', colT: 'Flags', sortD: 'Default order', sortH: 'Score high→low', sortL: 'Score low→high',
     f: [['all', 'All'], ['up', 'Up'], ['flat', 'Neutral'], ['dn', 'Down'], ['chg', 'Turned today']],
     stale: 'No new price today (holiday or missing)', miss: 'No data', chgT: 'Turned', noRow: 'No assets match this filter', cnt: function (n) { return n + ' assets'; },
-    baLine: function (n, lose, nm, k, pc, dist, d) { return 'Where returns came from (past year, observed layer, as of ' + d + '): ' + lose + ' of ' + n + ' bond ETFs trailed cash (SGOV); the weakest price contribution was ' + nm + ' (' + k + ', ' + baPct(pc) + '), with distributions and reinvestment of ' + baPct(dist) + ' (distributions are not the coupon). Click any bond for the full breakdown.'; },
+    baLine: function (n, lose, nm, k, pc, dist, d) { return 'Past year (as of ' + d + '): ' + lose + ' of ' + n + ' bond ETFs trailed cash (SGOV); the weakest price contribution was ' + nm + ' (' + k + ', ' + baPct(pc) + '), with a distribution contribution of ' + baPct(dist) + '. Click any bond for the full breakdown.'; },
     baSec: 'Where returns came from',
     nextT: 'Next key event', tbd: 'Time TBD', nowBJ: function (n) { return 'As of opening at ' + n + ' Beijing time'; }, snap: function (s) { return 'Calendar snapshot ' + s; },
     defT: 'Key events in the next two weeks', allT: function (n) { return 'Show all ' + n + ' events in the next 14 days'; }, pastT: 'Past 7 days', pastAll: function (n) { return 'Show all ' + n + ' events'; },
@@ -3228,11 +3170,12 @@ function baTrendViews(e, wins) { /* 视角一在 L（观测截止），视角二
     box.innerHTML = h + '</table>' + (any ? '' : '<p class="rv">' + esc(DKT.noRow) + '</p>');
   }
   function dkDrawerBA(k) {   /* 债券详情的“收益来源”：完整归因面板，跟着当前打开的债券 */
-    if (!DESK || typeof BA_MAP === 'undefined' || !BA_MAP[k] || !$('dbody')) return;
+    if (typeof BA_MAP === 'undefined' || !BA_MAP[k] || !$('dbody')) return;
     if(!BAR)BAR=baCompute(S);if(!BAR||!BAR.e[k])return;
-    $('dbody').insertAdjacentHTML('beforeend', '<div class="dsec ba-dr"><h4>' + esc(DKT.baSec) + '</h4><p class="eyebrow" id="baEyebrow" hidden></p><h3 class="h2m" id="baHead"></h3><p class="sub" id="baSub"></p><div class="filters ba-wins" id="baWin"></div><div id="baEtf" hidden></div><div id="baBox"></div></div>');
-    if(BXD && dk.advanced){
+    $('dbody').insertAdjacentHTML('beforeend', '<div class="dsec ba-dr"><div class="ba-panel"></div></div>');
+    if(DESK && BXD && dk.advanced){
       var advanced=dk.advanced.cloneNode(true);
+      advanced.querySelector('summary').textContent=BAT.adv;
       advanced.id='deskBondTools';$('dbody').querySelector('.ba-dr').appendChild(advanced);
       advanced.addEventListener('click',function(ev){
         var btn=ev.target.closest('button[data-m]'),row=ev.target.closest('tr[data-k]');
@@ -3241,7 +3184,9 @@ function baTrendViews(e, wins) { /* 视角一在 L（观测截止），视角二
       });
       renderBond(cur.R);
     }
-    baSt.k = k; renderBA(); }
+    drawerState.k = k;
+    renderPanel($('dbody').querySelector('.ba-panel'), drawerState);
+  }
   /* ---- 日历：按北京时间的实际打开时刻分过去和接下来；全量可展开 ---- */
   function dkNowBJ() { return new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 16).replace('T', ' '); }
   function dkEv(e) { var nm = String(e.name), sp = nm.indexOf(' '), cty = sp > 0 ? nm.slice(0, sp) : '', rest = sp > 0 ? nm.slice(sp + 1) : nm;
@@ -3411,6 +3356,7 @@ function baTrendViews(e, wins) { /* 视角一在 L（观测截止），视角二
   renderWinBtns(); renderFilters(); renderHeatTabs(); renderRuleBtns(); renderFail(); renderOpinion(); renderRules(); renderFoot(); renderKeys(); setupExt();
   renderMacro();
   refresh(); renderLong(); if(DESK){dkTocSync();dkSpy();}
+  if (/^#bond-[A-Z]+$/.test(location.hash) && BA_ORDER.indexOf(location.hash.slice(6)) >= 0) openDrawer(location.hash.slice(6));
   paintBg(); setupReveal(); setupScroll(); setupDots(); setupTone(); setupTips();
   var rz;
   window.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(function () { renderQuad(cur.R); renderHeat(cur.R); renderClim(cur.R, cur.M); renderRule(cur.RB); renderLong(); renderTrack();

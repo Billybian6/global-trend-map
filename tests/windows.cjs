@@ -23,6 +23,11 @@ async function test(browser,width,lang,full) {
   p.on('pageerror',e=>errors.push(e.message));
   await p.addInitScript(()=>localStorage.setItem('gtm-win','1m,3m,6m,12m'));
   await p.goto(url);
+  const equations=p.locator('#rules .rule').first().locator('.trend-equations');
+  assert.equal(await equations.locator('math[aria-label]').count(),2);
+  assert.equal(await equations.locator('msqrt').textContent(),'n');
+  assert.equal(await equations.locator('munderover').textContent(),'∑i=1k');
+  assert.ok(await equations.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'formula overflow');
   const desktop=width>=1100;
   const {assets,px}=await p.evaluate(()=>({assets:SNAPSHOT.assets,px:SNAPSHOT.px}));
   const d=px.dates,L=d.length-1;

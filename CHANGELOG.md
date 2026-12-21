@@ -4,6 +4,13 @@
 
 界面版本、行情日期和 Driven 的平台版本是三件事。每次发布保留 Git 标签、相对上一版的改动、数据口径和 Driven 交付状态。标签链接指向该次提交，不随分支后续提交变动。
 
+## v35.2 · 2026-12-21 · 趋势度公式
+
+[源码与离线版](https://github.com/Billybian6/global-trend-map/tree/v35.2-formula) · [与 v35.1 比较](https://github.com/Billybian6/global-trend-map/compare/v35.1-desk...v35.2-formula) · [Driven UI 包](https://raw.githubusercontent.com/Billybian6/global-trend-map/v35.2-formula/handoff/driven-ui.zip)
+
+- 计算方法第一项改用分式和求和式展示单周期、等权复合趋势度，说明符号、交易日数和固定起点。支持中英文、窄屏换行和离线显示。
+- 评分、回测、快照不变。已重建 Driven 包，未发布到平台。
+
 ## v35.1 · 2026-12-21 · 窄窗桌面布局
 
 [源码与离线版](https://github.com/Billybian6/global-trend-map/tree/v35.1-desk) · [与 v35 比较](https://github.com/Billybian6/global-trend-map/compare/v35-windows...v35.1-desk) · [Driven UI 包](https://raw.githubusercontent.com/Billybian6/global-trend-map/v35.1-desk/handoff/driven-ui.zip)

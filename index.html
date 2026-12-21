@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="gtm-version" content="v35.1">
+<meta name="gtm-version" content="v35.2">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>全球趋势地图</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -240,6 +240,12 @@ h1,h2,h3,h4,p{margin:0}
 .rule .i{font-family:var(--f-num);font-size:38px;font-weight:600;line-height:1;color:#c9ccd3}
 .rule h3{font-size:18px;font-weight:700;margin-bottom:8px}
 .rule p{text-wrap:pretty;font-size:15px;line-height:1.72;color:var(--ink-2)}
+
+.trend-equations{display:flex;flex-wrap:wrap;align-items:center;gap:14px 28px;margin:12px 0;color:var(--ink);font-size:20px;line-height:normal}
+.trend-equations math{font-family:"Cambria Math","STIX Two Math","DejaVu Serif",serif}
+.trend-equations msub>:last-child,.trend-equations munderover>:not(:first-child){font-size:.68em}
+.trend-equations mtext{font-family:var(--f-text)}
+.rule p sub{line-height:0}
 
 /* 06 尾页 */
 .screen.foot{min-height:0;padding-block:72px}
@@ -1567,7 +1573,7 @@ html.desk #dkBar .dk-crumb>*{overflow:hidden;text-overflow:ellipsis}
     climTtl: ['整体趋势度：所有资产趋势度绝对值的平均', '向上和向下的资产各有几类'],
     rules: function (n) {
       return [
-        ['趋势度', '观察期对数涨跌 ÷（过去 252 日的日对数收益样本标准差 × √观察期交易日数）。1 周、1/3/6/12 个月按 5、21、63、126、252 个交易日计算。单选直接看该周期；复合对选中周期等权平均。年初至今及指定日期从固定收盘价起算。'],
+        ['趋势度', trendFormula()],
         ['五档和判断', '1.25 以上是强势向上，0.5 到 1.25 是向上，−0.5 到 0.5 是没有方向，−1.25 到 −0.5 是向下，−1.25 以下是强势向下。各屏的判断按这些数字和固定规则自动写出，比如一组里六成以上向上就写向上为主，平均高于 0.25 写偏强。'],
         ['整体趋势度', '所有资产趋势度绝对值的平均。越高，越多资产在走明确的方向。分位和近 3 年的交易日比；固定起点或样本不完整时不显示。'],
         ['趋势象限', '横轴是过去 1 个月的趋势度，纵轴是过去 12 个月的，不受窗口选择影响。两个都在 ±0.5 以内的，单独列为没走出方向。轨迹是过去 4 周的位置，每周一个点。'],
@@ -1778,7 +1784,7 @@ html.desk #dkBar .dk-crumb>*{overflow:hidden;text-overflow:ellipsis}
     climTtl: ['Overall trend strength: average absolute trend strength of all assets', 'How many assets are up and down'],
     rules: function (n) {
       return [
-        ['Trend strength', 'Log return divided by the sample SD of daily log returns over 252 days times the square root of elapsed sessions. 1W and 1/3/6/12M use 5, 21, 63, 126 and 252 sessions. Blend averages the selected scores. YTD and Since use a fixed starting close.'],
+        ['Trend strength', trendFormula()],
         ['Five levels and the read-outs', 'Above 1.25 is strong up, 0.5 to 1.25 is up, −0.5 to 0.5 is no direction, −1.25 to −0.5 is down, below −1.25 is strong down. Each screen’s read-out is written automatically from these numbers and fixed rules, e.g. if over 60% of a group is up it says “mostly up”, and an average above 0.25 says “firm”.'],
         ['Overall trend strength', 'The average of the absolute trend strength of all assets. The higher it is, the more assets are moving in a clear direction. The three-year percentile is omitted for fixed starts and incomplete histories.'],
         ['Trend quadrant', 'The horizontal axis is trend strength over the past 1 month, the vertical axis over the past 12 months; neither follows the window selector. Assets within ±0.5 on both are listed separately as having no direction. The trail shows the position over the past 4 weeks, one dot per week.'],
@@ -3289,6 +3295,33 @@ html.desk #dkBar .dk-crumb>*{overflow:hidden;text-overflow:ellipsis}
       trackMode = b.getAttribute('data-tm') === 'a' ? 'a' : 'i';
       renderTrack();
     });
+  }
+  function trendFormula() {
+    const single = deskText('观察期对数收益除以近 252 个交易日内日对数收益的样本标准差与根号 n 的乘积。',
+      'Log return divided by the product of the 252-session sample standard deviation of daily log returns and the square root of n.');
+    const blend = deskText('复合趋势度为所选 k 个周期趋势度的算术平均值。', 'The blend is the arithmetic mean of the k selected scores.');
+    return `<span class="trend-equations">
+      <math display="block" aria-label="${single}">
+        <mi>T</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo><mo>=</mo>
+        <mfrac>
+          <mrow><mi>ln</mi><mo stretchy="false">(</mo><msub><mi>P</mi><mi>t</mi></msub><mo>/</mo><msub><mi>P</mi><mrow><mi>t</mi><mo>−</mo><mi>n</mi></mrow></msub><mo stretchy="false">)</mo></mrow>
+          <mrow><msub><mtext>σ</mtext><mn>252</mn></msub><mo>×</mo><msqrt><mi>n</mi></msqrt></mrow>
+        </mfrac>
+      </math>
+      <math display="block" aria-label="${blend}">
+        <msub><mi>T</mi><mtext>${deskText('复合','blend')}</mtext></msub><mo>=</mo>
+        <mfrac><mn>1</mn><mi>k</mi></mfrac>
+        <munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>k</mi></munderover>
+        <mi>T</mi><mo stretchy="false">(</mo><msub><mi>n</mi><mi>i</mi></msub><mo stretchy="false">)</mo>
+      </math>
+    </span>` + deskText(
+      '<var>P<sub>t</sub></var> 和 <var>P<sub>t−n</sub></var> 分别为期末、期初收盘价。σ<sub>252</sub> 为日对数收益的样本标准差，取最近 252 个交易日计算。' +
+      '<br><var>n</var> 是观察期的交易日数。1 周、1/3/6/12 个月分别对应 5、21、63、126、252 天。单选看 <var>T(n)</var>，复合取所选 <var>k</var> 个周期的等权平均。' +
+      '<br>年初至今以上年末收盘价为起点；指定日期取当日收盘价，遇休市顺延至下一交易日。',
+      '<var>P<sub>t</sub></var> and <var>P<sub>t−n</sub></var> are the ending and starting closes. σ<sub>252</sub> is the sample standard deviation of daily log returns over the last 252 sessions.' +
+      '<br>Single shows <var>T(n)</var>. Blend averages the <var>k</var> selected scores equally. For 1W, 1M, 3M, 6M and 12M, <var>n</var> is 5, 21, 63, 126 and 252 sessions, respectively.' +
+      '<br>YTD starts at the previous year’s final close. Since uses the close on the chosen date or the next trading day.'
+    );
   }
   function renderRules() {
     $('rules').innerHTML = TXT.rules(S.assets.length).map(function (r, i) {

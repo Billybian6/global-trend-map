@@ -1064,7 +1064,7 @@
   function renderHero(R, M) {
     var v = R.filter(function (x) { return x.s != null; }), n = v.length;
     var U = v.filter(function (x) { return x.dir === 1; }).length, Dn = v.filter(function (x) { return x.dir === -1; }).length, F = n - U - Dn;
-    $('h1').textContent = TXT.h1(U, Dn, F, n);
+    if (!DESK) $('h1').textContent = TXT.h1(U, Dn, F, n);
     $('lead').textContent = TXT.lead(n, U, Dn, F, M);
     $('reads').innerHTML = readings(R).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('');
     $('asof').textContent = TXT.asof(winLabel(sel), S.asOf, S.asOfBJ) + ' · ' + VERSION;
@@ -1115,6 +1115,7 @@
     var box = $('today');
     if (!box) return;
     var ev = changeEvents(R), head = '<div class="tp-h"><h3>' + TXT.todayT + '</h3><span class="tp-d">';
+    if (DESK) dk.events = ev;
     if (N < 2 || !ev.comp) { box.innerHTML = head + '</span></div><p class="tp-e">' + TXT.todayNoComp + '</p>'; return; }
     head += esc(TXT.todayCmp(D[N - 2], D[N - 1], days(D[N - 2], D[N - 1]))) + '</span></div>';
     var body, n = ev.list.length;
@@ -2176,6 +2177,10 @@
     if (!drK) return;
     hideBondTip();
     drK = null;
+    if (DESK && dk.homeTrigger) {
+      dk.homeTrigger.focus({preventScroll:true});
+      dk.homeTrigger = null;
+    }
     $('drawer').classList.remove('on'); $('drawer').setAttribute('aria-hidden', 'true'); $('scrim').classList.remove('on');
   }
   function drawerHtml(x) {
@@ -2290,6 +2295,7 @@
   function showTip(html, e) { tipEl.innerHTML = html; tipEl.classList.add('on'); moveTip(e); }
   function hideTip() { tipEl.classList.remove('on'); }
   function setHL(k) {
+    if (DESK) document.querySelectorAll('.dash-main [data-k]').forEach(b => b.classList.toggle('linked',b.dataset.k === k));
     document.querySelectorAll('.tail.hl').forEach(function (t) { t.classList.remove('hl'); });
     if (!k) return;
     document.querySelectorAll('.tail').forEach(function (t) { if (t.getAttribute('data-tail') === k) t.classList.add('hl'); });
@@ -2330,6 +2336,13 @@
       var vv = t.getAttribute('data-v');
       if (vv != null) { if (tipK !== 'v:' + vv) { tipK = 'v:' + vv; var v = VIEWS[+vv]; showTip('<div class="t">' + esc(v.date) + ' · ' + (v.by === 'me' ? Tn('我') : 'Driven') + '</div><div class="vt">' + esc(v.text) + '</div>', e); setHL(null); } return; }
       var g = t.getAttribute('data-grp'), k = g ? 'grp:' + g : t.getAttribute('data-k');
+      if (t.dataset.change) {
+        if (tipK === 'move:'+k) return;
+        tipK = 'move:'+k;
+        showTip('<div class="t">'+esc(RK[k].a.name)+'</div><div class="m">'+esc(t.dataset.change)+'</div>', e);
+        setHL(k);
+        return;
+      }
       if (k === tipK) return;
       if (g) { tipK = k; showTip(groupTip(g), e); setHL(null); return; }
       if (!RK[k]) return;
@@ -2934,7 +2947,7 @@ function baTrendViews(e) { /* 视角一在 L（观测截止），视角二在 M�
   var DESK = document.documentElement.classList.contains('desk');
   var DKT_ZH = {
     brand: '全球趋势地图', toc: '目录', tocHide: '收起目录', tocShow: '展开目录', sub: '展开分类',
-    groups: [['今日速览', [['市场总览', 's-hero'], ['观点与变化', 'dk-a-views'], ['新闻与日历', 'dk-a-news']]],
+    groups: [['今日速览', [['市场总览', 's-hero'], ['最新观点', 'dk-a-views'], ['新闻与日历', 'dk-a-news']]],
       ['资产趋势', [['全球资产', 's-matrix'], ['整体趋势度', 's-climate'], ['趋势象限', 's-quad'], ['三年热力图', 's-heat'], ['资产体检表', 's-table']]],
       ['市场环境', [['利率和宏观', 's-macro'], ['估值', 's-val'], ['期权和资金', 's-sent']]],
       ['观点与验证', [['Driven 怎么看', 's-op'], ['观点准不准', 's-track'], ['规则回测', 's-rule'], ['20 年历史', 's-long']]],
@@ -2960,7 +2973,7 @@ function baTrendViews(e) { /* 视角一在 L（观测截止），视角二在 M�
   };
   var DKT_EN = {
     brand: 'Global Trend Map', toc: 'Contents', tocHide: 'Hide contents', tocShow: 'Show contents', sub: 'Show groups',
-    groups: [['Today', [['Market overview', 's-hero'], ['Views & changes', 'dk-a-views'], ['News & calendar', 'dk-a-news']]],
+    groups: [['Today', [['Market overview', 's-hero'], ['Latest views', 'dk-a-views'], ['News & calendar', 'dk-a-news']]],
       ['Asset trends', [['Global assets', 's-matrix'], ['Overall trend', 's-climate'], ['Trend quadrant', 's-quad'], ['3-year heatmap', 's-heat'], ['Asset check-up', 's-table']]],
       ['Market backdrop', [['Rates & macro', 's-macro'], ['Valuation', 's-val'], ['Options & flows', 's-sent']]],
       ['Views & validation', [["Driven's view", 's-op'], ['Track record', 's-track'], ['Rule backtest', 's-rule'], ['20-year history', 's-long']]],
@@ -3002,15 +3015,10 @@ function baTrendViews(e) { /* 视角一在 L（观测截止），视角二在 M�
     var hero = $('s-hero'), hw = $('heroWrap'), par = hero.parentNode;
     var sb = $('s-bond'); if(sb){dk.advanced=sb.querySelector('.ba-adv');sb.parentNode.removeChild(sb);}   /* 债券归因不再是长页里的独立一节，只在债券详情里 */
     ['s-groups', 's-groups2'].forEach(function (id) { if ($(id)) $(id).classList.add('dk-off'); });   /* 资产卡改由下面的矩阵承担 */
-    var ov = dkMk('div', null, 'dk-ov',
-      '<div class="dk-r1"><div class="dk-card dk-concl" id="dkConcl"></div><div class="dk-card dk-stats" id="dkStats"></div><div class="dk-card dk-dist" id="dkDist"></div></div>' +
-      '<div class="dk-r2" id="dk-a-views"><div class="dk-card dk-views"><div class="dk-ch"><h3>' + esc(DKT.viewsT) + '</h3><a class="dk-lnk" href="#s-track" data-dkgo="s-track">' + esc(DKT.goTrack) + '</a></div><div id="dkViews"></div><p class="dk-note">' + esc(DKT.viewsNote) + '</p></div><div class="dk-card dk-today" id="dkTodayBox"></div></div>' +
-      '<div class="dk-r3" id="dk-a-news"><div class="dk-card" id="dkNewsBox"></div><div class="dk-card" id="dkCalBox"></div></div>' +
-      '<details class="dk-more"><summary>' + esc(DKT.more) + '</summary><div id="dkMoreBox"></div></details>');
-    hw.appendChild(ov);
-    $('dkConcl').appendChild($('h1'));
-    $('dkTodayBox').appendChild($('today'));
+    hw.appendChild(dashboardShell());
+    $('dkBreadth').appendChild($('h1'));
     var hg = hw.querySelector('.hero-grid'); if (hg) { while (hg.firstElementChild) $('dkMoreBox').appendChild(hg.firstElementChild); hg.parentNode.removeChild(hg); }
+    $('dkTodayBox').appendChild($('today'));
     $('dkNewsBox').appendChild($('s-news')); $('dkCalBox').appendChild($('s-cal'));
     var mx = dkMk('section', 's-matrix', 'screen', '<div class="wrap"><p class="eyebrow">' + esc(DKT.mxT) + '</p><h2 class="h2 h2m" id="mxHead"></h2><p class="sub" id="mxSub"></p><div id="mxStates"></div><div class="mx-ctl" id="mxCtl"></div><div class="mx" id="mxBox"></div></div>');
     mx.setAttribute('data-screen', ''); mx.setAttribute('data-name', DKT.mxT);
@@ -3038,6 +3046,8 @@ function baTrendViews(e) { /* 视角一在 L（观测截止），视角二在 M�
   function dkItems() { return Array.prototype.slice.call(document.querySelectorAll('#dkToc a.dk-it:not(.dk-si)')).filter(function (a) { return !a.parentNode.parentNode.hidden; }); }
   function dkGo(id, a) {
     var el = document.getElementById(id); if (!el) return;
+    if (id === 'dk-a-views') el.open = true;
+    if (id === 'dk-a-news') el.querySelectorAll('details.dash-fold:not([hidden])').forEach(item => item.open = true);
     var off = dkBarH() + 10, th = 0;
     if (/^dk-g-/.test(id)) { var hd = document.querySelector('#mxBox thead'); th = hd ? hd.getBoundingClientRect().height : 0; }
     var y = el.getBoundingClientRect().top + (window.scrollY || document.documentElement.scrollTop) - off - th;
@@ -3113,19 +3123,7 @@ function baTrendViews(e) { /* 视角一在 L（观测截止），视角二在 M�
     $('mxCtl').addEventListener('click', function (e) { var b = e.target.closest('[data-dkf]'); if (b) { dk.f = b.getAttribute('data-dkf'); dkMatrix(cur.R); } });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && dk.lastRow) { var r = document.querySelector('#mxBox tr[data-k="' + dk.lastRow + '"]'); if (r) setTimeout(function () { try { r.focus({ preventScroll: true }); } catch (x) { r.focus(); } }, 0); } });
   }
-  function dkStats(R, M) {
-    var v = R.filter(function (x) { return x.s != null; }), n = v.length, U = v.filter(function (x) { return x.dir === 1; }).length, Dn = v.filter(function (x) { return x.dir === -1; }).length, F = n - U - Dn;
-    var ch = M.T[N - 1] != null && M.T[N - 2] != null ? M.T[N - 1] - M.T[N - 2] : null, pc = function (x) { return x == null ? '—' : Math.round(x * 100) + '%'; };
-    $('dkStats').innerHTML = '<div class="dk-kv"><span>' + esc(DKT.strength) + '</span><b>' + (M.now == null ? '—' : M.now.toFixed(2)) + '</b></div>' +
-      '<div class="dk-kv"><span>' + esc(DKT.pctl(M.years)) + '</span><b>' + (M.p == null ? '—' : M.p + '%') + '</b></div>' +
-      '<div class="dk-kv"><span>' + esc(DKT.chg) + '</span><b>' + (ch == null ? '—' : (ch > 0 ? '+' : ch < 0 ? '−' : '') + Math.abs(ch).toFixed(2)) + '</b><small>' + esc(D[N - 2] ? mmdd(D[N - 2]) + ' → ' + mmdd(D[N - 1]) : '') + '</small></div>' +
-      '<p class="dk-asof">' + esc(DKT.asof(winLabel(sel), S.asOf, S.asOfBJ || '—')) + '</p>';
-    var bar = function (u, f, d) { var t = u + f + d || 1; return '<div class="dk-bar3"><i class="lv-u" style="flex:' + u / t + '"></i><i class="lv-f" style="flex:' + f / t + '"></i><i class="lv-d" style="flex:' + d / t + '"></i></div>'; };
-    var eu = M.EU[N - 1], ef = M.EF[N - 1], ed = M.ED[N - 1];
-    $('dkDist').innerHTML = '<div class="dk-dh">' + esc(DKT.dist) + '</div>' +
-      '<div class="dk-dl"><span>' + esc(DKT.byAsset) + '</span>' + bar(U, F, Dn) + '<em>' + esc(DKT.up) + ' ' + U + ' · ' + esc(DKT.flat) + ' ' + F + ' · ' + esc(DKT.dn) + ' ' + Dn + '</em></div>' +
-      (eu == null ? '' : '<div class="dk-dl"><span>' + esc(DKT.byGroup) + '</span>' + bar(eu, ef, ed) + '<em>' + esc(DKT.up) + ' ' + pc(eu) + ' · ' + esc(DKT.flat) + ' ' + pc(ef) + ' · ' + esc(DKT.dn) + ' ' + pc(ed) + '</em></div>');
-  }
+  /* INSERT_DASHBOARD */
   /* ---- 最近五期观点：同作者最近五个有记录的交易日；变化按资产/整组独立匹配 ---- */
   function dkKey(c) { return c.k != null ? 'k:' + c.k : 'g:' + c.g; }
   function dkDiff(v) {
@@ -3145,7 +3143,7 @@ function baTrendViews(e) { /* 视角一在 L（观测截止），视角二在 M�
       return nm.length ? '<span class="cg"><b>' + (d > 0 ? TXT.up : TXT.dn) + '</b>' + nm.join('') + '</span>' : ''; }).join(''); }
   function dkViews() {
     var box = $('dkViews'); if (!box) return;
-    if (!VIEWS.length) { $('dk-a-views').querySelector('.dk-views').hidden = true; return; }
+    if (!VIEWS.length) return;
     var rows = [];
     ['driven', 'me'].forEach(function (by) { var mine = VIEWS.filter(function (v) { return v.by === by; }), ds = [];
       mine.forEach(function (v) { if (ds.indexOf(v.date) < 0) ds.push(v.date); }); ds.sort(); ds = ds.slice(-5);
@@ -3223,6 +3221,7 @@ function baTrendViews(e) { /* 视角一在 L（观测截止），视角二在 M�
     if (!next.length && !past.length) { $('s-cal').hidden=true;return; }
     $('s-cal').hidden = false;
     var key = next.filter(function (e) { return e.imp === 3; })[0] || next.filter(function (e) { return e.imp >= 2; })[0] || null;
+    $('dashEvent').textContent = key ? mmdd(key.d) + ' ' + (key.t || DKT.tbd) + '　' + dkEv(key).cty + ' ' + dkEv(key).name : DKT.noNext;
     $('calHead').textContent = key ? DKT.nextT + '：' + mmdd(key.d) + ' ' + (key.t || DKT.tbd) + (key.t ? '（' + DKT.bj + '）' : '') + ' ' + dkEv(key).cty + ' ' + dkEv(key).name : DKT.noNext;
     $('calSub').textContent = DKT.nowBJ(now) + ' · ' + DKT.snap(S.asOfBJ || S.asOf) + (key && key.ks && key.ks.length ? ' · ' + key.ks.map(function (k) { return hasOwn(RK, k) ? RK[k].a.name : k; }).join('、') : '');
     $('calNextT').textContent = DKT.defT; $('calPastT').textContent = DKT.pastT;
@@ -3234,14 +3233,14 @@ function baTrendViews(e) { /* 视角一在 L（观测截止），视角二在 M�
     deskCalendar(next,past,key);
     $('s-cal').querySelectorAll('details.dk-all').forEach(function (d, i) { d.addEventListener('toggle', function () { if (d.closest('#calNext')) dk.calOpen = d.open; else dk.calPastOpen = d.open; }); });
   }
-  function dkRender(R) { if (!DESK) return; dkStats(R, cur.M); deskStats(cur.M); dkMatrix(R); deskViews(); deskLists(); dkTocSync(); dkSpy(); }
+  function dkRender(R) { if (!DESK) return; dkMatrix(R); deskViews(); deskLists(); renderDashboard(R, cur.M); dkTocSync(); dkSpy(); }
   /* Desktop presentation only. No edits to the snapshot, scores or attribution engine. */
   function deskText(zh,en){return LANG==='en'?en:zh}
   function deskPrepare(){
     var brand=document.querySelector('#dkToc .dk-tt');
     brand.innerHTML='<svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="7" fill="#20529a"/><path d="M5 17l5-7 5 4 6-8" stroke="white" fill="none" stroke-width="1.8" stroke-linejoin="round"/><circle cx="21" cy="6" r="2.4" fill="#ffcd44"/></svg>'+esc(DKT.brand);
     $('dkMoreBox').prepend($('keys'));
-    var lead=$('dkConcl');lead.prepend(dkMk('div','dkDate','mini'));lead.appendChild(dkMk('div','dkSnap','mini'));
+    setupDashboard();
     var nt=document.querySelector('.dk-views>.dk-note');
     var detail=dkMk('details',null,'dk-guide','<summary>'+deskText('标签说明','Labels')+'</summary>');
     nt.replaceWith(detail);detail.appendChild(nt);
@@ -3253,31 +3252,6 @@ function baTrendViews(e) { /* 视角一在 L（观测截止），视角二在 M�
     $('calPastT').hidden=true;$('calNextT').hidden=true;
     $('dkTodayBox').appendChild(dkMk('details','todayGuide','dk-guide','<summary>'+deskText('变化口径','Method')+'</summary><div></div>'));
     document.querySelectorAll('#app>.screen:not(.hero)>.wrap>.eyebrow>b').forEach(function(b){if(/^\d+$/.test(b.textContent))b.hidden=true;});
-  }
-  function deskStats(M){
-    $('dkDate').textContent=S.asOf+' '+deskText('收盘','close')+'  ·  '+winLabel(sel);
-    $('dkSnap').textContent=VERSION+' · '+deskText('快照  ','Snapshot  ')+(S.asOfBJ||'—')+' '+deskText('北京','BJ');
-    var stats=$('dkStats'),kv=stats.querySelectorAll('.dk-kv');
-    stats.querySelector('.dk-asof').remove();
-    if(LANG==='en'){
-      kv[1].firstChild.textContent=M.years+'Y percentile';
-      var names=$('dkDist').querySelectorAll('.dk-dl>span'); names[0].textContent='Equal by asset';if(names[1])names[1].textContent='Equal by group';
-    }
-    if (!M.comparable) {
-      kv[1].firstChild.textContent=deskText('有效期数','Sessions');
-      kv[1].querySelector('b').textContent=M.tot;
-      kv[1].title=sampleNote(M);
-    }
-    kv[2].firstChild.textContent=deskText('较上期','Change');
-    kv[2].title=DKT.chg;
-    if(M.now!=null)kv[0].querySelector('b').textContent=M.now.toFixed(3);
-    var line=M.T.slice(Math.max(observationStart(), N-63)),valid=line.filter(Number.isFinite);
-    if(valid.length>1){
-      var lo=Math.min.apply(null,valid),hi=Math.max.apply(null,valid),d='',draw=false;
-      line.forEach(function(v,i){if(!Number.isFinite(v)){draw=false;return}
-        d+=(draw?'L':'M')+(i*128/(line.length-1)).toFixed(2)+' '+(21-(v-lo)/(hi-lo||1)*19).toFixed(2);draw=true;});
-      stats.insertAdjacentHTML('beforeend','<svg class="dk-spark" viewBox="0 0 128 23" preserveAspectRatio="none"><title>'+deskText('趋势强度 · 最近','Trend strength · last ')+line.length+deskText(' 期',' sessions')+'</title><path stroke="#336dc1" stroke-width="1.5" vector-effect="non-scaling-stroke" fill="none" d="'+d+'"/></svg>');
-    }
   }
   function deskViews(){
     var box=$('dkViews'),opened=Array.from(box.querySelectorAll('details[open]')).map(function(x){return x.dataset.key});
@@ -3315,6 +3289,7 @@ function baTrendViews(e) { /* 视角一在 L（观测截止），视角二在 M�
       var details=box.querySelector('details');if(details){details.open=!!dk.moreToday;details.ontoggle=function(){if(this.isConnected)dk.moreToday=this.open}}
     }
     if(LANG==='zh')document.querySelectorAll('#dkNewsBox .ns a').forEach(function(a){if(a.textContent.endsWith(' · '+mmdd(NEWS.date)))a.textContent=a.textContent.split(' · ')[0]+' ↗'});
+    $('dashHeadline').textContent=$('newsHead').textContent;
     $('dkNewsBox').hidden=$('s-news').hidden;$('dkCalBox').hidden=$('s-cal').hidden;
     $('dk-a-news').hidden=$('dkNewsBox').hidden&&$('dkCalBox').hidden;
     var grid=$('newsGrid'),list=$('newsList'),extra=$('otherNews');

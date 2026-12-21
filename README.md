@@ -1,4 +1,4 @@
-# 全球趋势地图 · 独立工作版 v35.2
+# 全球趋势地图 · 独立工作版 v36
 
 [打开看板](https://billybian6.github.io/global-trend-map/?lang=zh) · [固定桌面版](https://billybian6.github.io/global-trend-map/?lang=zh&layout=desk) · [版本记录](CHANGELOG.md) · [Driven 交付](handoff/README.md)
 
@@ -16,13 +16,19 @@
 - v33 离线基线 SHA-256：68d93b7201758f24252923b787bfbc38fee844bb6ae42b315b4a49ad9edc5e92
 - 如需不改动工作区地另存原版：git show v33-original:index.html > v33.html
 
+## v36 · 桌面首页
+
+- [打开桌面看板](https://billybian6.github.io/global-trend-map/?lang=zh&layout=desk&v=36)。新访问默认 3 个月，顶部按钮切换观察周期。左上角“按标的 / 大类等权”只切换方向分布；任一方向占比严格过半时标题指出该方向，否则显示分化。整体趋势强度仍为有效标的趋势度绝对值的均值，折线最多展示 63 个交易日；分位与直方图使用同一历史样本，竖线标出当前值。固定起点或自定义样本不足时仅列期数。
+- 颜色表示趋势度，不是涨跌幅；阈值沿用 ±0.5、±1.25，按未取整分数分档。“●”和右侧今日变化均取自原有可比日变化明细，包含符合条件的强弱变化，与矩阵中仅标示换向的边框不同。右侧空心为前值、实心为现值，灰带为中性区，同一观察窗口内各行共用对称刻度。悬停查看数值，点击打开详情。仅突出变化时保留全部标的位置。
+- Driven 摘要不跟随量化观察期；点击展开历史。新闻、重点日历、文字解读与变化明细默认折叠。未改原有移动端首页。
+
 ## v35.2 · 趋势度公式
 
 [计算方法](https://billybian6.github.io/global-trend-map/?lang=zh&v=35.2#s-rules) 中的单周期和等权复合公式使用原生 MathML，现代浏览器可离线显示。计算逻辑不变。
 
 ## v35.1 · 窄窗桌面布局
 
-固定桌面模式下，窄窗口保留单行观察工具栏，方向分布另起一行。默认桌面断点不变。
+固定桌面模式下，窄窗口保留单行观察工具栏（v36 已调整方向分布布局）。默认桌面断点不变。
 
 ## v35 · 观察周期
 
@@ -39,7 +45,7 @@
 
 ## 修改和重建
 
-改 src/index.html（页面）、src/style.css（样式）、src/app.js（交互、双语和计算）、src/windows.js（选窗与状态）、src/bond-view.js（v34 债券详情，构建时内嵌到 app.js）。主脚本可按 renderQuad / renderHeat / renderLong / renderTrack / renderMacro / drawBondCharts / dkRender 定位。长期回测 LONGBT 是脚本中的独立历史序列，不能假定随主快照更新。
+改 src/index.html（页面）、src/style.css（样式）、src/app.js（交互、双语和计算）、src/windows.js（选窗与状态）、src/dashboard.js（v36 桌面总览）、src/bond-view.js（v34 债券详情，构建时内嵌到 app.js）。主脚本可按 renderQuad / renderHeat / renderLong / renderTrack / renderMacro / drawBondCharts / dkRender 定位。长期回测 LONGBT 是脚本中的独立历史序列，不能假定随主快照更新。
 
 data/snapshot.json 是可信导出中的 window.SNAPSHOT 对象，不含赋值语句。基线保留 48 类资产、1008 个交易日、11 条观点、2 条回看。需要换数据时，换同结构、口径对齐的完整快照；行情、宏观、日历、观点、债券、译文的独立日期和缺失值需另行核对。不要只改日期。
 
@@ -61,6 +67,7 @@ data/snapshot.json 是可信导出中的 window.SNAPSHOT 对象，不含赋值�
     NODE_PATH=/app/node_modules node tests/verify.cjs
     NODE_PATH=/app/node_modules node tests/bonds.cjs
     NODE_PATH=/app/node_modules node tests/windows.cjs
+    NODE_PATH=/app/node_modules node tests/dashboard.cjs
     NODE_PATH=/app/node_modules node tests/compare.cjs ../../artifacts/gtm-v33-qa
 
-第一条使用断网浏览器，检查中英目录、债券、观点、窗口与语言切换、布局断点、沙箱预览和模拟外部 data.js 接入。第二条独立复核 7 只 ETF × 6 个区间的 5 项数据及悬停、触摸、利差缺数和联动。第三条独立复算观察分数、日期边界、刷新记忆和回测隔离；也可在命令末尾传入搭配外部 data.js 的页面路径。第四条是与本工作区线上留档 PNG 的可选对比，按当时相同内容区尺寸去掉 48px 平台顶栏；打开时间、悬停和底部推广浮窗可能产生差异。测试输出在 test-results/。v34 已修正 390px 英文 LQD 抽屉横向溢出。
+第一条使用断网浏览器，检查中英目录、债券、观点、窗口与语言切换、布局断点、沙箱预览和模拟外部 data.js 接入。第二条独立复核 7 只 ETF × 6 个区间的 5 项数据及悬停、触摸、利差缺数和联动。第三条独立复算观察分数、日期边界、刷新记忆和回测隔离；也可在命令末尾传入搭配外部 data.js 的页面路径。第四条检查桌面热力图及交互，可传入解压后的页面路径。第五条是与本工作区线上留档 PNG 的可选对比，按当时相同内容区尺寸去掉 48px 平台顶栏；打开时间、悬停和底部推广浮窗可能产生差异。测试输出在 test-results/。v34 已修正 390px 英文 LQD 抽屉横向溢出。

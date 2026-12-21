@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="gtm-version" content="v35.2">
+<meta name="gtm-version" content="v36">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>全球趋势地图</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -667,21 +667,8 @@ html.desk #dkBar .ctrl .mi{display:inline-flex!important}
 html.desk #bar{z-index:25}
 /* 总览 */
 html.desk .dk-ov{display:grid;gap:14px}
-html.desk .dk-r1{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1.25fr);gap:14px}
-html.desk .dk-r2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:14px;scroll-margin-top:calc(var(--dkh) + 10px)}
 html.desk .dk-r3{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;scroll-margin-top:calc(var(--dkh) + 10px)}
 html.desk .dk-card{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:#fff;min-width:0}
-html.desk .dk-concl .h1{font-size:clamp(20px,1.45vw,24px)!important;line-height:1.4!important;margin:0!important;font-weight:650;letter-spacing:0;max-width:none}
-html.desk .dk-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-content:start}
-html.desk .dk-kv span{display:block;font-size:12.5px;color:#6b7079}
-html.desk .dk-kv b{display:block;font-size:22px;line-height:1.25;font-variant-numeric:tabular-nums}
-html.desk .dk-kv small{display:block;font-size:12px;color:#8a8f98}
-html.desk .dk-asof{grid-column:1/-1;margin:4px 0 0;font-size:12.5px;color:#6b7079}
-html.desk .dk-dh{font-size:12.5px;color:#6b7079;margin-bottom:6px}
-html.desk .dk-dl{display:grid;grid-template-columns:7.5em minmax(60px,1fr);gap:4px 10px;align-items:center;font-size:13px;margin:4px 0}
-html.desk .dk-dl em{grid-column:2;font-style:normal;color:#4a4f57;font-variant-numeric:tabular-nums}
-html.desk .dk-bar3{display:flex;height:10px;border-radius:5px;overflow:hidden;gap:2px}
-html.desk .dk-bar3 i{display:block;min-width:2px}
 html.desk .dk-ch{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
 html.desk .dk-ch h3,html.desk .dk-today .tp-h h3{font-size:16px;margin:0 0 8px}
 html.desk .dk-lnk{font-size:13px;color:#2f6fdb;text-decoration:none;white-space:nowrap}
@@ -754,7 +741,7 @@ html.desk .drawer #baHead{font-size:19px;line-height:1.35;white-space:pre-line;m
 html.desk .drawer .ba-row{grid-template-columns:minmax(5.8em,7.6em) minmax(0,1fr) 5em;gap:8px;font-size:13.5px}
 html.desk .drawer .ba-lab{white-space:pre-line}
 @media (prefers-reduced-motion:reduce){html.desk tbody.mx-hit tr td,html.desk tbody.mx-hit tr th{animation:none;outline:2px solid #f2c94c}html.desk #dkToc .dk-car{transition:none}}
-@media (min-width:1700px){html.desk{--dkw:240px}html.desk .dk-r2{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)}}
+@media (min-width:1700px){html.desk{--dkw:240px}}
 html.desk{--mist:#f3f6f9;--ink:#142030;--ink-2:#495a6c;--ink-3:#657588;--line:#e1e7ed;--accent:#205da7;scroll-behavior:auto}
 html.desk body{background:var(--mist);font-variant-numeric:tabular-nums}
 html.desk #dkToc{padding:0 12px 20px;background:white;scroll-padding:56px 0 16px}
@@ -779,22 +766,8 @@ html.desk #app>#s-hero>#heroWrap{padding:0!important}
 html.desk #heroWrap>#eyebrow{display:none}
 html.desk #heroWrap>#eyebrow:has(span),html.desk.dk-toc-off #heroWrap>#eyebrow{display:flex}
 html.desk .dk-ov{gap:12px}
-html.desk #heroWrap .dk-r1{grid-template-columns:1fr 1.08fr 1.2fr;gap:0;background:white;border:1px solid var(--line);border-radius:14px;padding:15px 0}
-html.desk .dk-r1 .dk-card{padding:1px 20px;border:none;border-radius:0;align-content:center}
-html.desk .dk-r1 .dk-card+.dk-card{border-left:1px solid var(--line)}
-html.desk .dk-concl .h1{font-size:clamp(21px,1.58vw,26px)!important;margin:5px 0!important}
-html.desk .mini,html.desk .dk-dh,html.desk .dk-dl,html.desk .dk-kv span{font-size:12.5px;color:var(--ink-2)}
-html.desk .dk-stats{position:relative;grid-template-columns:1fr 1fr .94fr;align-items:end;gap:4px}
-html.desk .dk-kv b{font-size:24px;margin:4px 0;font-weight:650;letter-spacing:-.025em}
-html.desk .dk-kv small{font-size:11.5px;position:absolute;bottom:3px;white-space:nowrap;color:var(--ink-3)}
-html.desk .dk-spark{grid-column:1/3;width:92%;height:23px}
-html.desk #dkDist .dk-dl{grid-template-columns:6.7em 1fr;gap:2px 4px;margin:3px 0}
-html.desk .dk-bar3{height:8px}
-html.desk .dk-bar3 .lv-f{background:#d6dfe9}
-html.desk .dk-bar3 i{min-width:0}
-html.desk .dk-dl em{font-size:12.5px;color:#344456}
-html.desk #heroWrap :is(.dk-r2,.dk-r3){grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:12px}
-html.desk #heroWrap :is(.dk-r2,.dk-r3)>.dk-card{padding:13px 16px}
+html.desk #heroWrap .dk-r3{align-items:start;gap:12px}
+html.desk #heroWrap .dk-r3>.dk-card{padding:13px 16px}
 html.desk #heroWrap .dk-card:only-child,html.desk #heroWrap .dk-card:has(+[hidden]),html.desk #heroWrap [hidden]+.dk-card{grid-column:1/-1}
 html.desk #heroWrap :is(.dk-ch h3,.tp-h h3,.screen .eyebrow){font-size:16px;font-weight:680;letter-spacing:0;color:var(--ink);margin:0 0 9px}
 html.desk .dk-summary,html.desk #today .tp-s{padding:7px 9px;font-size:12.5px;background:#f2f6fa;color:#354962;line-height:1.55;border-radius:7px;margin:0;white-space:pre-wrap}
@@ -890,26 +863,16 @@ html.desk #drawer .ba-tab thead tr:first-child th{text-align:left}
 }
 @media(max-width:1330px){
  html.desk{--dkw:202px}
- html.desk .dk-r1 .dk-card{padding:0 12px}
- html.desk #heroWrap :is(.dk-r2,.dk-r3)>.dk-card{padding:11px 12px}
- html.desk .dk-kv b{font-size:21px}
+ html.desk #heroWrap .dk-r3>.dk-card{padding:11px 12px}
  html.desk #dkToc .dk-tt{font-size:15px}
  html.desk .dk-ov{gap:10px}
  html.desk #dkViews .cl{font-size:12px;padding-inline:4px}
- html.desk .dk-stats{grid-template-columns:1fr 1fr 1.05fr}
 }
 @media(max-width:1220px){
  html.desk #drawer .ba-grid{grid-template-columns:1fr}
- html.desk .dk-kv small{white-space:normal;font-size:10px}
 }
 html.desk #dkToc .dk-tt{white-space:nowrap;gap:7px;font-size:16px}
 html.desk:lang(en) #dkToc .dk-tt{font-size:14px;letter-spacing:-.025em}
-html.desk #heroWrap .dk-r1{padding:12px 0}
-html.desk #dkDist .dk-dh{margin:0 0 5px;font-weight:600}
-html.desk #dkDist .dk-dl{grid-template-columns:6.4em 1fr;gap:0 4px}
-html.desk #dkDist .dk-dl>span{grid-row:1/3}
-html.desk #dkDist .dk-dl>em{margin-top:2px}
-html.desk #dkStats .dk-kv small{bottom:5px}
 html.desk #today .tv{min-height:36px;padding:4px 0}
 html.desk #today .t3{grid-row:2}
 html.desk .dk-summary{white-space:normal}
@@ -927,20 +890,14 @@ html.desk #dkToc .dk-tt svg{flex:none}
 html.desk #dkToc .dk-gh{letter-spacing:0}
 html.desk #heroWrap .nc .ns a:hover{text-decoration:underline}
 html.desk #heroWrap .dk-more[open] .keys{padding-top:5px}
-html.desk:lang(en) #heroWrap .dk-r1{grid-template-columns:1.05fr 1.05fr 1.3fr}
-html.desk:lang(en) #heroWrap .dk-r1 #dkDist .dk-dl{grid-template-columns:8.9em 1fr}
-html.desk:lang(en) #heroWrap .dk-r1 .dk-kv span{font-size:12px}
 html.desk:lang(en) #dkToc .dk-it{padding-left:24px}
 html.desk:lang(en) #dkToc .dk-si{padding-left:36px}
 html.desk:lang(en) .dk-views .rc-row summary{padding:4px 0}
 @media(max-width:1330px){
  html.desk:lang(en) #dkToc .dk-tt{font-size:13px;gap:5px;padding-inline:0}
- html.desk:lang(en) .dk-concl .h1{font-size:19px!important}
  html.desk:lang(en) #dkToc .dk-gh{font-size:12.5px;padding-inline:4px}
  html.desk:lang(en) #dkToc .dk-it{font-size:13px}
- html.desk #heroWrap .dk-r1{padding:9px 0}
  html.desk #dkViews .rc-row summary{padding:3px 0;min-height:32px}
- html.desk:lang(en) #heroWrap .dk-r1 #dkDist .dk-dl{grid-template-columns:8.6em 1fr}
 }
 @media(prefers-reduced-motion:reduce){html.desk *,html.desk *::after,html.desk *::before{transition:none!important;scroll-behavior:auto!important;animation:none!important}}
 html.desk #deskBondTools{margin:15px 0}
@@ -1110,9 +1067,6 @@ html.desk #dkBar .dk-crumb>*{overflow:hidden;text-overflow:ellipsis}
   html.desk #dkBar .tiny-win{display:inline}
   html.desk #dkBar .tone{padding-inline:6px}
   html.desk #dkBar .wbtns{gap:3px}
-  html.desk #heroWrap .dk-r1,html.desk:lang(en) #heroWrap .dk-r1{grid-template-columns:1fr 1fr}
-  html.desk #heroWrap .dk-r1 #dkDist{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:0 18px;border-left:0;border-top:1px solid var(--line);padding-top:8px;margin-top:9px}
-  html.desk #dkDist .dk-dh{grid-column:1/-1}
   html.desk #mxBox{overflow-x:auto}
   html.desk #mxBox .mx-t{min-width:750px}
 }
@@ -1120,7 +1074,181 @@ html.desk #dkBar .dk-crumb>*{overflow:hidden;text-overflow:ellipsis}
   html.desk #dkBar .dk-crumb{display:none}
   html.desk #dkBar .ctrl{min-width:0;flex:0 1 auto;overflow-x:auto}
   html.desk #dkBar .ctrl .mi{position:static;flex-direction:row}
-  html.desk #heroWrap :is(.dk-r2,.dk-r3),html.desk #heroWrap .dk-r1 #dkDist{grid-template-columns:1fr}
+  html.desk #heroWrap .dk-r3{grid-template-columns:1fr}
+}
+
+/* v36 · desktop overview. Size to the available area, including when the TOC moves. */
+html.desk .dk-ov{
+  container:overview / inline-size;
+  --tile-h:clamp(46px,6.55vh,62px);
+  --quiet:#526988;--hair:#dce5f2;
+  color:#16263c;line-height:1.4;
+  grid-template-columns:minmax(0,1fr)
+}
+html.desk .dk-ov [hidden]{display:none!important}
+html.desk .dk-ov .dk-card{border-color:var(--hair);border-radius:14px}
+html.desk .dk-ov button:where(.dash-tile,.dash-move,#dashFocus,#dashScroll),
+html.desk #dashWeights button{cursor:pointer;border:none;font:inherit;line-height:1.3;padding:0;background:none;color:inherit;min-width:0}
+html.desk .dk-ov button:focus-visible,html.desk .dash-fold>summary:focus-visible{outline:2px solid #2067c8;outline-offset:1px;z-index:1}
+html.desk .dash-top{display:grid;grid-template-columns:1.06fr 1fr .95fr;padding:16px 0}
+html.desk .dash-top>div{padding:0 clamp(12px,1.8cqw,28px);min-width:0}
+html.desk .dash-top>div+div{border-left:1px solid var(--hair)}
+html.desk :is(.dash-label,.dash-axis,.dash-head,.dash-caption,.dash-parts,.dash-meta){display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:13px;color:var(--quiet)}
+html.desk .dash-label{height:26px}
+html.desk :is(.dash-label span,.dash-axis,.dash-caption,.dash-meta,#dashDates){font-size:12px}
+html.desk #dashWeights{background:#edf2f8;display:flex;border-radius:8px;padding:2px}
+html.desk #dashWeights button{font-size:12px;padding:4px 10px;border-radius:6px}
+html.desk #dashWeights button[aria-pressed=true]{color:#175ec8;background:white;box-shadow:0 1px 4px #17395724;font-weight:650}
+html.desk #dkBreadth{display:flex;flex-direction:column;justify-content:space-between}
+html.desk #dkBreadth #h1{margin:0!important;font-size:clamp(20px,1.9cqw,27px)!important;letter-spacing:-.025em;line-height:1.4!important;font-weight:680;color:inherit}
+html.desk #dkBar #winBtns .wbtn[aria-pressed=true]{background:#163964;color:white;border-color:#163964}
+html.desk .dash-bar{display:flex;gap:3px;overflow:hidden;height:13px;border-radius:5px;background:white;margin-bottom:9px}
+html.desk .dash-parts b{color:var(--ink);font-size:17px;font-weight:650;margin-left:2px}
+html.desk :is(.dash-parts,.dash-key) i{display:inline-block;width:10px;height:10px;margin-right:5px;border-radius:3px;vertical-align:0}
+html.desk .dash-stat{display:flex;align-items:center;gap:12px;color:var(--quiet);font-size:13px;height:40px}
+html.desk .dash-stat b{color:var(--ink);font-size:30px;letter-spacing:-.04em;font-weight:650}
+html.desk .dash-tag,html.desk .dash-head small{display:inline-block;font-size:12px;font-weight:500;background:#edf3fb;color:#325c93;padding:3px 7px;border-radius:6px}
+html.desk .dash-plot{display:block;width:100%;height:44px;margin-bottom:2px}
+html.desk .dash-empty{font-size:13px;line-height:1.65;color:var(--quiet);margin-top:8px}
+html.desk .dash-main{display:grid;grid-template-columns:minmax(0,1fr) clamp(241px,28cqw,410px);gap:14px}
+html.desk .dash-main .dk-card{padding:15px 17px}
+html.desk .dash-head{margin-bottom:12px;flex-wrap:wrap}
+html.desk .dash-head h2{display:flex;align-items:center;gap:9px;font-size:18px;letter-spacing:0;color:var(--ink);margin:0;font-weight:680}
+html.desk .dash-key{display:flex;gap:10px;align-items:center;font-size:12px;color:var(--quiet)}
+html.desk .dash-key span{white-space:nowrap}
+html.desk .dash-key i{width:11px;height:11px;margin-right:4px;vertical-align:-1px}
+html.desk #dashTiles{display:grid;gap:6px}
+html.desk .dash-group{display:grid;grid-template-columns:clamp(57px,5.6cqw,88px) minmax(0,1fr);align-items:center}
+html.desk .dash-group strong{font-size:13px;font-weight:530}
+html.desk .dash-group>div{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:4px}
+html.desk .dk-ov .dash-group button.dash-tile{
+  position:relative;display:flex;align-items:center;justify-content:center;flex-direction:column;
+  min-height:var(--tile-h);padding:4px 1px;gap:3px;border-radius:6px;
+  font-size:clamp(12px,1.12cqw,15px);background:var(--fill);color:var(--fg);overflow-wrap:anywhere
+}
+html.desk .dash-tile b{font-size:clamp(13px,1.19cqw,16px);font-weight:630;letter-spacing:-.025em}
+html.desk .heat-f b{color:#596f8b;font-weight:450}
+html.desk .heat-sd{--fill:#2b65bf;--fg:#fff}
+html.desk .heat-d{--fill:#b6d6ff;--fg:#153f75}
+html.desk .heat-f{--fill:#edf2f8;--fg:#344c69}
+html.desk .heat-u{--fill:#ffe39b;--fg:#714206}
+html.desk .heat-su{--fill:#f7b629;--fg:#3c2602}
+html.desk .heat-na{--fill:repeating-linear-gradient(-45deg,#fff,#fff 4px,#e9eef5 4px,#e9eef5 5px);--fg:#63718a}
+html.desk .dash-key i{background:var(--fill)}
+html.desk .dash-tile.changed:after{content:"";position:absolute;width:5px;height:5px;border-radius:50%;background:#142f56;top:4px;right:4px}
+html.desk .dash-tile.changed.heat-sd:after{background:white}
+html.desk .highlight .dash-tile:not(.changed,:hover,:focus){opacity:.28;filter:grayscale(1)}
+html.desk .dash-tile:is(:hover,.linked){box-shadow:inset 0 0 0 2px #163960}
+html.desk .dash-caption{margin-top:12px}
+html.desk .dk-ov button:is(#dashFocus,#dashScroll){font-size:12px;color:#185abc;padding:2px 0;white-space:nowrap}
+html.desk .dk-ov button:is(#dashFocus,#dashScroll):hover{text-decoration:underline}
+html.desk #dashFocus:disabled{visibility:hidden}
+html.desk .dash-side{display:flex;flex-direction:column}
+html.desk #dashChanges{height:0;flex:1 1 0;overflow:auto;scrollbar-width:thin;scrollbar-color:#c7d5e7 transparent;overscroll-behavior:contain;margin-top:6px}
+html.desk .dash-bucket{display:flex;align-items:center;gap:8px;height:27px;color:var(--quiet);font-size:12px}
+html.desk .dash-bucket:after{content:"";flex:1;border-top:1px solid var(--hair)}
+html.desk .dk-ov #dashChanges .dash-move{
+  --color:#556b86;width:100%;display:grid;grid-template-columns:minmax(62px,24%) minmax(0,1fr) 49px;align-items:center;
+  gap:2px 6px;text-align:left;font-size:13px;min-height:clamp(30px,4vh,36px);border-radius:5px
+}
+html.desk #dashChanges .dash-move[data-dir="1"]{--color:#a66200}
+html.desk #dashChanges .dash-move[data-dir="-1"]{--color:#1f60ba}
+html.desk .dk-ov #dashChanges .dash-move:is(:hover,.linked){background:#f4f8fd}
+html.desk .dk-ov #dashChanges .dash-move:focus-visible{outline-offset:-2px}
+html.desk .dash-move b{text-align:right;color:var(--color);font-weight:610;font-size:14px}
+html.desk .dash-move small{grid-column:1/-1;color:var(--quiet);font-size:12px;line-height:1.5;margin-bottom:6px}
+html.desk .dash-track{display:block;position:relative;color:var(--color);height:clamp(28px,3.8vh,35px)}
+html.desk .dash-track i:first-child{position:absolute;inset-block:0;background:#edf2f8}
+html.desk .dash-track:after{content:"";position:absolute;inset:50% 0 auto;height:1px;background:#d6e0ef}
+html.desk .dash-track i:nth-child(2){position:absolute;top:calc(50% - 1px);background:currentColor;height:2.5px;z-index:1}
+html.desk .dash-track i:nth-child(n+3){position:absolute;top:50%;transform:translate(-50%,-50%);height:8px;width:8px;border-radius:50%;border:1.5px solid #768aa4;background:#fff;z-index:1}
+html.desk .dash-track i:last-child{border:0;background:currentColor;height:9px;width:9px}
+html.desk .brief .dash-bucket{height:34px}
+html.desk .brief .dash-track{height:36px}
+html.desk #heroWrap .dash-fold.dk-card{padding:0 17px}
+html.desk #heroWrap .dash-fold.dk-card[open]{padding-bottom:16px}
+html.desk .dash-fold>summary{display:flex;align-items:center;gap:18px;cursor:pointer;list-style:none;min-height:50px;font-size:13px;color:#425979}
+html.desk .dash-fold>summary::-webkit-details-marker{display:none}
+html.desk .dash-fold>summary b{color:var(--ink);font-size:14px;white-space:nowrap}
+html.desk .dash-fold>summary span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.desk .dash-fold>summary small{font-size:12px;color:var(--quiet)}
+html.desk .dash-fold>summary:after{content:"";width:7px;height:7px;flex:none;border:solid #607c9e;border-width:0 1px 1px 0;transform:rotate(45deg);margin:-4px 5px 0 auto}
+html.desk .dash-fold[open]>summary:after{transform:rotate(225deg);margin-top:4px}
+html.desk .dash-fold[open]>summary{border-bottom:1px solid var(--hair);margin-bottom:12px}
+html.desk .dash-fold>summary:hover b{color:var(--accent)}
+html.desk .dash-call-up{color:#9d5900}
+html.desk .dash-call-down{color:#125aaf}
+html.desk .dash-meta{justify-content:flex-end;gap:18px;flex-wrap:wrap}
+html.desk .dash-footer{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px}
+html.desk .dash-footer .dash-meta{margin-left:auto;order:2}
+html.desk #heroWrap .dash-footer .dk-more{margin:0 4px}
+html.desk #heroWrap .dash-footer .dk-more[open]{flex-basis:100%}
+html.desk #heroWrap .dash-footer .dk-more>summary{margin-top:0}
+html.desk #dkTodayBox{margin-top:16px}
+html.desk:lang(en) .dash-tile span{font-size:clamp(11px,1.01cqw,14px);line-height:1.1}
+html.desk:lang(en) .dash-move span:first-child{font-size:12px;overflow-wrap:anywhere}
+@container overview (max-width:1090px){
+  html.desk .dash-main{gap:10px;grid-template-columns:minmax(0,1fr) max(225px,27cqw)}
+  html.desk .dash-main .dk-card{padding:12px 10px}
+  html.desk .dash-head h2{font-size:16px}
+  html.desk .dash-key{gap:6px}
+  html.desk .dash-group>div{gap:3px}
+  html.desk .dash-group strong{font-size:12px}
+  html.desk .dash-group{grid-template-columns:54px minmax(0,1fr)}
+  html.desk .dash-tile.changed:after{top:2px;right:2px;width:4px;height:4px}
+  html.desk .dash-fold>summary{gap:12px}
+  html.desk .dash-parts b{font-size:15px}
+  html.desk .dk-ov #dashChanges .dash-move{grid-template-columns:55px minmax(0,1fr) 47px;gap:3px;font-size:12px}
+}
+@container overview (max-width:840px){
+  html.desk .dash-main{grid-template-columns:minmax(0,1fr)}
+  html.desk #dashChanges{height:auto;flex:auto;max-height:370px}
+  html.desk .dash-top>div{padding:0 9px}
+  html.desk .dash-label,html.desk .dash-parts{font-size:12px}
+  html.desk #dashWeights button{padding-inline:5px}
+  html.desk .dash-fold>summary{gap:8px}
+  html.desk #heroWrap .dk-r3{grid-template-columns:1fr}
+}
+@media(max-height:790px){
+  html.desk .dash-top{padding-block:10px}
+  html.desk .dash-plot{height:36px}
+  html.desk .dash-stat{height:34px}
+  html.desk .dash-stat b{font-size:26px}
+  html.desk .dash-main .dk-card{padding-block:11px}
+  html.desk .dash-head{margin-bottom:9px}
+  html.desk .dash-caption{margin-top:8px}
+  html.desk .dash-fold>summary{min-height:43px}
+  html.desk #dashTiles{gap:4px}
+}
+
+html.desk #dashAsOf{font-size:12px;color:#526988;border-left:1px solid var(--line);padding-left:14px;white-space:nowrap}
+@media(min-width:1100px) and (max-width:1279px){
+  html.desk:lang(zh) #dkCrG,html.desk:lang(zh) .dk-crumb i{display:none}
+  html.desk:lang(zh) #dashAsOf{padding-left:8px}
+}
+@media(max-width:1099px){html.desk #dashAsOf{display:none}}
+html.desk .dash-tile span{text-wrap:balance}
+html.desk:lang(en) .dash-side h2{font-size:16px}
+html.desk:lang(en) .dk-ov #dashChanges .dash-move{grid-template-columns:30% minmax(0,1fr) 55px}
+html.desk:lang(en) .dash-move b{font-size:13px}
+@container overview (max-width:960px){
+  html.desk .dash-group>div{gap:2px}
+  html.desk .dash-group:nth-child(3) button.dash-tile span{font-size:11px}
+  html.desk .dash-tile b{font-size:12px}
+  html.desk .dash-head{gap:3px}
+}
+
+@media(max-width:1399px){
+  html.desk:lang(en) #dashAsOf{display:none}
+  html.desk:lang(en) #dkCrG,html.desk:lang(en) .dk-crumb i{display:none}
+}
+@media(max-height:790px){
+  html.desk .brief .dash-bucket{height:25px}
+  html.desk .brief .dash-track{height:28px}
+  html.desk .dash-move small{margin-bottom:3px;font-size:11.5px}
+}
+@container overview (max-width:940px){
+  html.desk .dash-group:nth-child(2) button.dash-tile span{font-size:11px}
 }
 </style>
 <script>(function(){try{var q=new URLSearchParams(location.search).get("layout");if(q!=="mobile"&&(q==="desk"||(window.matchMedia&&window.matchMedia("(min-width: 1100px)").matches)))document.documentElement.classList.add("desk")}catch(e){}})();</script>
@@ -2617,7 +2745,7 @@ html.desk #dkBar .dk-crumb>*{overflow:hidden;text-overflow:ellipsis}
   function renderHero(R, M) {
     var v = R.filter(function (x) { return x.s != null; }), n = v.length;
     var U = v.filter(function (x) { return x.dir === 1; }).length, Dn = v.filter(function (x) { return x.dir === -1; }).length, F = n - U - Dn;
-    $('h1').textContent = TXT.h1(U, Dn, F, n);
+    if (!DESK) $('h1').textContent = TXT.h1(U, Dn, F, n);
     $('lead').textContent = TXT.lead(n, U, Dn, F, M);
     $('reads').innerHTML = readings(R).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('');
     $('asof').textContent = TXT.asof(winLabel(sel), S.asOf, S.asOfBJ) + ' · ' + VERSION;
@@ -2668,6 +2796,7 @@ html.desk #dkBar .dk-crumb>*{overflow:hidden;text-overflow:ellipsis}
     var box = $('today');
     if (!box) return;
     var ev = changeEvents(R), head = '<div class="tp-h"><h3>' + TXT.todayT + '</h3><span class="tp-d">';
+    if (DESK) dk.events = ev;
     if (N < 2 || !ev.comp) { box.innerHTML = head + '</span></div><p class="tp-e">' + TXT.todayNoComp + '</p>'; return; }
     head += esc(TXT.todayCmp(D[N - 2], D[N - 1], days(D[N - 2], D[N - 1]))) + '</span></div>';
     var body, n = ev.list.length;
@@ -3729,6 +3858,10 @@ html.desk #dkBar .dk-crumb>*{overflow:hidden;text-overflow:ellipsis}
     if (!drK) return;
     hideBondTip();
     drK = null;
+    if (DESK && dk.homeTrigger) {
+      dk.homeTrigger.focus({preventScroll:true});
+      dk.homeTrigger = null;
+    }
     $('drawer').classList.remove('on'); $('drawer').setAttribute('aria-hidden', 'true'); $('scrim').classList.remove('on');
   }
   function drawerHtml(x) {
@@ -3843,6 +3976,7 @@ html.desk #dkBar .dk-crumb>*{overflow:hidden;text-overflow:ellipsis}
   function showTip(html, e) { tipEl.innerHTML = html; tipEl.classList.add('on'); moveTip(e); }
   function hideTip() { tipEl.classList.remove('on'); }
   function setHL(k) {
+    if (DESK) document.querySelectorAll('.dash-main [data-k]').forEach(b => b.classList.toggle('linked',b.dataset.k === k));
     document.querySelectorAll('.tail.hl').forEach(function (t) { t.classList.remove('hl'); });
     if (!k) return;
     document.querySelectorAll('.tail').forEach(function (t) { if (t.getAttribute('data-tail') === k) t.classList.add('hl'); });
@@ -3883,6 +4017,13 @@ html.desk #dkBar .dk-crumb>*{overflow:hidden;text-overflow:ellipsis}
       var vv = t.getAttribute('data-v');
       if (vv != null) { if (tipK !== 'v:' + vv) { tipK = 'v:' + vv; var v = VIEWS[+vv]; showTip('<div class="t">' + esc(v.date) + ' · ' + (v.by === 'me' ? Tn('我') : 'Driven') + '</div><div class="vt">' + esc(v.text) + '</div>', e); setHL(null); } return; }
       var g = t.getAttribute('data-grp'), k = g ? 'grp:' + g : t.getAttribute('data-k');
+      if (t.dataset.change) {
+        if (tipK === 'move:'+k) return;
+        tipK = 'move:'+k;
+        showTip('<div class="t">'+esc(RK[k].a.name)+'</div><div class="m">'+esc(t.dataset.change)+'</div>', e);
+        setHL(k);
+        return;
+      }
       if (k === tipK) return;
       if (g) { tipK = k; showTip(groupTip(g), e); setHL(null); return; }
       if (!RK[k]) return;
@@ -4770,7 +4911,7 @@ function baTrendViews(e) { /* 视角一在 L（观测截止），视角二在 M�
   var DESK = document.documentElement.classList.contains('desk');
   var DKT_ZH = {
     brand: '全球趋势地图', toc: '目录', tocHide: '收起目录', tocShow: '展开目录', sub: '展开分类',
-    groups: [['今日速览', [['市场总览', 's-hero'], ['观点与变化', 'dk-a-views'], ['新闻与日历', 'dk-a-news']]],
+    groups: [['今日速览', [['市场总览', 's-hero'], ['最新观点', 'dk-a-views'], ['新闻与日历', 'dk-a-news']]],
       ['资产趋势', [['全球资产', 's-matrix'], ['整体趋势度', 's-climate'], ['趋势象限', 's-quad'], ['三年热力图', 's-heat'], ['资产体检表', 's-table']]],
       ['市场环境', [['利率和宏观', 's-macro'], ['估值', 's-val'], ['期权和资金', 's-sent']]],
       ['观点与验证', [['Driven 怎么看', 's-op'], ['观点准不准', 's-track'], ['规则回测', 's-rule'], ['20 年历史', 's-long']]],
@@ -4796,7 +4937,7 @@ function baTrendViews(e) { /* 视角一在 L（观测截止），视角二在 M�
   };
   var DKT_EN = {
     brand: 'Global Trend Map', toc: 'Contents', tocHide: 'Hide contents', tocShow: 'Show contents', sub: 'Show groups',
-    groups: [['Today', [['Market overview', 's-hero'], ['Views & changes', 'dk-a-views'], ['News & calendar', 'dk-a-news']]],
+    groups: [['Today', [['Market overview', 's-hero'], ['Latest views', 'dk-a-views'], ['News & calendar', 'dk-a-news']]],
       ['Asset trends', [['Global assets', 's-matrix'], ['Overall trend', 's-climate'], ['Trend quadrant', 's-quad'], ['3-year heatmap', 's-heat'], ['Asset check-up', 's-table']]],
       ['Market backdrop', [['Rates & macro', 's-macro'], ['Valuation', 's-val'], ['Options & flows', 's-sent']]],
       ['Views & validation', [["Driven's view", 's-op'], ['Track record', 's-track'], ['Rule backtest', 's-rule'], ['20-year history', 's-long']]],
@@ -4838,15 +4979,10 @@ function baTrendViews(e) { /* 视角一在 L（观测截止），视角二在 M�
     var hero = $('s-hero'), hw = $('heroWrap'), par = hero.parentNode;
     var sb = $('s-bond'); if(sb){dk.advanced=sb.querySelector('.ba-adv');sb.parentNode.removeChild(sb);}   /* 债券归因不再是长页里的独立一节，只在债券详情里 */
     ['s-groups', 's-groups2'].forEach(function (id) { if ($(id)) $(id).classList.add('dk-off'); });   /* 资产卡改由下面的矩阵承担 */
-    var ov = dkMk('div', null, 'dk-ov',
-      '<div class="dk-r1"><div class="dk-card dk-concl" id="dkConcl"></div><div class="dk-card dk-stats" id="dkStats"></div><div class="dk-card dk-dist" id="dkDist"></div></div>' +
-      '<div class="dk-r2" id="dk-a-views"><div class="dk-card dk-views"><div class="dk-ch"><h3>' + esc(DKT.viewsT) + '</h3><a class="dk-lnk" href="#s-track" data-dkgo="s-track">' + esc(DKT.goTrack) + '</a></div><div id="dkViews"></div><p class="dk-note">' + esc(DKT.viewsNote) + '</p></div><div class="dk-card dk-today" id="dkTodayBox"></div></div>' +
-      '<div class="dk-r3" id="dk-a-news"><div class="dk-card" id="dkNewsBox"></div><div class="dk-card" id="dkCalBox"></div></div>' +
-      '<details class="dk-more"><summary>' + esc(DKT.more) + '</summary><div id="dkMoreBox"></div></details>');
-    hw.appendChild(ov);
-    $('dkConcl').appendChild($('h1'));
-    $('dkTodayBox').appendChild($('today'));
+    hw.appendChild(dashboardShell());
+    $('dkBreadth').appendChild($('h1'));
     var hg = hw.querySelector('.hero-grid'); if (hg) { while (hg.firstElementChild) $('dkMoreBox').appendChild(hg.firstElementChild); hg.parentNode.removeChild(hg); }
+    $('dkTodayBox').appendChild($('today'));
     $('dkNewsBox').appendChild($('s-news')); $('dkCalBox').appendChild($('s-cal'));
     var mx = dkMk('section', 's-matrix', 'screen', '<div class="wrap"><p class="eyebrow">' + esc(DKT.mxT) + '</p><h2 class="h2 h2m" id="mxHead"></h2><p class="sub" id="mxSub"></p><div id="mxStates"></div><div class="mx-ctl" id="mxCtl"></div><div class="mx" id="mxBox"></div></div>');
     mx.setAttribute('data-screen', ''); mx.setAttribute('data-name', DKT.mxT);
@@ -4874,6 +5010,8 @@ function baTrendViews(e) { /* 视角一在 L（观测截止），视角二在 M�
   function dkItems() { return Array.prototype.slice.call(document.querySelectorAll('#dkToc a.dk-it:not(.dk-si)')).filter(function (a) { return !a.parentNode.parentNode.hidden; }); }
   function dkGo(id, a) {
     var el = document.getElementById(id); if (!el) return;
+    if (id === 'dk-a-views') el.open = true;
+    if (id === 'dk-a-news') el.querySelectorAll('details.dash-fold:not([hidden])').forEach(item => item.open = true);
     var off = dkBarH() + 10, th = 0;
     if (/^dk-g-/.test(id)) { var hd = document.querySelector('#mxBox thead'); th = hd ? hd.getBoundingClientRect().height : 0; }
     var y = el.getBoundingClientRect().top + (window.scrollY || document.documentElement.scrollTop) - off - th;
@@ -4949,19 +5087,280 @@ function baTrendViews(e) { /* 视角一在 L（观测截止），视角二在 M�
     $('mxCtl').addEventListener('click', function (e) { var b = e.target.closest('[data-dkf]'); if (b) { dk.f = b.getAttribute('data-dkf'); dkMatrix(cur.R); } });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && dk.lastRow) { var r = document.querySelector('#mxBox tr[data-k="' + dk.lastRow + '"]'); if (r) setTimeout(function () { try { r.focus({ preventScroll: true }); } catch (x) { r.focus(); } }, 0); } });
   }
-  function dkStats(R, M) {
-    var v = R.filter(function (x) { return x.s != null; }), n = v.length, U = v.filter(function (x) { return x.dir === 1; }).length, Dn = v.filter(function (x) { return x.dir === -1; }).length, F = n - U - Dn;
-    var ch = M.T[N - 1] != null && M.T[N - 2] != null ? M.T[N - 1] - M.T[N - 2] : null, pc = function (x) { return x == null ? '—' : Math.round(x * 100) + '%'; };
-    $('dkStats').innerHTML = '<div class="dk-kv"><span>' + esc(DKT.strength) + '</span><b>' + (M.now == null ? '—' : M.now.toFixed(2)) + '</b></div>' +
-      '<div class="dk-kv"><span>' + esc(DKT.pctl(M.years)) + '</span><b>' + (M.p == null ? '—' : M.p + '%') + '</b></div>' +
-      '<div class="dk-kv"><span>' + esc(DKT.chg) + '</span><b>' + (ch == null ? '—' : (ch > 0 ? '+' : ch < 0 ? '−' : '') + Math.abs(ch).toFixed(2)) + '</b><small>' + esc(D[N - 2] ? mmdd(D[N - 2]) + ' → ' + mmdd(D[N - 1]) : '') + '</small></div>' +
-      '<p class="dk-asof">' + esc(DKT.asof(winLabel(sel), S.asOf, S.asOfBJ || '—')) + '</p>';
-    var bar = function (u, f, d) { var t = u + f + d || 1; return '<div class="dk-bar3"><i class="lv-u" style="flex:' + u / t + '"></i><i class="lv-f" style="flex:' + f / t + '"></i><i class="lv-d" style="flex:' + d / t + '"></i></div>'; };
-    var eu = M.EU[N - 1], ef = M.EF[N - 1], ed = M.ED[N - 1];
-    $('dkDist').innerHTML = '<div class="dk-dh">' + esc(DKT.dist) + '</div>' +
-      '<div class="dk-dl"><span>' + esc(DKT.byAsset) + '</span>' + bar(U, F, Dn) + '<em>' + esc(DKT.up) + ' ' + U + ' · ' + esc(DKT.flat) + ' ' + F + ' · ' + esc(DKT.dn) + ' ' + Dn + '</em></div>' +
-      (eu == null ? '' : '<div class="dk-dl"><span>' + esc(DKT.byGroup) + '</span>' + bar(eu, ef, ed) + '<em>' + esc(DKT.up) + ' ' + pc(eu) + ' · ' + esc(DKT.flat) + ' ' + pc(ef) + ' · ' + esc(DKT.dn) + ' ' + pc(ed) + '</em></div>');
+    // Desktop overview. Only consume the model used by the long page and its detailed change log.
+  function dashboardShell() {
+    const t = deskText;
+    const legend = ['sd','d','f','u','su'].map(l =>
+      `<span><i class="heat-${l}"></i>${esc(TXT.stName[l])}</span>`).join('');
+    return dkMk('div', null, 'dk-ov', `
+      <div class="dash-top dk-card">
+        <div id="dkBreadth">
+          <div class="dash-label">${esc(DKT.dist)}
+            <div id="dashWeights" role="group" aria-label="${esc(DKT.dist)}">
+              <button type="button" data-weight="asset">${t('按标的','Assets')}</button>
+              <button type="button" data-weight="group">${t('大类等权','Groups')}</button>
+            </div>
+          </div>
+        </div>
+        <div id="dashStrength"></div>
+        <div id="dashHistory"></div>
+      </div>
+      <div class="dash-main">
+        <div class="dk-card dash-map">
+          <div class="dash-head"><h2>${t('资产趋势热力图','Asset trends')}<small id="dashTotal"></small></h2>
+            <div class="dash-key">${legend}</div>
+          </div>
+          <div id="dashTiles"></div>
+          <div class="dash-caption"><span>● ${t('状态有变化　 ·　 色块内为趋势度','State changed　 ·　 Trend scores')}</span>
+            <button id="dashFocus" type="button" aria-controls="dashTiles"></button>
+          </div>
+        </div>
+        <div class="dk-card dash-side">
+          <div class="dash-head"><h2>${t('今日变化','Changes')}<small id="dashCount"></small></h2><span id="dashDates"></span></div>
+          <div class="dash-key"><span>○ ${t('前值','Prior')}</span><span>● ${t('现值','Now')}</span>
+            <span><i class="heat-f"></i>${t('中性区','Neutral')} ±${LV_U}</span>
+          </div>
+          <div id="dashChanges"></div>
+          <button type="button" id="dashScroll" aria-controls="dashChanges" hidden></button>
+        </div>
+      </div>
+      <details class="dk-card dash-fold dk-views" id="dk-a-views">
+        <summary id="dashView"></summary>
+        <div class="dk-ch"><h3>${esc(DKT.viewsT)}</h3><a class="dk-lnk" href="#s-track" data-dkgo="s-track">${esc(DKT.goTrack)}</a></div>
+        <div id="dkViews"></div><p class="dk-note">${esc(DKT.viewsNote)}</p>
+      </details>
+      <div class="dk-r3" id="dk-a-news">
+        <details class="dk-card dash-fold" id="dkNewsBox">
+          <summary><b>${t('市场新闻','Market news')}</b><span id="dashHeadline"></span></summary>
+        </details>
+        <details class="dk-card dash-fold" id="dkCalBox">
+          <summary><b>${t('重点日历 · 北京时间','Calendar · BJ')}</b><span id="dashEvent"></span></summary>
+        </details>
+      </div>
+      <div class="dash-footer">
+        <div class="dash-meta"><span id="dkDate"></span><span id="dkSnap"></span></div>
+        <details class="dk-more"><summary>${t('展开解读与变化明细','Analysis and change details')}</summary>
+        <div id="dkMoreBox"></div><div class="dk-today" id="dkTodayBox"></div>
+        </details>
+      </div>`);
   }
+
+  function setupDashboard() {
+    document.querySelector('.dk-crumb').after(dkMk('span','dashAsOf',null,esc(S.asOf+deskText(' 收盘',' close'))));
+    $('dkBreadth').appendChild(dkMk('div','dashBreakdown'));
+    $('dashWeights').onclick = e => {
+      const button = e.target.closest('button');
+      if (!button) return;
+      dk.groupWeight = button.dataset.weight === 'group';
+      dashboardBreadth(cur.M);
+    };
+    $('dashFocus').onclick = () => {
+      dk.highlight = !dk.highlight;
+      dashboardHighlight();
+    };
+    const changes = $('dashChanges');
+    changes.onscroll = dashboardScroll;
+    $('dashScroll').onclick = () => {
+      const end = changes.scrollTop + changes.clientHeight >= changes.scrollHeight - 2;
+      changes.scrollTop = end ? 0 : changes.scrollTop + changes.clientHeight - 36;
+    };
+    if (window.ResizeObserver) new ResizeObserver(dashboardScroll).observe(changes);
+    document.querySelector('.dash-main').onclick = e => {
+      const button = e.target.closest('button[data-k]');
+      if (!button) return;
+      dk.lastRow = null;
+      dk.homeTrigger = button;
+      openDrawer(button.dataset.k);
+      $('dclose').focus({preventScroll:true});
+    };
+  }
+
+  function dashboardBreadth(M) {
+    const t = deskText, group = !!dk.groupWeight;
+    const values = (group ? [M.EU,M.EF,M.ED] : [M.U,M.F,M.D]).map(series => series[N-1]);
+    const total = values.reduce((a,b) => a + b, 0), majority = values.findIndex(v => v > total / 2 + 1e-10);
+    const labels = [DKT.up,DKT.flat,DKT.dn];
+    $('h1').textContent = !total ? DKT.miss : majority < 0 ? t('市场方向分化','Mixed directions') :
+      group ? t(labels[majority]+'占比过半','Over 50% '+labels[majority].toLowerCase()) :
+        t('多数标的'+labels[majority],'Most assets '+labels[majority].toLowerCase());
+    $('dashWeights').querySelectorAll('button').forEach(b => {
+      b.setAttribute('aria-pressed', String(group === (b.dataset.weight === 'group')));
+    });
+    const colors = ['#f3b62c','#d2dce8','#4381ce'];
+    $('dashBreakdown').innerHTML = `<div class="dash-bar">${values.map((v,i) =>
+      v > 0 ? `<i style="flex:${v};background:${colors[i]}"></i>` : '').join('')}</div>
+      <div class="dash-parts">${values.map((v,i) =>
+        `<span><i style="background:${colors[i]}"></i>${esc(labels[i])} <b>${group ? pct(v,false,0) : v}</b></span>`).join('')}</div>`;
+  }
+
+  function dashboardLine(line) {
+    const valid = line.filter(Number.isFinite);
+    if (valid.length < 2) return `<div class="dash-empty">${deskText('可比数据不足','Not enough history')}</div>`;
+    const lo = Math.min(...valid), hi = Math.max(...valid);
+    const x = i => 4 + i * 292 / (line.length-1);
+    const y = v => hi === lo ? 22 : 40 - (v-lo) * 36 / (hi-lo);
+    let path = '', area = '', start = null;
+    line.forEach((v,i) => {
+      if (!Number.isFinite(v)) return;
+      const point = x(i)+','+y(v);
+      if (start === null) {start = i; path += 'M'+point; area += 'M'+point;}
+      else {path += 'L'+point; area += 'L'+point;}
+      if (!Number.isFinite(line[i+1])) {
+        area += 'L'+x(i)+',42L'+x(start)+',42Z';
+        start = null;
+      }
+    });
+    const last = line[line.length-1];
+    return `<svg class="dash-plot" viewBox="0 0 300 46" preserveAspectRatio="none" role="img" aria-label="${esc(DKT.strength)}">
+      <defs><linearGradient id="strengthFill" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#4588eb" stop-opacity=".22"/><stop offset="1" stop-color="#4588eb" stop-opacity=".02"/></linearGradient></defs>
+      <path d="M4 41H296 M4 4H296" stroke="#d9e3f1" stroke-dasharray="3 3"/>
+      <path d="${area}" fill="url(#strengthFill)"/>
+      <path d="${path}" fill="none" stroke="#2065cb" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+      ${last == null ? '' : `<circle cx="296" cy="${y(last)}" r="3.4" fill="#1554bc"/>`}
+      ${line.map((v,i) => `<rect x="${x(i)-146/(line.length-1)}" width="${292/(line.length-1)}" height="46" fill="transparent"><title>${D[N-line.length+i]} · ${v == null ? '—' : v.toFixed(3)}</title></rect>`).join('')}
+      </svg><div class="dash-axis"><span>${mmdd(D[N-line.length])}</span><span>${mmdd(D[N-1])}</span></div>`;
+  }
+
+  function dashboardHistogram(M) {
+    const values = M.T.slice(START).filter(Number.isFinite);
+    const lo = Math.floor(Math.min(...values)*10)/10;
+    const hi = Math.max(lo+.1,Math.ceil(Math.max(...values)*10)/10);
+    const bins = Array(40).fill(0), step = (hi-lo)/bins.length;
+    const index = v => Math.min(bins.length-1,Math.floor((v-lo)/step));
+    values.forEach(v => bins[index(v)]++);
+    const peak = Math.max(...bins), mark = 4 + 292*(M.now-lo)/(hi-lo);
+    return `<svg class="dash-plot" viewBox="0 0 300 46" preserveAspectRatio="none" role="img" aria-label="${deskText('强度分布，竖线为本期','Strength distribution, line marks current value')}">
+      ${bins.map((v,i) => {
+        const h = v*37/peak;
+        return `<rect x="${4+i*7.3}" y="${42-h}" width="6.2" height="${h}" rx="1" fill="${i<=index(M.now)?'#4381d9':'#c5d6ea'}" data-count="${v}"><title>${(lo+i*step).toFixed(3)} – ${(lo+(i+1)*step).toFixed(3)} · ${v}${deskText(' 期',' sessions')}</title></rect>`;
+      }).join('')}
+      <path d="M${mark} 5V42" stroke="#124780" stroke-width="1.6"/><circle cx="${mark}" cy="5" r="3.5" fill="#124780"/>
+      </svg><div class="dash-axis"><span>${lo.toFixed(1)}</span>${esc(DKT.strength)}<span>${hi.toFixed(1)}</span></div>`;
+  }
+
+  function dashboardStats(M) {
+    const t = deskText, line = M.T.slice(Math.max(observationStart(),N-63));
+    const delta = M.now == null || M.T[N-2] == null ? null : M.now-M.T[N-2];
+    $('dashStrength').innerHTML = `<div class="dash-label">${t('整体趋势强度','Trend strength')}<span>${t('近 '+line.length+' 个交易日',line.length+' sessions')}</span></div>
+      <div class="dash-stat"><b>${M.now == null ? '—' : M.now.toFixed(3)}</b><span>${t('较上期','Change')} <span id="dashDelta">${fS(delta)}</span></span></div>${dashboardLine(line)}`;
+    const p = M.p;
+    const level = p <= 10 ? t('低位','Low') : p >= 90 ? t('高位','High') : p < 30 ? t('偏低','Below median') : p > 70 ? t('偏高','Above median') : t('中段','Mid-range');
+    $('dashHistory').innerHTML = p == null ?
+      `<div class="dash-label">${t('有效期数','Sessions')}</div><div class="dash-stat"><b id="dashRank">${M.tot}</b></div><div class="dash-empty">${esc(sampleNote(M))}</div>` :
+      `<div class="dash-label">${t(DKT.pctl(M.years), M.years+'Y percentile')}<span>${t('历史分布 · '+M.tot+' 期',M.tot+' sessions')}</span></div>
+      <div class="dash-stat"><b id="dashRank">${p}%</b><span class="dash-tag">${level}</span></div>${dashboardHistogram(M)}`;
+  }
+
+  function dashboardHighlight() {
+    const on = !!dk.highlight;
+    $('dashTiles').classList.toggle('highlight',on);
+    $('dashFocus').setAttribute('aria-pressed',String(on));
+    $('dashFocus').textContent = on ? deskText('显示全部','Show all') : deskText('仅突出变化','Highlight changes');
+  }
+
+  function dashboardName(a) {
+    if (LANG !== 'en') return esc(a.name);
+    const short = {
+      QQQ:'Nasdaq 100', IWM:'US small', EWY:'Korea', EEM:'EM stocks', '399006.SZ':'ChiNext',
+      '^HSCE':'HSCEI', '^HSI':'HSI', '^HSTECH':'HS Tech', KWEB:'China web',
+      XLK:'Tech', XLC:'Comms', XLY:'Discr.', XLP:'Staples', XLF:'Finance', XLV:'Health',
+      XLI:'Indust.', XLU:'Utilities', XLRE:'Real est.', XLB:'Matls.',
+      SHY:'Short UST', IEF:'Mid UST', TLT:'Long UST', LQD:'IG credit', EMB:'EM debt',
+      DBB:'Ind. metals', DBA:'Agri.', USDCNH:'CNH'
+    };
+    return esc(short[a.k] || a.name);
+  }
+
+  function dashboardTiles(R, events) {
+    const t = deskText, changed = new Set(events.list.map(e => e.x.a.k));
+    const names = {'股票':t('全球股市','Global'),'中国':t('中国市场','China'),'行业':t('美股行业','Sectors'),
+      '债券':t('债券','Bonds'),'商品':t('商品','Cmdty'),'外汇':t('外汇','FX')};
+    const groups = [...new Set([...GROUPS.map(g => g[0]), ...R.map(x => x.a.g)])];
+    $('dashTotal').textContent = R.length;
+    $('dashTiles').innerHTML = groups.map(g => {
+      const rows = R.filter(x => x.a.g === g);
+      if (!rows.length) return '';
+      return `<div class="dash-group"><strong>${esc(names[g] || g)}</strong>
+        <div style="--cols:${Math.min(rows.length,11)}">${rows.map(x => {
+          const a = x.a, score = fS(x.s), mark = changed.has(a.k), stale = x.s != null && !x.x.upd[N-1];
+          const label = [a.name,TXT.stName[x.lv] || DKT.miss,score,mark && TXT.todayT,stale && DKT.stale].filter(Boolean).join(' · ');
+          return `<button type="button" data-k="${esc(a.k)}" aria-label="${esc(label)}" class="dash-tile heat-${x.lv}${mark?' changed':''}">
+            <span>${dashboardName(a)}</span><b>${score}${stale?'*':''}</b></button>`;
+        }).join('')}</div></div>`;
+    }).join('');
+    $('dashFocus').disabled = !changed.size;
+    if (!changed.size) dk.highlight = false;
+    dashboardHighlight();
+    const missing = R.some(x => x.s == null), stale = R.some(x => x.s != null && !x.x.upd[N-1]);
+    document.querySelector('.dash-caption span').textContent = [
+      t('● 状态有变化','● State changed'),t('色块内为趋势度','Trend scores'),
+      missing && '— '+DKT.miss, stale && '* '+DKT.stale
+    ].filter(Boolean).join('　 ·　 ');
+  }
+
+  function dashboardScroll() {
+    const list = $('dashChanges'), more = $('dashScroll');
+    const overflow = list.scrollHeight-list.clientHeight;
+    more.hidden = overflow <= (more.hidden ? 1 : more.offsetHeight + 1);
+    more.textContent = list.scrollTop >= overflow - 2 ? deskText('回到顶部 ↑','Back to top ↑') : deskText('查看更多 ↓','See more ↓');
+  }
+
+  function dashboardChanges(events) {
+    const t = deskText, list = events.list, box = $('dashChanges');
+    $('dashCount').textContent = events.comp ? list.length : '—';
+    $('dashDates').textContent = !events.comp ? '' : (list.some(e => e.pd) ? t('上次可比','Prior') : mmdd(D[N-2]))+' → '+mmdd(D[N-1]);
+    const labels = [t('方向反转','Reversals'),t('新出现趋势','New trends'),t('转为中性','Now neutral'),t('强弱变化','Strength changes')];
+    const bucket = e => e.kind === 0 ? 0 : e.kind === 2 ? 3 : e.x.dir === 0 ? 2 : 1;
+    // One symmetric scale for all rows, including extreme custom windows.
+    const limit = Math.max(1.8,...list.map(e => Math.max(Math.abs(e.sP),Math.abs(e.x.s))*1.12));
+    const pos = value => (50+50*value/limit).toFixed(3)+'%';
+    function row(e) {
+      const x = e.x, prior = pos(e.sP), now = pos(x.s);
+      const title = (e.pd || D[N-2])+' → '+D[N-1]+' · '+e.from+' → '+e.to+' · '+scoreTxt(e.sP,x.s)+(e.edge?TXT.todayEdge:'');
+      return `<button type="button" class="dash-move" data-dir="${x.dir}" data-k="${esc(x.a.k)}" data-change="${esc(title)}" aria-label="${esc(x.a.name+' · '+title)}">
+        <span>${dashboardName(x.a)}</span>
+        <span class="dash-track" aria-hidden="true">
+          <i style="left:${pos(-LV_U)};right:${pos(-LV_U)}"></i>
+          <i style="left:${pos(Math.min(e.sP,x.s))};right:${pos(-Math.max(e.sP,x.s))}"></i>
+          <i style="left:${prior}"></i><i style="left:${now}"></i>
+        </span><b>${fS(x.s)}</b>
+        ${list.length <= 5 ? `<small>${esc(e.how)} · ${esc(scoreTxt(e.sP,x.s))}</small>` : ''}
+      </button>`;
+    }
+    box.classList.toggle('brief',list.length<=5);
+    box.innerHTML = list.length ? labels.map((name,i) => {
+      const rows = list.filter(e => bucket(e) === i);
+      return rows.length ? `<div class="dash-bucket">${name} · ${rows.length}</div>${rows.map(row).join('')}` : '';
+    }).join('') : `<div class="dash-empty">${esc(events.comp ? TXT.todayNone : TXT.todayNoComp)}</div>`;
+    box.scrollTop = 0;
+    $('dashScroll').hidden = true;
+    dashboardScroll();
+  }
+
+  function dashboardView() {
+    const latest = VIEWS.slice().reverse(), v = latest.find(row => row.by === 'driven') || latest[0];
+    $('dk-a-views').hidden = !v;
+    if (!v) return;
+    const calls = validCalls(v);
+    const summary = [1,-1].map(d => {
+      const labels = calls.filter(c => c.d === d).map(c => esc(callName(c)));
+      return labels.length ? `<span class="dash-call-${d>0?'up':'down'}">${esc(d>0?TXT.up:TXT.dn)}　${labels.join(deskText('、',', '))}</span>` : '';
+    }).join('');
+    $('dashView').innerHTML = `<b>${v.by==='me'?esc(DKT.me):'Driven'} ${deskText('观点','views')}</b>
+      <span>${esc(v.date.slice(5))}</span>${summary || esc(DKT.none)}
+      <small>${deskText('独立观点 · 不随周期切换','Independent of selected window')}</small>`;
+  }
+
+  function renderDashboard(R,M) {
+    $('dkDate').textContent = S.asOf+' '+deskText('收盘','close')+' · '+winLabel(sel);
+    $('dkSnap').textContent = VERSION+' · '+deskText('快照 ','Snapshot ')+(S.asOfBJ || '—')+' '+deskText('北京','BJ');
+    dashboardBreadth(M);
+    dashboardStats(M);
+    dashboardTiles(R,dk.events);
+    dashboardChanges(dk.events);
+    dashboardView();
+  }
+
   /* ---- 最近五期观点：同作者最近五个有记录的交易日；变化按资产/整组独立匹配 ---- */
   function dkKey(c) { return c.k != null ? 'k:' + c.k : 'g:' + c.g; }
   function dkDiff(v) {
@@ -4981,7 +5380,7 @@ function baTrendViews(e) { /* 视角一在 L（观测截止），视角二在 M�
       return nm.length ? '<span class="cg"><b>' + (d > 0 ? TXT.up : TXT.dn) + '</b>' + nm.join('') + '</span>' : ''; }).join(''); }
   function dkViews() {
     var box = $('dkViews'); if (!box) return;
-    if (!VIEWS.length) { $('dk-a-views').querySelector('.dk-views').hidden = true; return; }
+    if (!VIEWS.length) return;
     var rows = [];
     ['driven', 'me'].forEach(function (by) { var mine = VIEWS.filter(function (v) { return v.by === by; }), ds = [];
       mine.forEach(function (v) { if (ds.indexOf(v.date) < 0) ds.push(v.date); }); ds.sort(); ds = ds.slice(-5);
@@ -5059,6 +5458,7 @@ function baTrendViews(e) { /* 视角一在 L（观测截止），视角二在 M�
     if (!next.length && !past.length) { $('s-cal').hidden=true;return; }
     $('s-cal').hidden = false;
     var key = next.filter(function (e) { return e.imp === 3; })[0] || next.filter(function (e) { return e.imp >= 2; })[0] || null;
+    $('dashEvent').textContent = key ? mmdd(key.d) + ' ' + (key.t || DKT.tbd) + '　' + dkEv(key).cty + ' ' + dkEv(key).name : DKT.noNext;
     $('calHead').textContent = key ? DKT.nextT + '：' + mmdd(key.d) + ' ' + (key.t || DKT.tbd) + (key.t ? '（' + DKT.bj + '）' : '') + ' ' + dkEv(key).cty + ' ' + dkEv(key).name : DKT.noNext;
     $('calSub').textContent = DKT.nowBJ(now) + ' · ' + DKT.snap(S.asOfBJ || S.asOf) + (key && key.ks && key.ks.length ? ' · ' + key.ks.map(function (k) { return hasOwn(RK, k) ? RK[k].a.name : k; }).join('、') : '');
     $('calNextT').textContent = DKT.defT; $('calPastT').textContent = DKT.pastT;
@@ -5070,14 +5470,14 @@ function baTrendViews(e) { /* 视角一在 L（观测截止），视角二在 M�
     deskCalendar(next,past,key);
     $('s-cal').querySelectorAll('details.dk-all').forEach(function (d, i) { d.addEventListener('toggle', function () { if (d.closest('#calNext')) dk.calOpen = d.open; else dk.calPastOpen = d.open; }); });
   }
-  function dkRender(R) { if (!DESK) return; dkStats(R, cur.M); deskStats(cur.M); dkMatrix(R); deskViews(); deskLists(); dkTocSync(); dkSpy(); }
+  function dkRender(R) { if (!DESK) return; dkMatrix(R); deskViews(); deskLists(); renderDashboard(R, cur.M); dkTocSync(); dkSpy(); }
   /* Desktop presentation only. No edits to the snapshot, scores or attribution engine. */
   function deskText(zh,en){return LANG==='en'?en:zh}
   function deskPrepare(){
     var brand=document.querySelector('#dkToc .dk-tt');
     brand.innerHTML='<svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="7" fill="#20529a"/><path d="M5 17l5-7 5 4 6-8" stroke="white" fill="none" stroke-width="1.8" stroke-linejoin="round"/><circle cx="21" cy="6" r="2.4" fill="#ffcd44"/></svg>'+esc(DKT.brand);
     $('dkMoreBox').prepend($('keys'));
-    var lead=$('dkConcl');lead.prepend(dkMk('div','dkDate','mini'));lead.appendChild(dkMk('div','dkSnap','mini'));
+    setupDashboard();
     var nt=document.querySelector('.dk-views>.dk-note');
     var detail=dkMk('details',null,'dk-guide','<summary>'+deskText('标签说明','Labels')+'</summary>');
     nt.replaceWith(detail);detail.appendChild(nt);
@@ -5089,31 +5489,6 @@ function baTrendViews(e) { /* 视角一在 L（观测截止），视角二在 M�
     $('calPastT').hidden=true;$('calNextT').hidden=true;
     $('dkTodayBox').appendChild(dkMk('details','todayGuide','dk-guide','<summary>'+deskText('变化口径','Method')+'</summary><div></div>'));
     document.querySelectorAll('#app>.screen:not(.hero)>.wrap>.eyebrow>b').forEach(function(b){if(/^\d+$/.test(b.textContent))b.hidden=true;});
-  }
-  function deskStats(M){
-    $('dkDate').textContent=S.asOf+' '+deskText('收盘','close')+'  ·  '+winLabel(sel);
-    $('dkSnap').textContent=VERSION+' · '+deskText('快照  ','Snapshot  ')+(S.asOfBJ||'—')+' '+deskText('北京','BJ');
-    var stats=$('dkStats'),kv=stats.querySelectorAll('.dk-kv');
-    stats.querySelector('.dk-asof').remove();
-    if(LANG==='en'){
-      kv[1].firstChild.textContent=M.years+'Y percentile';
-      var names=$('dkDist').querySelectorAll('.dk-dl>span'); names[0].textContent='Equal by asset';if(names[1])names[1].textContent='Equal by group';
-    }
-    if (!M.comparable) {
-      kv[1].firstChild.textContent=deskText('有效期数','Sessions');
-      kv[1].querySelector('b').textContent=M.tot;
-      kv[1].title=sampleNote(M);
-    }
-    kv[2].firstChild.textContent=deskText('较上期','Change');
-    kv[2].title=DKT.chg;
-    if(M.now!=null)kv[0].querySelector('b').textContent=M.now.toFixed(3);
-    var line=M.T.slice(Math.max(observationStart(), N-63)),valid=line.filter(Number.isFinite);
-    if(valid.length>1){
-      var lo=Math.min.apply(null,valid),hi=Math.max.apply(null,valid),d='',draw=false;
-      line.forEach(function(v,i){if(!Number.isFinite(v)){draw=false;return}
-        d+=(draw?'L':'M')+(i*128/(line.length-1)).toFixed(2)+' '+(21-(v-lo)/(hi-lo||1)*19).toFixed(2);draw=true;});
-      stats.insertAdjacentHTML('beforeend','<svg class="dk-spark" viewBox="0 0 128 23" preserveAspectRatio="none"><title>'+deskText('趋势强度 · 最近','Trend strength · last ')+line.length+deskText(' 期',' sessions')+'</title><path stroke="#336dc1" stroke-width="1.5" vector-effect="non-scaling-stroke" fill="none" d="'+d+'"/></svg>');
-    }
   }
   function deskViews(){
     var box=$('dkViews'),opened=Array.from(box.querySelectorAll('details[open]')).map(function(x){return x.dataset.key});
@@ -5151,6 +5526,7 @@ function baTrendViews(e) { /* 视角一在 L（观测截止），视角二在 M�
       var details=box.querySelector('details');if(details){details.open=!!dk.moreToday;details.ontoggle=function(){if(this.isConnected)dk.moreToday=this.open}}
     }
     if(LANG==='zh')document.querySelectorAll('#dkNewsBox .ns a').forEach(function(a){if(a.textContent.endsWith(' · '+mmdd(NEWS.date)))a.textContent=a.textContent.split(' · ')[0]+' ↗'});
+    $('dashHeadline').textContent=$('newsHead').textContent;
     $('dkNewsBox').hidden=$('s-news').hidden;$('dkCalBox').hidden=$('s-cal').hidden;
     $('dk-a-news').hidden=$('dkNewsBox').hidden&&$('dkCalBox').hidden;
     var grid=$('newsGrid'),list=$('newsList'),extra=$('otherNews');

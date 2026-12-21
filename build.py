@@ -53,6 +53,8 @@ def render():
         prev = effective
     require(app.count('/* INSERT_WINDOWS */') == 1, '缺少观察窗口模块入口')
     app = app.replace('/* INSERT_WINDOWS */', (SRC / 'windows.js').read_text(encoding='utf-8'))
+    require(app.count('/* INSERT_DASHBOARD */') == 1, '缺少桌面总览模块入口')
+    app = app.replace('/* INSERT_DASHBOARD */', (SRC / 'dashboard.js').read_text(encoding='utf-8'))
     panel = (SRC / 'bond-view.js').read_text(encoding='utf-8')
     require(app.count('/* INSERT_BOND_VIEW */') == panel.count('/* FOMC_JSON */ null') == 1,
             '缺少债券模块或政策数据入口')

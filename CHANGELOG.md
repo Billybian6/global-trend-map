@@ -4,6 +4,14 @@
 
 界面版本、行情日期和 Driven 的平台版本是三件事。每次发布保留 Git 标签、相对上一版的改动、数据口径和 Driven 交付状态。标签链接指向该次提交，不随分支后续提交变动。
 
+## v36 · 2026-12-21 · 桌面首页重构
+
+[源码与离线版](https://github.com/Billybian6/global-trend-map/tree/v36-dashboard) · [与 v35.2 比较](https://github.com/Billybian6/global-trend-map/compare/v35.2-formula...v36-dashboard) · [Driven UI 包](https://raw.githubusercontent.com/Billybian6/global-trend-map/v36-dashboard/handoff/driven-ui.zip)
+
+- 新增桌面首页模块：按标的或大类等权切换方向分布，概括标题按占比过半判断。增加近 63 个交易日的强度走势、历史分布与当前值标记。
+- 热力图按组呈现 48 个标的，变化圆点和右侧前后值对比共用原变化明细。支持仅突出变化、联动悬停、点击详情、键盘操作。最新观点独立，折叠历史、新闻、日历和文字解读。
+- 仅调整桌面首页。沿用 2026-12-18 收盘快照、五档阈值、单选与自定义观察、复合打分、债券归因和独立回测。Driven 仅打包，不代表原址已更新。
+
 ## v35.2 · 2026-12-21 · 趋势度公式
 
 [源码与离线版](https://github.com/Billybian6/global-trend-map/tree/v35.2-formula) · [与 v35.1 比较](https://github.com/Billybian6/global-trend-map/compare/v35.1-desk...v35.2-formula) · [Driven UI 包](https://raw.githubusercontent.com/Billybian6/global-trend-map/v35.2-formula/handoff/driven-ui.zip)

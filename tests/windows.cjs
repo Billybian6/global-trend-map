@@ -42,6 +42,10 @@ async function test(browser,width,lang,full) {
   const check=async(periods)=>{
     const rows=await p.locator(desktop?'#mxBox tr[data-k]':'.br.cyc[data-k]').evaluateAll(els=>els.map(r=>[r.dataset.k,r.querySelector('.c-s,.v').textContent,r.querySelectorAll('.c-w,.cw').length]));
     assert.equal(rows.length,assets.length);
+    if (desktop) {
+      const map = await p.locator('.dash-tile').evaluateAll(els => Object.fromEntries(els.map(b=>[b.dataset.k,b.querySelector('b').textContent])));
+      for (const [k,value] of rows) assert.equal(map[k].replace('*',''),value);
+    }
     for(const [k,value,cells] of rows) {
       assert.equal(cells,5);
       const expected=score(px.close[k],assets.find(a=>a.k===k).inv,periods);
@@ -85,9 +89,10 @@ async function test(browser,width,lang,full) {
     await custom('since',sunday); await check([L-start]);
     assert.ok((await p.textContent('#winPreview')).includes(d[start]));
     if(desktop){
-      assert.equal(Number(await p.textContent('#dkStats .dk-kv:nth-child(2) b')),L-start);
+      assert.equal(Number(await p.textContent('#dashRank')),L-start);
+      assert.equal(await p.locator('#dashHistory svg').count(),0);
       const meanAbs=offset=>assets.reduce((sum,a)=>sum+Math.abs(score(px.close[a.k],a.inv,[L-start-offset],offset)),0)/assets.length;
-      const change=Number((await p.textContent('#dkStats .dk-kv:nth-child(3) b')).replace('−','-'));
+      const change=Number((await p.textContent('#dashDelta')).replace('−','-'));
       assert.ok(Math.abs(change-(meanAbs(0)-meanAbs(1)))<.005001);
       await p.click('#dkToc [data-t="s-matrix"]');
       await p.screenshot({path:'test-results/matrix-'+width+'.png'});

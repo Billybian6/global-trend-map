@@ -123,6 +123,10 @@ async function sandbox() {
     await p.locator('iframe').evaluate((el,html)=>el.srcdoc=html,board);
     const f=p.frameLocator('iframe');
     await f.locator('#dkToc').waitFor();
+    await f.locator('#customBtn').click();
+    await f.locator('#winCount').fill('50');
+    await f.locator('#winApply').click();
+    assert.equal(await f.locator('#customBtn').getAttribute('aria-pressed'),'true');
     await f.locator('#lang').click();
     await f.locator('html[lang=en] #dkToc').waitFor();
     assert.equal(await f.locator('#mxBox tr[data-k]').count(), snapshot.assets.length);

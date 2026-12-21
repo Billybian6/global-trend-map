@@ -1033,3 +1033,56 @@ html:not(.desk) #drawer .dev {flex-wrap:wrap}
 html.desk #drawer .ba-panel .bv-top {padding-right:39px}
 html.desk #drawer .ba-panel .bv-environment {scroll-margin-top:62px}
 html:not(.desk) #drawer.has-ba .dname {font-size:24px}
+
+/* v35 • observation and signal controls */
+#winBtns,.wbtn,#ruleWindows{align-items:center;white-space:nowrap}
+.wbtn{min-height:30px}
+.tiny-win{display:none}
+#mixBtn{margin-left:5px;border:1px solid #c8d4e6;color:#315481}
+#mixBtn[aria-pressed=true]{background:#205b9e;border-color:#205b9e;color:white}
+#winBtns.mixing [data-w][aria-pressed=true],#ruleWindows [aria-pressed=true]{background:#e9f2ff;border-color:#bcd6f6;color:#174e91}
+#ruleWindows{gap:5px;margin:14px 0 8px}
+#ruleWindows strong{font-weight:600;color:var(--ink-2);font-size:13px;margin-right:6px}
+#ruleWindows button{border-radius:7px;border:1px solid #dce3ed}
+.window-return{font-size:13px;color:var(--ink-2);margin:8px 0}
+html.desk #mxBox .c-w.off{opacity:1}
+html.desk #mxBox .c-w.selected-win{background:#f1f6fd;color:#164f92}
+html.desk #mxBox .c-w{width:10%;padding-inline:6px}
+html.desk #mxBox .c-a{width:21%}
+html.desk #mxBox .c-s button{white-space:nowrap}
+.brh .cy b,.cy .cw{width:20%;min-width:0}
+.brh .cy b{font-size:10px;letter-spacing:-.03em}
+.brh .cy .selected-win{color:#165aa8;font-weight:800}
+.cy .cw.selected-win{outline:1px solid #3972b5;outline-offset:-1px}
+#customDialog{width:min(380px,calc(100vw - 24px));padding:0;margin:auto;color:#182231;background:#fff;border:1px solid #d5dfed;border-radius:18px;box-shadow:0 20px 64px #132a4b30}
+#customDialog::backdrop{background:#1528424a;backdrop-filter:blur(2px)}
+#winForm{display:grid;gap:14px;padding:22px;font:14px/1.5 var(--f-text)}
+#winForm h2{font-size:19px;letter-spacing:-.02em;font-weight:650}
+#winForm label:not([hidden]){display:grid;gap:5px;font-weight:550;color:#475569}
+#winForm label[hidden]{display:none}
+#winForm :is(select,input){box-sizing:border-box;min-width:0;width:100%;padding:9px 10px;font:16px var(--f-text);color:#182231;border-radius:8px;background:#fff;border:1px solid #b9c7d9}
+#winForm :focus-visible{outline:2px solid #3672bc;outline-offset:2px}
+#winForm p{font-size:13px;color:#596a7e}
+#winPreview{display:block;font-size:13px;padding:10px;border-radius:8px;color:#174e91;background:#eef5ff;font-variant-numeric:tabular-nums}
+#winForm>div{display:flex;gap:8px;justify-content:end}
+#winForm button{cursor:pointer;border-radius:9px;padding:10px 18px;border:0;background:#f0f3f7;color:#364861;font:600 14px var(--f-text)}
+#winForm #winApply{background:#185aa6;color:white}
+#winForm button:disabled{opacity:.45;cursor:default}
+@media(max-width:370px){
+  .full-win{display:none}.tiny-win{display:inline}
+}
+@media(max-width:1200px){
+  html.desk #winBtns .wbtn{padding-inline:7px}
+}
+@media(max-width:900px){
+  html:not(.desk) #winBtns{flex:1;max-width:460px;gap:1px}
+  html:not(.desk) #winBtns .wbtn{padding:6px 2px;flex:auto;min-height:34px;font-size:12px}
+  html:not(.desk) #mixBtn{margin-left:2px}
+  #ruleWindows strong{flex-basis:100%}
+  #ruleWindows button{padding:6px 9px}
+}
+@media(max-width:370px){
+  html:not(.desk) .ctrl{left:5px;right:5px}
+  html:not(.desk) #winBtns .wbtn{font-size:11px;padding-inline:1px}
+  #winForm{padding:16px}
+}

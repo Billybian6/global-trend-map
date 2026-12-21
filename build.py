@@ -51,6 +51,8 @@ def render():
             datetime.date.fromisoformat(date)
         require(prev < decision <= effective <= policy['through'] and high > low, 'FOMC 数据错误')
         prev = effective
+    require(app.count('/* INSERT_WINDOWS */') == 1, '缺少观察窗口模块入口')
+    app = app.replace('/* INSERT_WINDOWS */', (SRC / 'windows.js').read_text(encoding='utf-8'))
     panel = (SRC / 'bond-view.js').read_text(encoding='utf-8')
     require(app.count('/* INSERT_BOND_VIEW */') == panel.count('/* FOMC_JSON */ null') == 1,
             '缺少债券模块或政策数据入口')
@@ -79,7 +81,11 @@ def save(path, body):
 def build(check=False):
     board, ui = render()
     target = ROOT / 'index.html'
+    handoff = ROOT / 'handoff' / 'driven-ui.zip'
     if check:
+        with zipfile.ZipFile(handoff) as z:
+            require(sorted(z.namelist()) == sorted(ui) and all(z.read(k) == v for k, v in ui.items()),
+                    'Driven UI 包与源文件不一致')
         require(target.read_bytes() == board, 'index.html 过期，请先执行 python3 build.py')
     else:
         for name, body in ui.items():
@@ -87,6 +93,7 @@ def build(check=False):
         with zipfile.ZipFile(DIST / 'driven-ui.zip', 'w') as z:
             for name, body in ui.items():
                 z.writestr(zipfile.ZipInfo(name), body, compress_type=zipfile.ZIP_DEFLATED)
+        save(handoff, (DIST / 'driven-ui.zip').read_bytes())
         save(target, board)
     print(target.name, len(board), 'bytes', hashlib.sha256(board).hexdigest())
 

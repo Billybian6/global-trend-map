@@ -1,0 +1,22 @@
+# 全球趋势地图 · 版本记录
+
+[当前看板](https://billybian6.github.io/global-trend-map/?lang=zh) · [桌面布局](https://billybian6.github.io/global-trend-map/?lang=zh&layout=desk) · [发布分支历史](https://github.com/Billybian6/global-trend-map/commits/workbench/)
+
+界面版本、行情日期和 Driven 的平台版本是三件事。每次发布保留 Git 标签、相对上一版的改动、数据口径和 Driven 交付状态。标签链接指向该次提交，不随分支后续提交变动。
+
+## v35 · 2026-12-21 · 观察与回测分离
+
+[源码与离线版](https://github.com/Billybian6/global-trend-map/tree/v35-windows) · [与 v34 比较](https://github.com/Billybian6/global-trend-map/compare/v34-bonds...v35-windows) · [Driven UI 包](https://raw.githubusercontent.com/Billybian6/global-trend-map/v35-windows/handoff/driven-ui.zip)
+
+- 继承 main 的 PR #1 合并记录（12d6159），基于 v34；行情仍截至 2026-12-18，未改快照、观点和历史收益序列。
+- 默认 3 个月单选。新增 1 周、任意交易日数、年初至今、指定起始日。复合模式默认四个月度窗口等权，可调整。矩阵按组内趋势度降序，保留五个参考周期。
+- 规则回测单独选择窗口；观点跟踪中的规则基准使用这组参数。固定起点不显示滚动三年分位。20 年历史和象限坐标不随顶部选窗改变。
+- 已核对 Driven 线上 v33 的脚本与原始基线；用线上 data.js 在本地验证包含 v34、v35 的界面包。此记录不是 Driven 上线确认。同步和回滚见 [交付说明](handoff/README.md)。
+
+## v34 · 2026-12-20 · 债券详情
+
+[标签 v34-bonds](https://github.com/Billybian6/global-trend-map/tree/v34-bonds) · 5de27b6。7 只债券 ETF 的实际总收益、现金对比、价格与分红贡献、利率环境及政策联动；修复手机英文详情溢出。行情截至 2026-12-18。
+
+## v33 · 2026-12-20 · 导出基线
+
+[原始基线](https://github.com/Billybian6/global-trend-map/tree/v33-original) · 40fce5d。导入 Driven 导出并移除外部统计。 [工作基线](https://github.com/Billybian6/global-trend-map/tree/v33-workbench) · 1fa21fd。保留离线构建与独立 UI 交付流程。行情截至 2026-12-18。

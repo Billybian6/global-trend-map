@@ -1,4 +1,6 @@
-# 全球趋势地图 · 独立工作版 v34
+# 全球趋势地图 · 独立工作版 v35
+
+[打开看板](https://billybian6.github.io/global-trend-map/?lang=zh) · [固定桌面版](https://billybian6.github.io/global-trend-map/?lang=zh&layout=desk) · [版本记录](CHANGELOG.md) · [Driven 交付](handoff/README.md)
 
 双击根目录 **index.html** 即可在浏览器中使用，断网也可以。不要直接打开 src/index.html，那是构建模板。无需账号、本地服务或安装依赖。可为下载的 HTML 建立浏览器书签，之后用新版覆盖同路径文件并刷新。窗口宽度达到 1100 像素时进入桌面版，跨断点后要重新加载；窄侧栏会显示移动版。
 
@@ -6,12 +8,19 @@
 
 ## 版本和入口
 
-- 本地 Git：main 和 v33-original 指向原版，workbench 用于继续迭代。没有配置远端、发布或自动同步。完整 Git 版压缩包包含独立的 .git，解压后可直接切换分支；压缩包和页面均不会自动同步。
+- GitHub Pages 从 workbench 发布。main 已合入 v34（PR #1）。每次修改前先 git fetch origin --tags，核对两个分支和本地差异；已提交到远端的修改可以拉取，未推送的本地文件不会自动出现。保留差异并合并后再构建，不强推。离线文件和 Driven 不会随 Pages 自动更新。
+- 每次迭代更新 src/index.html 中的 gtm-version 和 CHANGELOG.md，构建后同时提交源码、根页面与 handoff/driven-ui.zip，并创建对应 Git 标签。核对 Pages 实际内容后记录结果；Driven 只有在原地址验收后才记为已同步。
 - 看板来源：用户提供的桌面导出文件（验收文件 v5.html），与 2026-12-20 留存的 v33 验收记录对照。根目录离线基线相对该导出只移除外部 Cloudflare 统计脚本，保留业务脚本、样式、布局和快照；不包含平台账号、分享工具栏或推广浮窗。
 - 原导出 SHA-256：c1021fe418605f1164e95096f8081d879b25ed16839480df27cbaac5bdcd143b
 - v33 app.js SHA-256：c0727d59b66acf7a816ad98e101e08c96aea6f0f70d9f8e3096c6bde79a889ca
 - v33 离线基线 SHA-256：68d93b7201758f24252923b787bfbc38fee844bb6ae42b315b4a49ad9edc5e92
 - 如需不改动工作区地另存原版：git show v33-original:index.html > v33.html
+
+## v35 · 观察周期
+
+- 点击 1 周、1/3/6/12 个月直接切换（5/21/63/126/252 个交易日）。新访问默认 3 个月，浏览器允许存储时记住选择。点击“复合”进入等权多选，首次选择 1/3/6/12 个月，再点“复合”返回此前单选。旧版多选记录不改变新版默认值。
+- “自定义”可输入 1 至快照总交易日数减 1 的整数，或选择年初至今、指定日期。年初至今以上年最后一个交易日收盘为基准；指定日期按当天收盘、非交易日顺延。历史值按同一固定起点逐日计算，未开始时留空。分母仍为截至各日的 252 日波动乘以观察天数平方根。固定起点或有效期数不足时，不展示三年分位。
+- 资产矩阵保留五列周期方向。规则回测另有独立多选，初始为原四周期；20 年历史仍是预先计算的四周期，象限固定 1 个月 × 12 个月。债券实际收益区间独立，趋势度归因随观察周期。
 
 ## v34 · 债券详情
 
@@ -22,7 +31,7 @@
 
 ## 修改和重建
 
-改 src/index.html（页面）、src/style.css（样式）、src/app.js（交互、双语和计算）、src/bond-view.js（v34 债券详情，构建时内嵌到 app.js）。主脚本可按 renderQuad / renderHeat / renderLong / renderTrack / renderMacro / drawBondCharts / dkRender 定位。长期回测 LONGBT 是脚本中的独立历史序列，不能假定随主快照更新。
+改 src/index.html（页面）、src/style.css（样式）、src/app.js（交互、双语和计算）、src/windows.js（选窗与状态）、src/bond-view.js（v34 债券详情，构建时内嵌到 app.js）。主脚本可按 renderQuad / renderHeat / renderLong / renderTrack / renderMacro / drawBondCharts / dkRender 定位。长期回测 LONGBT 是脚本中的独立历史序列，不能假定随主快照更新。
 
 data/snapshot.json 是可信导出中的 window.SNAPSHOT 对象，不含赋值语句。基线保留 48 类资产、1008 个交易日、11 条观点、2 条回看。需要换数据时，换同结构、口径对齐的完整快照；行情、宏观、日历、观点、债券、译文的独立日期和缺失值需另行核对。不要只改日期。
 
@@ -31,7 +40,7 @@ data/snapshot.json 是可信导出中的 window.SNAPSHOT 对象，不含赋值�
     python3 build.py
     python3 build.py --check
 
-第一条重建根目录 index.html 和 dist/driven-ui.zip。第二条只读比对源码构建结果与单文件。不要手改生成物。离线副本或之前下载的附件不会自行同步。
+第一条重建根目录 index.html 和 dist/driven-ui.zip，同时更新随 Git 版本保存的 handoff/driven-ui.zip。第二条只读比对源码、单文件与交付包。不要手改生成物。离线副本或之前下载的附件不会自行同步。
 
 ## 回迁
 
@@ -43,6 +52,7 @@ data/snapshot.json 是可信导出中的 window.SNAPSHOT 对象，不含赋值�
 
     NODE_PATH=/app/node_modules node tests/verify.cjs
     NODE_PATH=/app/node_modules node tests/bonds.cjs
+    NODE_PATH=/app/node_modules node tests/windows.cjs
     NODE_PATH=/app/node_modules node tests/compare.cjs ../../artifacts/gtm-v33-qa
 
-第一条使用断网浏览器，检查中英目录、债券、观点、窗口与语言切换、布局断点、沙箱预览和模拟外部 data.js 接入。第二条独立复核 7 只 ETF × 6 个区间的 5 项数据及悬停、触摸、利差缺数和联动。第三条是与本工作区线上留档 PNG 的可选对比，按当时相同内容区尺寸去掉 48px 平台顶栏；打开时间、悬停和底部推广浮窗可能产生差异。测试输出在 test-results/。v34 已修正 390px 英文 LQD 抽屉横向溢出。
+第一条使用断网浏览器，检查中英目录、债券、观点、窗口与语言切换、布局断点、沙箱预览和模拟外部 data.js 接入。第二条独立复核 7 只 ETF × 6 个区间的 5 项数据及悬停、触摸、利差缺数和联动。第三条独立复算观察分数、日期边界、刷新记忆和回测隔离；也可在命令末尾传入搭配外部 data.js 的页面路径。第四条是与本工作区线上留档 PNG 的可选对比，按当时相同内容区尺寸去掉 48px 平台顶栏；打开时间、悬停和底部推广浮窗可能产生差异。测试输出在 test-results/。v34 已修正 390px 英文 LQD 抽屉横向溢出。

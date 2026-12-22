@@ -88,8 +88,9 @@ def compile_bonds(cn, adj, raw, rates, money, checked):
                 if abs(delta) > 1e-12:
                     events[key][axis[i]] = round(delta, 13)
     dr = align(money['DR007.IB'])
+    aligned_cash = align(cash)
     return dict(asOf=axis[-1], checked=checked, boardChecked=cn['checked'],
-                cash=[round(v, 10) for v in align(cash)], dist=events, shifts=shifts,
+                cash=[round(100*v/aligned_cash[0], 10) for v in aligned_cash], dist=events, shifts=shifts,
                 drEnd=dr[-1], drBp=[round(100*(v-dr[-1]), 6) for v in dr])
 
 

@@ -4,6 +4,13 @@
 
 界面版本、行情日期和 Driven 的平台版本是三件事。每次发布保留 Git 标签、相对上一版的改动、数据口径和 Driven 交付状态。标签链接指向该次提交，不随分支后续提交变动。
 
+## v41 · 2026-12-22 · 收盘快照同步
+
+[观点准不准](https://billybian6.github.io/global-trend-map/?lang=zh&layout=desk&v=41#s-track) · [源码](https://github.com/Billybian6/global-trend-map/tree/v41-sync)
+
+- 同步 Driven 2026-12-21 收盘行情、观点与新闻，保留本版界面和中债模块；不向 Driven 回写。12 月 22 日北京时间 13:51 完成 Wind WSD、EDB 增量查询，重叠日核对后更新 8 只中债 ETF、风格、利率、资金与现金基准。滚动窗口以首日 100 重定现金指数。FRED DFEDTARU、DFEDTARL 核对美联储区间至 12 月 21 日。
+- 新增 tests/sync.cjs：比较内嵌快照、桌面行情日期、观点日期、两个方向的判断数和中债表。每期推送只更新数据与构建产物，界面版本独立编号。
+
 ## v40 · 2026-12-21 · 中债 ETF 归因与利率联动
 
 [看板](https://billybian6.github.io/global-trend-map/?lang=zh&v=40#cnIncome) · [源码](https://github.com/Billybian6/global-trend-map/tree/v40-cny-attribution) · [Driven UI 包](https://raw.githubusercontent.com/Billybian6/global-trend-map/v40-cny-attribution/handoff/driven-ui.zip)

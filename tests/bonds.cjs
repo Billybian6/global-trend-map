@@ -33,7 +33,13 @@ async function inspect(br,width,lang) {
   } else await plot.hover({position:{x:r.width-1,y:65}});
   await tip.waitFor();
   assert.equal(await tip.locator('strong').innerText(),data.asOf);
-  assert.deepEqual((await tip.locator('b').allTextContents()).map(amount),[1.65,3.93,-2.28,3.77,-2.11]);
+  const px=data.px.close.SHY, raw=data.bx.raw.SHY, cash=data.bx.cash.c, end=px.length-1, start=end-252;
+  let price=0;
+  for(let i=start+1;i<=end;i++)price+=px[i-1]/px[start]*(raw[i]/raw[i-1]-1);
+  const total=px[end]/px[start]-1,sg=cash[end]/cash[start]-1;
+  const values=await tip.locator('b').allTextContents();
+  assert.equal(values.length,5);
+  [total,total-price,price,sg,total-sg].forEach((v,i)=>near(values[i],v));
   await click('[data-bv=cash]');
   assert.equal(await plot.locator('.bv-cash').count(),1);
   await click('[data-bv=n][data-value="0"]');

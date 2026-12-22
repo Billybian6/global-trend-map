@@ -215,7 +215,7 @@
         ['浮层里的数', '鼠标放在资产上，能看到每个窗口的涨跌和趋势度、离一年高点多远、半年直线度（过去半年的价格有多接近一条直线，100% 就是一条直线），还有过去一年的走势；点一下，右边滑出它的全部数字。'],
         ['今日变化和周期分歧', '今日变化：把最近两个交易日的收盘数据，按同一套窗口和五档规则各算一遍，找出状态变了的资产；方向反转和进出中性区排在前面，同方向的加强或减弱只在跨过 1.25 那条线、且分数变动不少于 0.1 时才列。周期分歧：每类资产右边五列是 1 周、1、3、6、12 个月各自的方向，按 ±0.5 判定；当前为中性、但各周期里既有向上又有向下的，标“周期分歧”，五个周期都在中性区的标“各周期均弱”，其余中性资产不标。方向分布按标的数，也可切到按大类等权（先算每个大类里上、中、下的占比，再对有数据的大类取算术平均）。'],
         ['状态持续了几期', '资产行第二行写当前状态已经连续了几期；今日变化里写旧状态此前维持了几期；详情里列最近几次状态变化的日期。只数这个资产实际有新收盘价的期，A股、港股指数休市时沿用的旧价不算新一期；两期之间有数据缺口时不往前推算，写“至少 N 期”。不改趋势评分和状态的判定。'],
-        ['资产和数据', n + ' 类资产。股票、美股行业、海外债、商品、外汇用美国上市的 ETF，按含分红的复权价算；中国一组里，A股、港股用指数点位，不含分红，休市日沿用前一个收盘价，中概互联用 KWEB；人民币用美元兑离岸人民币的倒数，涨代表人民币走强。每个美股交易日收盘后更新。']
+        ['资产和数据', n + ' 类资产。股票、美股行业、海外债、商品、外汇用美国上市的 ETF，按含分红的复权价算；中国一组里，A股、港股用指数点位，不含分红，休市日沿用前一个收盘价，中概互联用 KWEB；人民币用美元兑离岸人民币的倒数，涨代表人民币走强。美股收盘后定时检查，校验通过后发布。行情与观点日期分别显示。']
       ];
     },
     opDriven: 'Driven 怎么看', opMe: '我最近怎么看', opByDriven: 'Driven 按看板数据写', opByMe: '个人观点',
@@ -260,7 +260,7 @@
     },
     lwTitle: '上周回看', lwEmpty: '上周的判断还没满一周，下周再看。', recentTitle: '最近的观点',
     trackNote: '命中：看涨之后涨了、看跌之后跌了。跑赢平均：再减去全部资产的平均涨跌，去掉大盘一起涨跌的影响。都从写观点那天的收盘价算起，整组按组里各类资产的平均算。“新观点（独立判断）”：同一个资产或整组、同一方向、连续几天都写的观点，只算一次，从第一次发布那天起算观察期，后面的是“维持原判”；“逐日记录”：每天的每个判断各算一次，原来的逐日记录都保留在“最近的观点”里。没到期的不算命中，也不算没命中。“规则”是按排名的那条机械做法，按每天的判断算。',
-    updates: ['每个美股交易日收盘后更新。', '数据来自 Driven 的行情数据。'],
+    updates: ['美股收盘后定时检查，校验通过后发布。行情与观点日期分别显示。', '全球行情与观点来自 Driven，境内补充数据来自 Wind。'],
     srcNames: { px: '行情', macro: '宏观', other: '其他指标', news: '新闻', cal: '日历' },
     srcLine: function (parts) { return '数据来自 Driven：' + parts.join('、') + '，各屏底部写了具体来源和日期。'; },
     last: '个人研究，不构成投资建议。',
@@ -426,7 +426,7 @@
         ['Numbers in the pop-up', 'Hover over an asset to see each window’s return and trend strength, the distance from the one-year high, and half-year straightness (how close the past half year’s prices are to a straight line; 100% is a straight line), plus the past year’s chart. Click to slide out all its numbers on the right.'],
         ['Daily changes and window disagreement', 'Daily changes: we recompute the last two trading days’ closes with the same windows and five-level rules and find assets whose state changed. Direction reversals and entering or leaving the neutral zone come first; a strengthening or weakening in the same direction is listed only when it crosses the 1.25 line and the score moves by 0.1 or more. Window disagreement: the five columns on the right of each asset are the 1W and 1, 3, 6 and 12-month directions, judged at ±0.5; assets that are neutral on the current score but have both up and down windows are tagged “Windows disagree”, those with all five windows in the neutral zone are tagged “All windows weak”, other neutral assets are untagged. The direction mix counts assets and can be switched to equal weighting by group (first the share up, neutral and down within each group, then the arithmetic average across groups with data).'],
         ['How long a state has lasted', 'The second line of each asset row shows how many periods the current state has lasted; the daily changes show how many periods the previous state lasted; the drawer lists the dates of the last few state changes. Only periods in which the asset actually has a new close count: stale prices carried over on China A-share and Hong Kong index holidays do not count as a new period; with a data gap between two periods nothing is extrapolated and “at least N periods” is shown. This does not change the trend scores or the state rules.'],
-        ['Assets and data', n + ' assets. Equities, US sectors, offshore bonds, commodities and FX use US-listed ETFs, priced with dividend-adjusted prices. In the China group, A-share and Hong Kong use index levels, excluding dividends, with the last close carried over on holidays; the China internet group uses KWEB; the renminbi is the inverse of USD/offshore CNY, so a rise means a stronger renminbi. Updated after every US trading day’s close.']
+        ['Assets and data', n + ' assets. Equities, US sectors, offshore bonds, commodities and FX use US-listed ETFs, priced with dividend-adjusted prices. In the China group, A-share and Hong Kong use index levels, excluding dividends, with the last close carried over on holidays; the China internet group uses KWEB; the renminbi is the inverse of USD/offshore CNY, so a rise means a stronger renminbi. Checked after US closes and published after validation. Prices and views are dated separately.']
       ];
     },
     opDriven: 'Driven’s view', opMe: 'My latest view', opByDriven: 'Written by Driven from the board data', opByMe: 'Personal view',
@@ -471,7 +471,7 @@
     },
     lwTitle: 'Last week’s review', lwEmpty: 'Last week’s calls are less than a week old; check back next week.', recentTitle: 'Recent views',
     trackNote: 'Hit: a bullish call followed by a rise, or a bearish call followed by a fall. Beat the average: subtract the average return of all assets to remove the market-wide move. Both are measured from the close on the day the view was written; a whole-group call uses the average of the assets in that group. “New views (independent calls)”: a view on the same asset or group in the same direction that is repeated over several days counts once, with the observation period starting on the day it was first published; later repeats are “unchanged calls”. “Daily log”: every call on every day counts once, and the earlier daily log is kept in “Recent views”. Calls not yet matured count as neither hit nor miss. “Rule” is the mechanical ranking approach, computed from each day’s calls.',
-    updates: ['Updated after every US trading day’s close.', 'Data from Driven market data.'],
+    updates: ['Checked after US closes and published after validation. Prices and views are dated separately.', 'Global prices and views: Driven. Onshore supplement: Wind.'],
     srcNames: { px: 'Prices', macro: 'Macro', other: 'Other indicators', news: 'News', cal: 'Calendar' },
     srcLine: function (parts) { return 'Data from Driven: ' + parts.join(', ') + '; the specific sources and dates are at the bottom of each screen.'; },
     last: 'Personal research, not investment advice.',

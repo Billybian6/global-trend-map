@@ -19,10 +19,14 @@ def row(**positions):
 
 def event(day, weights, spy=100, cash=100):
     prices = dict.fromkeys(engine.MACRO_16, 100.0)
-    return dict(asOf=f'2025-04-{day:02d}', px_last=dict(prices, SPY=spy), cash_last=cash,
+    base = row(SPY=.6, IEF=.4)
+    adjustment = {k: weights[k] - .7 * base[k] - .3 * weights[k] for k in weights}
+    decision = dict(signals=dict(momentum=weights, skew=row(), quad=row()), long_only=weights,
+                    adjustments=dict(cta_clean3=row(), mix_6040_cta=adjustment, etf_lo_carry=row()))
+    return dict(decision=decision, asOf=f'2025-04-{day:02d}', px_last=dict(prices, SPY=spy), cash_last=cash,
                 basis=dict(date=f'2025-04-{day-1:02d}', px=prices, cash_px=100),
                 macro_state={}, staff_hq={}, pillars={},
-                tracks={k: dict(latest_target_weights=weights) for k in engine.TRACKS})
+                tracks={k: dict(latest_target_weights=base if k=='bench_6040' else weights) for k in engine.TRACKS})
 
 
 class Paper(unittest.TestCase):
@@ -35,7 +39,7 @@ class Paper(unittest.TestCase):
         third = engine.update_live_ledger(self.second, event(3, row(), spy=110))
         engine.verify_hash_chain(third)
         self.assertEqual(third['live_paper']['records'][:2], self.second['live_paper']['records'])
-        for key in engine.TRACKS:
+        for key in engine.TRACKS[:-1]:
             a,b,c = [v['tracks'][key] for v in third['live_paper']['records']]
             self.assertEqual(a['held_weights'], row())
             self.assertEqual(b['held_weights'], self.order)
@@ -71,6 +75,20 @@ class Paper(unittest.TestCase):
             with self.subTest(which=which), self.assertRaises(ValueError):
                 engine.update_live_ledger(ledger, event(3,row()))
 
+    def test_frozen_evidence(self):
+        changed = event(2, row())
+        changed["macro_state"] = {"growth_z": 1}
+        again = engine.update_live_ledger(self.second, changed)
+        self.assertEqual(again["live_paper"]["records"][-1]["decision"]["macro"], {})
+        bad = event(3, row())
+        bad["decision"]["signals"]["quad"]["IEF"] = .05
+        with self.assertRaisesRegex(ValueError, "Decision mismatch"):
+            engine.verify_hash_chain(engine.update_live_ledger(again, bad))
+        published = json.loads((ROOT/'data/paper_ledger.json').read_text())
+        published["launch_decision"]["macro"]["growth_z"] = 999
+        with self.assertRaisesRegex(ValueError, "Invalid launch decision"):
+            engine.verify_hash_chain(published)
+
     def test_release(self):
         ledger = json.loads((ROOT/'data/paper_ledger.json').read_text())
         engine.verify_hash_chain(ledger)
@@ -93,5 +111,27 @@ class Paper(unittest.TestCase):
             build.render()
 
 
+def journal_fixture():
+    """In-memory data only. Exercise the real ledger, never the production file."""
+    from datetime import date, timedelta
+    log = None
+    previous = None
+    for n in range(62):
+        first = row(SPY=.5, HYG=-.1, IEF=.2, FXY=-.1, TLT=.2, EWJ=-.2)
+        second = row(SPY=-.1, HYG=-.25, IEF=.1, FXY=-.05, VGK=.1, EWJ=.2)
+        sim = event(1, first if n==0 else second,
+                    spy=150 if n==1 else 101, cash=101 if n==1 else 100)
+        sim["asOf"] = (date(2025,1,1)+timedelta(days=n)).isoformat()
+        sim["basis"]["date"] = previous
+        sim["macro_state"] = dict(growth_z=-1 if n==0 else 1, rates_shock_z=0)
+        previous = sim["asOf"]
+        log = engine.update_live_ledger(log, sim)
+    engine.verify_hash_chain(log)
+    return log["live_paper"]
+
+
 if __name__ == '__main__':
-    unittest.main()
+    if sys.argv[1:] == ["--journal-fixture"]:
+        print(json.dumps(journal_fixture()))
+    else:
+        unittest.main()

@@ -4,6 +4,14 @@
 
 界面版本、行情日期和 Driven 的平台版本是三件事。每次发布保留 Git 标签、相对上一版的改动、数据口径和 Driven 交付状态。标签链接指向该次提交，不随分支后续提交变动。
 
+## v43 · 2026-12-22 · 今日投资决策与决策日记
+
+[模拟盘](https://billybian6.github.io/global-trend-map/?lang=zh&v=43#s-paper) · [源码](https://github.com/Billybian6/global-trend-map/tree/v43-decisions)
+
+- 四组合切换移至首屏，默认混合组合。先展示决策、核心多空与敞口，支持点选资产查看仓位来源，再看调仓、净值、当日收益归因、复盘与完整仓位。
+- 日记按收盘日查阅。后续决策依据随账本追加，首日按原始快照复算并单独校验，不修改已发布记录、参数、仓位或净值。不足 5/20/60 个交易日的窗口不显示收益。
+- 独立 HTML 更新；Driven 回迁包不变。浏览器测试含隔离的 62 条模拟记录，用于核验时序、调仓类型与复盘窗口，不计入样本外。
+
 ## v42 · 2026-12-22 · 策略模拟盘
 
 [模拟盘](https://billybian6.github.io/global-trend-map/?lang=zh&v=42#s-paper) · [源码](https://github.com/Billybian6/global-trend-map/tree/v42-paper)

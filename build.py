@@ -9,8 +9,6 @@ import re
 import tempfile
 import zipfile
 
-from paper_sim import verify_hash_chain
-
 ROOT = Path(__file__).resolve().parent
 SRC = ROOT / 'src'
 DIST = ROOT / 'dist'
@@ -52,11 +50,7 @@ def load_data():
             require(abs(change-w['returns'][k])<1e-6, k+' 区间收益异常')
     print(snap['asOf'], len(keys)+len(bonds), 'assets incl. 8 CNY bond ETFs,', len(dates), 'dates,',
           len(snap.get('views', [])), 'views,', len(snap.get('reviews', [])), 'reviews')
-    ledger = (ROOT / 'data/paper_ledger.json').read_text(encoding='utf-8')
-    paper = json.loads(ledger, parse_constant=lambda x: require(False, '非法数值 '+x))
-    require('__proto__' not in ledger and paper['asOf'] == snap['asOf'], '模拟盘与快照不匹配')
-    verify_hash_chain(paper)
-    return 'window.PAPER_LEDGER=' + ledger.replace('<', r'\u003c') + ';window.SNAPSHOT=' + raw.replace('<', r'\u003c') + ';'
+    return 'window.SNAPSHOT=' + raw.replace('<', r'\u003c') + ';'
 
 
 def render():
@@ -101,20 +95,11 @@ def render():
     page = template.replace(CSS, '<style>'+css+'</style>')
     require('window.SNAPSHOT=' not in page and 'window.SNAPSHOT=' not in app,
             '回迁文件不应写入快照')
-    # The Driven package keeps its own UI version and has no paper dependency.
-    insert, mount = '/* INSERT_PAPER */\n', '/* MOUNT_PAPER */\n'
-    require(app.count(insert) == app.count(mount) == 1, '缺少模拟盘入口')
-    ui_app = app.replace(insert, '').replace(mount, '')
-    ui_page = re.sub(r'(<meta name="gtm-version" content=")v[.0-9]+', r'\g<1>v41', page)
-    paper_js = (SRC / 'paper.js').read_text(encoding='utf-8')
-    paper_css = (SRC / 'paper.css').read_text(encoding='utf-8')
-    require('</script' not in paper_js.lower() and '</style' not in paper_css.lower(), '模拟盘无法内嵌')
-    app = app.replace(insert, paper_js).replace(mount, '  mountPaper();\n')
-    standalone = page.replace('</style>', paper_css+'</style>', 1).replace(
-        APP, '<script>'+app+'</script>').replace(DATA, '<script>'+load_data()+'</script>')
+    standalone = page.replace(APP, '<script>'+app+'</script>').replace(
+        DATA, '<script>'+load_data()+'</script>')
     require(not re.search(r'<(?:script|iframe|img|link)\b[^>]*\s(?:src|href)\s*=',
                           standalone, re.I), '发现未内嵌的资源')
-    return standalone.encode(), {'index.html': ui_page.encode(), 'app.js': ui_app.encode()}
+    return standalone.encode(), {'index.html': page.encode(), 'app.js': app.encode()}
 
 
 def save(path, body):

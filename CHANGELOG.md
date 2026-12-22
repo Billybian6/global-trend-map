@@ -4,9 +4,16 @@
 
 界面版本、行情日期和 Driven 的平台版本是三件事。每次发布保留 Git 标签、相对上一版的改动、数据口径和 Driven 交付状态。标签链接指向该次提交，不随分支后续提交变动。
 
+## v44 · 2026-12-22 · 恢复趋势地图
+
+[源码](https://github.com/Billybian6/global-trend-map/tree/v44-map) · [Driven 包](https://raw.githubusercontent.com/Billybian6/global-trend-map/v44-map/handoff/driven-ui.zip) · [同步提示词](handoff/Driven-prompt.txt)
+
+- v43 决策模块已由 b3721f7 回退。本次移除 v42 模拟盘、账本嵌入与日更依赖。历史记录留在 v42-paper。除版本号外页面与 v41-sync 逐字节一致；主行情、观点和中国市场补充均截至 2026-12-21。
+- Driven 平台路径 /v34/，app.js 对应 v33-original。主快照一致，48 个共同资产在四个单月档窗口的页面分数和分档均一致。已备包，未替换 Driven 生产模板。
+
 ## v42 · 2026-12-22 · 策略模拟盘
 
-[模拟盘](https://billybian6.github.io/global-trend-map/?lang=zh&v=42#s-paper) · [源码](https://github.com/Billybian6/global-trend-map/tree/v42-paper)
+[历史文件](https://github.com/Billybian6/global-trend-map/blob/v42-paper/index.html) · [源码](https://github.com/Billybian6/global-trend-map/tree/v42-paper)
 
 - 以 Driven 2026-12-21 收盘快照启动样本外账本，历史回放另列。中英文桌面与移动版支持切换策略、查看冻结目标及实持、逐日对照净值和查看风险监控。
 - 保留 V2 策略参数。修正收盘实持与成本入账时点，按同一快照的相邻复权价格结算，纯多轨缓冲后再核验仓位上限。账本 schema 2 采用完整 SHA-256，构建校验日期和链条。

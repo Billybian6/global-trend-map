@@ -3411,9 +3411,7 @@ function baTrendViews(e) { /* 视角一在 L（观测截止），视角二在 M�
     });
   }
 
-/* INSERT_PAPER */
   if (DESK) {dkBuild();deskPrepare();}
-/* MOUNT_PAPER */
   /* ==== DK_END ==== */
   function setupBond() {
     BXD = bxPrep(); CNY=cnPrep(); baSetup();

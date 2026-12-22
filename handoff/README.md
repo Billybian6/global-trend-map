@@ -16,7 +16,20 @@
 
 同一快照下逐次单选 1、3、6、12 个月，原 48 项的 192 组页面趋势分数与分档完全相同。不同窗口、不同样本的整体强度和分布不应直接比。
 
-仅交付 ZIP 内的 index.html、app.js，不能用仓库根页面替换生产模板。主快照由 Driven 先发布，补充由下游同步后再合入页面；详见提示词。请保留实际生产模板和日更任务，日更后再验原地址。v41-sync 与 v44 的 app.js 相同，v42、v43 的模拟盘功能不回迁。
+仅使用下列免解压文件或 ZIP 内的 index.html、app.js，不能用仓库根页面替换生产模板。主快照由 Driven 先发布，补充由下游同步后再合入页面；详见提示词。请保留实际生产模板和日更任务，日更后再验原地址。v41-sync 与 v44 的 app.js 相同，v42、v43 的模拟盘功能不回迁。
+
+## 免解压交接 · v44-handoff
+
+原始来源：[v44-map 固定标签](https://github.com/Billybian6/global-trend-map/tree/v44-map) 的 `handoff/driven-ui.zip`，SHA-256：`95eb8d063169fb759fb1ed0881cdb97c8142f48b3e86ba57850552cbc5138c7a`。下列两份文件从包内直接提取，未修改编码、换行或内容。无需解压，也不要用仓库根目录文件代替。
+
+| 原文件直链 | 字节 | SHA-256 |
+| --- | ---: | --- |
+| [index.html](https://raw.githubusercontent.com/Billybian6/global-trend-map/v44-handoff/handoff/driven-ui/index.html) | 113650 | `0ca7a35b8d13a596a8df7dc722b7c52c641520db55e59610245dc975d8353910` |
+| [app.js](https://raw.githubusercontent.com/Billybian6/global-trend-map/v44-handoff/handoff/driven-ui/app.js) | 722878 | `4a1f4d31abc7f039b76b2071ecb2f1087f8f4fdf1b6b4beb2512add8f8806949` |
+
+[校验清单](driven-ui/SHA256SUMS) · 在添加任何补充数据前按下载的原始字节逐个校验。UI 可用本次交接提交 SHA 固定下载；每日中国补充数据则必须另行解析 workbench 最新 SHA，不能固定在 UI 版本。
+
+先生成独立预览，待用户确认后再发布到原看板，不改分享设置。
 
 ## 历史版本对应
 

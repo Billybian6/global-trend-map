@@ -1,20 +1,25 @@
-请直接升级我已有的 Global Trend Map（https://driven.ai/board/global-trend-map），不要新建看板，不要重新设计。以 v44 为目标，保留原网址、权限、平台工具栏、日更和历史记录。不要加入策略模拟盘、今日投资决策、投资日记或相关入口；原来的规则回测、20 年历史、观点验证都要保留。
+请先为我已有的 Global Trend Map（https://driven.ai/board/global-trend-map）制作独立预览，暂不改正式看板、生产任务及分享设置，不要新建正式看板，不要重新设计。以 v44 为目标，保留原网址、权限、平台工具栏、日更和历史记录。不要加入策略模拟盘、今日投资决策、投资日记或相关入口；原来的规则回测、20 年历史、观点验证都要保留。
 
-1. 先备份生产模板、生成流程及当前页面。下载并解压这一版：
+1. 先备份生产模板、生成流程及当前页面。首选直接下载以下两份文件，不需要解压。按原始字节核验 SHA-256，通过后即视为取得包内原件：
+https://raw.githubusercontent.com/Billybian6/global-trend-map/v44-handoff/handoff/driven-ui/index.html
+SHA-256：0ca7a35b8d13a596a8df7dc722b7c52c641520db55e59610245dc975d8353910
+https://raw.githubusercontent.com/Billybian6/global-trend-map/v44-handoff/handoff/driven-ui/app.js
+SHA-256：4a1f4d31abc7f039b76b2071ecb2f1087f8f4fdf1b6b4beb2512add8f8806949
+原始 ZIP（仅供溯源，无需下载）：
 https://raw.githubusercontent.com/Billybian6/global-trend-map/v44-map/handoff/driven-ui.zip
 ZIP SHA-256：95eb8d063169fb759fb1ed0881cdb97c8142f48b3e86ba57850552cbc5138c7a
 完整预览参考：https://billybian6.github.io/global-trend-map/?lang=zh&v=44
 2026-12-22 核验时平台路径是 /v34/，业务 app.js 与仓库 v33-original 相同（SHA-256 c0727d59b66acf7a816ad98e101e08c96aea6f0f70d9f8e3096c6bde79a889ca）。执行前重新核对；若有更新，合并平台独有改动，不要覆盖新功能。请勿仅按截图仿制。
 
-2. 用包内配套的 index.html 和 app.js 同时更新生成模板和页面产物，保留平台 SDK；先加载原 data.js，再加载 app.js。不能用仓库根目录的单文件 index.html，它内嵌历史快照。主数据仍由 Driven 生产，保留最新 window.SNAPSHOT、48 项基础资产、价格、观点与回看、新闻、日历、宏观、债券、译文等，不能用 Git 数据倒灌。保留原 data.js 路径和赋值格式，作为下游更新源，不向主表重复加中债。
+2. 在预览副本中用包内配套的 index.html 和 app.js 同时更新生成模板和页面产物，保留平台 SDK；先加载原 data.js，再加载 app.js。不能用仓库根目录的单文件 index.html，它内嵌历史快照。主数据仍由 Driven 生产，保留最新 window.SNAPSHOT、48 项基础资产、价格、观点与回看、新闻、日历、宏观、债券、译文等，不能用 Git 数据倒灌。保留原 data.js 路径和赋值格式，作为下游更新源，不向主表重复加中债。
 
-3. 接通中国市场补充更新，不要只换今天的页面。包内补充数据只适用于日期及交易轴匹配的快照。先照常发布 Driven 主快照，下游才会更新；不能等 Git 先更新再发布主快照。请在生成端为补充数据安排二次刷新，适合在北京时间周二至周六 07:30、10:30、14:30 的下游检查完成后重试。解析 Billybian6/global-trend-map 的 workbench 最新提交 SHA，从同一 SHA 读取两份公开派生 JSON：
+3. 在预览副本中模拟接通中国市场补充更新，不要只换今天的页面。包内补充数据只适用于日期及交易轴匹配的快照。先照常发布 Driven 主快照，下游才会更新；不能等 Git 先更新再发布主快照。请在生成端为补充数据安排二次刷新，适合在北京时间周二至周六 07:30、10:30、14:30 的下游检查完成后重试。解析 Billybian6/global-trend-map 的 workbench 最新提交 SHA，从同一 SHA 读取两份公开派生 JSON：
 https://raw.githubusercontent.com/Billybian6/global-trend-map/<SHA>/data/china.json
 https://raw.githubusercontent.com/Billybian6/global-trend-map/<SHA>/data/cny-bonds.json
 只在两份 asOf 均等于主行情日、china.axis 逐项等于 px.dates、bonds.boardChecked 等于 china.checked、代码无重复且数据完整时合并。在页面运行时 data.js 之后、原版 app.js 之前设置 window.SNAPSHOT.china = {...china, bonds}，其中变量代表上述两个 JSON 对象。可在生成时将合并对象安全序列化为 app.js 前缀，每次从干净模板生成；不改源 data.js，不在访客浏览器里请求 GitHub。不要自动替换其他版本的代码。日期未齐时保留最新主行情，标示中国补充待更新，缺失部分不计入，后续重试；不得伪造日期或延用错期归因。若平台做不到二次刷新或无法访问文件，请明确说明限制、当前覆盖日期和可行替代方案，不要声称已实现日更。
 
-4. 用平台最新快照预览并验收，检查桌面和手机、中英文：
+4. 用平台最新快照预览并验收。若无浏览器，完成可执行的静态和数据测试，返回独立预览链接供我们检查桌面、手机、中英文及交互，不得把未检项写为已通过：
 - 桌面首屏为方向分布、趋势强度与历史分位、分组热力图和今日变化；点击可进详情。观点、新闻、日历可展开。默认单选 3 个月，支持 1 周、1/3/6/12 个月、自定义交易日、年初至今、指定日起、等权复合；观察窗口和规则回测互不影响。
 - 用相同数据和单选窗口对比升级前后 48 个共同资产，核对 1/3/6/12 个月的分数和分档；不要直接比较不同默认窗口的总指标。补充齐备时 48+8=56 项参与主统计，另有成长、价值两项仅观察，矩阵共 58 行。20 年历史保持原样本。
 - 检查 A股和港股分组、#s-china、股债和风格对比、海外债 #bond-SHY、中债 #cnIncome 和 #bond-511260.SH。保留中债 DR001 现金基准、DR007 资金环境及海外债 SGOV；转债不套纯债久期，政策利率不外推。确认 #s-paper 不存在。
-- 模拟日更：检查模板不会复原、主快照不被覆盖、错期补充不混入、齐备后可恢复。通过后在原地址发布；异常只回滚 UI 和本次生成流程改动，不回滚最新行情。返回预览与正式链接、平台版本、UI 版本、行情日、观点日、中国补充日、测试结果及未完成项。下一次真实日更未验证时，单列为待验证。
+- 模拟日更：检查模板不会复原、主快照不被覆盖、错期补充不混入、齐备后可恢复。先提供预览和测试结果，等待用户明确确认后再在原地址发布并启用正式日更，不改变分享设置；异常只回滚 UI 和本次生成流程改动，不回滚最新行情。返回预览与正式链接、平台版本、UI 版本、行情日、观点日、中国补充日、测试结果及未完成项。下一次真实日更未验证时，单列为待验证。

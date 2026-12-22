@@ -20,8 +20,8 @@ async function verify(br,width,lang) {
   const p=await br.newPage({offline:!live,viewport:{width,height:920},reducedMotion:'reduce',hasTouch:width<500});
   p.on('pageerror',e=>errors.push(e.message));
   p.setDefaultTimeout(live?15000:5000);
-  await p.goto(base+'?lang='+lang+'&v=41#cnIncome');
-  assert.equal(await p.locator('meta[name=gtm-version]').getAttribute('content'),'v41');
+  await p.goto(base+'?lang='+lang+'&v=42#cnIncome');
+  assert.equal(await p.locator('meta[name=gtm-version]').getAttribute('content'),'v42');
   const box=p.locator('#cnIncome'),d=p.locator('#drawer'),env=d.locator('.bv-environment');
   await box.waitFor();
   assert.equal(await box.locator('tbody tr').count(),8);
@@ -93,7 +93,7 @@ async function verify(br,width,lang) {
     assert.equal(await p.locator('#bondBox tr[data-k="511030.SH"]').count(),0);
   }
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),width);
-  await p.goto(base+'?lang='+lang+'&v=41#bond-511090.SH');
+  await p.goto(base+'?lang='+lang+'&v=42#bond-511090.SH');
   await d.locator('.bv-title').waitFor();
   assert.match(await d.locator('.dg').first().innerText(),/511090/);
   console.log(width,lang,'8 ETFs × 8 periods, 6 overview windows, charts and peer comparison OK');

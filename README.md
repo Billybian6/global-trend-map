@@ -1,10 +1,18 @@
-# 全球趋势地图 · 独立工作版 v41
+# 全球趋势地图 · 独立工作版 v42
 
 [打开看板](https://billybian6.github.io/global-trend-map/?lang=zh) · [固定桌面版](https://billybian6.github.io/global-trend-map/?lang=zh&layout=desk) · [版本记录](CHANGELOG.md) · [Driven 交付](handoff/README.md)
 
 双击根目录 **index.html** 即可在浏览器中使用，断网也可以。不要直接打开 src/index.html，那是构建模板。无需账号、本地服务或安装依赖。可为下载的 HTML 建立浏览器书签，之后用新版覆盖同路径文件并刷新。窗口宽度达到 1100 像素时进入桌面版，跨断点后要重新加载；窄侧栏会显示移动版。
 
 **这是收盘快照，不是实时行情。** [观点准不准](https://billybian6.github.io/global-trend-map/?lang=zh&layout=desk&v=41#s-track) 以「最近的观点」首行标明观点日，顶部为行情日。北京时间周二至周六 07:30、10:30、14:30 检查 Driven 最新快照；由本机任务更新 Wind 补充数据、重建并校验后推送 workbench。校验失败保留上次通过的页面。下载的离线副本不会自更新。日历事件到期不等于行情已更新。
+
+## [策略模拟盘](https://billybian6.github.io/global-trend-map/?lang=zh&v=42#s-paper)
+
+「观点与验证 → 规则回测」之后。三支柱多空 CTA、纯多 ETF、股债与 CTA 混合，以及 SPY/IEF 60/40 基准并列。三条策略与基准均为模拟，不是实际账户。中港指数是收益代理，未模拟融券可得性、税费、汇兑或各市场独立成交日历。个人研究，不构成投资建议。
+
+- **样本外**：2026-12-22 在 12 月 21 日收盘快照上启动，首日净值 1，只冻结目标，不回填。收盘间收益由上次收盘实持权重决定；本次收盘执行上次冻结目标并计成本，再冻结下一次目标。SGOV 计息权重为 1 减净敞口；单边成本按目标权重变动绝对值计，美股 ETF 2 bp、中港指数 5 bp。采用权重模拟，不计持仓自然漂移产生的额外交易。相邻价格取同一份快照，以免跨版本复权跳变。
+- **历史回放**：滚动快照先预热再评估，按 252 日年化。回放首日从现金执行前一交易日信号，此后沿用同一成交时序。参谋部相关性与警戒灯均使用回放样本，不是样本外统计。预警阈值为当前回撤绝对值达到全期年化超额波动（最低 5%）的 0.8 倍，63 日波动另列。
+- **账本**：只向 data/paper_ledger.json 的 live_paper.records 追加。相同日期只允许更新回放及监控，历史持仓和信号不变。完整 SHA-256 链用于核对记录，不能独立防止整链重写；同步任务另核对前次发布的链尾及原记录前缀。账本缺失、断链、错版、倒序或跳过快照交易日时停止发布，不能删除账本重启。独立 HTML 内嵌账本，Driven 回迁包不含模拟盘模块及数据。
 
 ## 版本和入口
 
@@ -80,10 +88,13 @@ data/snapshot.json 是可信导出中的 window.SNAPSHOT 对象，不含赋值�
 
 在根目录执行（构建只用 Python 3 标准库）：
 
+    python3 paper_sim.py --snapshot data/snapshot.json --ledger data/paper_ledger.json
     python3 build.py
     python3 build.py --check
+    python3 paper_sim.py --snapshot data/snapshot.json --ledger data/paper_ledger.json --check
+    NODE_PATH=/app/node_modules node tests/paper.cjs
 
-第一条重建根目录 index.html 和 dist/driven-ui.zip，同时更新随 Git 版本保存的 handoff/driven-ui.zip。第二条只读比对源码、单文件与交付包。不要手改生成物。离线副本或之前下载的附件不会自行同步。
+第一条按快照更新模拟盘。第二条重建根目录 index.html 和 dist/driven-ui.zip，同时更新随 Git 版本保存的 handoff/driven-ui.zip。第三条只读比对源码、单文件与交付包。最后两条校验账本与双语交互。不要手改生成物。离线副本或之前下载的附件不会自行同步。
 
 ## 回迁
 

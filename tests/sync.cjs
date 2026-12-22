@@ -8,7 +8,7 @@ const base=process.argv[2] || require('node:url').pathToFileURL(process.cwd()+'/
   const p=await browser.newPage({viewport:{width:1440,height:900},offline:!process.argv[2],reducedMotion:'reduce'});
   const errors=[]; p.on('pageerror',e=>errors.push(e.message));
   const latest=snap.views.at(-1);
-  await p.goto(base+'?lang=zh&layout=desk&v=43&asof='+snap.asOf+'#s-track');
+  await p.goto(base+'?lang=zh&layout=desk&v=42&asof='+snap.asOf+'#s-track');
   await p.locator('#trackLog .lg').first().waitFor({timeout:12000});
   assert.deepEqual(await p.evaluate(()=>JSON.parse(JSON.stringify(window.SNAPSHOT))),snap);
   assert.ok((await p.locator('#dkDate').innerText()).includes(snap.asOf));

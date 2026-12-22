@@ -277,7 +277,6 @@ def _vol_scale_signals(
     lag: int = 1,
     target_vol: float = TARGET_VOL,
     vol_cap: float = VOL_CAP,
-    scale_log: Optional[List[float]] = None,
 ) -> List[Dict[str, float]]:
     shift_n = lag + 1
     unscaled_r: List[Optional[float]] = []
@@ -308,8 +307,6 @@ def _vol_scale_signals(
         sc = max(0.1, min(vol_cap, target_vol / rv))
         scales.append(sc)
     scales_sm = _ewm_mean_series(scales, halflife=5.0)
-    if scale_log is not None:
-        scale_log.extend(scales_sm)
     return [{c: w_list[t][c] * scales_sm[t] for c in MACRO_16} for t in range(n_days)]
 
 
@@ -665,8 +662,7 @@ def compute_signals_from_snapshot(snap: dict) -> Dict[str, object]:
         {c: (p1_sc[t][c] + p2a_sc[t][c] + p3b_sc[t][c]) / 3.0 for c in MACRO_16}
         for t in range(n)
     ]
-    cta_scale = []
-    cta_sc = _vol_scale_signals(cta_raw, ex_ret, n, lag=1, target_vol=TARGET_VOL, scale_log=cta_scale)
+    cta_sc = _vol_scale_signals(cta_raw, ex_ret, n, lag=1, target_vol=TARGET_VOL)
     cta_buf = _apply_buffer(cta_sc, buffer=CTA_BUFFER)
 
     # Track B: Long-Only ETF + Curve Carry + Cash
@@ -719,25 +715,7 @@ def compute_signals_from_snapshot(snap: dict) -> Dict[str, object]:
     latest_fG = round(0.5 * (z_cu[-1] or 0.0) + 0.5 * (z_hy[-1] or 0.0), 3)
     latest_fR = round(0.5 * (z_y2[-1] or 0.0) + 0.5 * (z_y10[-1] or 0.0), 3)
 
-    # Observe the actual pipeline before each portfolio's independent buffer.
-    # The standalone pillar backtests have their own buffers and cannot be added.
-    signals = {
-        name: {c: round(mat[-1][c] * cta_scale[-1] / 3, 10) for c in MACRO_16}
-        for name, mat in (("momentum", p1_sc), ("skew", p2a_sc), ("quad", p3b_sc))
-    }
-    pre = {"cta_clean3": cta_sc, "mix_6040_cta": mix_raw, "etf_lo_carry": lo_sm}
-    post = {"cta_clean3": cta_buf, "mix_6040_cta": mix_buf, "etf_lo_carry": lo_buf}
-    adjustments = {k: {c: round(post[k][-1][c] - pre[k][-1][c], 10)
-                       for c in MACRO_16} for k in pre}
-    decision = {
-        "signals": signals, "adjustments": adjustments,
-        "long_only": {c: round(lo_sm[-1][c], 10) for c in MACRO_16},
-        "trend": {c: round(v, 4) if v is not None else None for c, v in t_ms_t.items()},
-        "bond_gate": round(bond_gate, 6),
-        "dy2": round(d_y2[-1], 4) if _isfinite(d_y2[-1]) else None,
-    }
     return {
-        "decision": decision,
         "asOf": snap["asOf"],
         "dates": dates,
         "px_last": {c: round(float(px[c][-1]), 6) for c in MACRO_16},
@@ -845,14 +823,12 @@ def update_live_ledger(existing: Optional[dict], sim: dict) -> dict:
             }
             prev_hash = prev["hash"]
 
-        entry_core["decision"] = {**sim["decision"], "macro": sim["macro_state"]}
         entry = dict(entry_core)
         entry["prev_hash"] = prev_hash
         entry["hash"] = _sha256_entry(prev_hash, entry_core)
         records.append(entry)
 
     return {
-        **({"launch_decision": existing["launch_decision"]} if existing and "launch_decision" in existing else {}),
         "schema_version": SCHEMA_VERSION,
         "spec_id": SPEC_ID,
         "asOf": as_of,
@@ -891,29 +867,6 @@ def _summary(records):
     return live_summary
 
 
-# v42 already published the launch record without model inputs. Its addendum
-# is pinned against that exact hash, never regenerated on same-day refreshes.
-LAUNCH_HASH = "c915b7c8885c16af6efd2781515cbcf2f82f31be8301a97af2763e392dd6510c"
-LAUNCH_PROOF = "483c7d51a2c90e839387bb0be4e9efafdb2e8a408fae479942df9b0a863718f3"
-
-
-def _verify_decision(r, d):
-    if not d:
-        raise ValueError("Missing decision: " + r["date"])
-    for c in MACRO_16:
-        cta = sum(d["signals"][p][c] for p in ("momentum", "skew", "quad"))
-        base = {"SPY": .6, "IEF": .4}.get(c, 0)
-        parts = {"cta_clean3": cta, "mix_6040_cta": .7 * base + .3 * cta,
-                 "etf_lo_carry": d["long_only"][c], "bench_6040": base}
-        for k, raw in parts.items():
-            expected = raw + (0 if k == "bench_6040" else d["adjustments"][k][c])
-            frozen = r["tracks"][k]["frozen_signal_weights"][c]
-            # LO may reduce its largest rounded weight to enforce the cap.
-            tol = 8.51e-6 if k == "etf_lo_carry" else 5.01e-7
-            if not math.isclose(expected, frozen, abs_tol=tol):
-                raise ValueError(f"Decision mismatch: {r['date']} {k} {c}")
-
-
 def verify_hash_chain(ledger: dict) -> None:
     if not ledger or ledger.get("spec_id") != SPEC_ID or ledger.get("schema_version") != SCHEMA_VERSION:
         raise ValueError("Incompatible ledger; refusing to reset")
@@ -935,13 +888,6 @@ def verify_hash_chain(ledger: dict) -> None:
         expected = _sha256_entry(prev_h, core)
         if r.get("hash") != expected:
             raise ValueError(f"Hash mismatch at {r.get('date')}: expected {expected}, got {r.get('hash')}")
-        if expected == LAUNCH_HASH:
-            addendum = ledger.get("launch_decision")
-            if _sha256_entry(expected, addendum) != LAUNCH_PROOF:
-                raise ValueError("Invalid launch decision")
-            _verify_decision(r, addendum)
-        else:
-            _verify_decision(r, r.get("decision"))
         prev_h = expected
     if live["summary"] != _summary(recs):
         raise ValueError("Summary inconsistent with records")

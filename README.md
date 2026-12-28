@@ -1,4 +1,4 @@
-# 全球趋势地图 · 独立工作版 v44
+# 全球趋势地图 · 独立工作版 v45
 
 [打开看板](https://billybian6.github.io/global-trend-map/?lang=zh) · [固定桌面版](https://billybian6.github.io/global-trend-map/?lang=zh&layout=desk) · [版本记录](CHANGELOG.md) · [Driven 交付](handoff/README.md)
 

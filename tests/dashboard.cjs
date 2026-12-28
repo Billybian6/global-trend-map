@@ -17,7 +17,11 @@ async function check(browser,width,height,lang) {
     await page.evaluate(()=>document.fonts.ready);
     const first = await page.textContent('#dashView');
     const count = await page.evaluate(()=>SNAPSHOT.assets.length)+Object.keys(require('../data/china.json').fresh).length;
-    assert.equal(await page.locator('.dash-fold[open]').count(),0);
+    // News then views are open; everything below the overview starts folded.
+    assert.equal(await page.locator('.dash-fold[open]').count(),await page.locator('.dash-fold:not([hidden])').count());
+    assert.ok(await page.evaluate(()=>!!(document.getElementById('dk-a-news').compareDocumentPosition(document.getElementById('dk-a-views'))&Node.DOCUMENT_POSITION_FOLLOWING)));
+    assert.ok((await page.textContent('#dk-a-views .dk-basis')).includes('48'));
+    for (const id of ['s-china','s-matrix','s-track','s-rule']) assert.ok(await page.locator('#'+id).isHidden(),id+' folded');
     assert.equal(await page.locator('#winBtns [data-w][aria-pressed=true]').getAttribute('data-w'),'3m');
     for (const key of ['3m','1w','6m','12m','1m']) {
       await page.click('#winBtns [data-w="'+key+'"]');
@@ -44,6 +48,13 @@ async function check(browser,width,height,lang) {
       assert.deepEqual(state.marks,state.moves);
       assert.deepEqual(state.marks,state.detail);
       assert.equal(state.total,state.marks.length);
+      const edge = await page.evaluate(()=>({
+        folded:Array.from(document.querySelectorAll('.dash-edge .dash-move')).map(b=>b.dataset.k).sort(),
+        flagged:Array.from(document.querySelectorAll('#today .tv.edge .tn')).map(b=>b.dataset.k).sort(),
+        open:document.querySelectorAll('.dash-edge[open]').length
+      }));
+      assert.deepEqual(edge.folded,edge.flagged);
+      assert.equal(edge.open,0);
       assert.equal(state.counts.reduce((s,n)=>s+n,0),count);
       const base = baseline?.[key];
       if (base) {
@@ -73,6 +84,13 @@ async function check(browser,width,height,lang) {
     const weights = await page.locator('.dash-parts b').allTextContents();
     assert.ok(weights.every(s=>s.endsWith('%')));
     if (baseline) assert.deepEqual(weights,baseline['1m'].g.map(v=>Math.round(v*100)+'%'));
+    if (await page.locator('.dash-edge').count()) {
+      await page.click('.dash-edge>summary');
+      await page.evaluate(()=>window.dispatchEvent(new Event('resize')));
+      await page.waitForTimeout(350);
+      assert.equal(await page.locator('.dash-edge[open]').count(),1,'stays open across redraws');
+      await page.click('.dash-edge>summary');
+    }
     await page.click('#dashFocus');
     assert.ok(await page.locator('.dash-tile:not(.changed)').first().evaluate(b=>Number(getComputedStyle(b).opacity)<1));
     await page.click('#dashFocus');
@@ -99,12 +117,31 @@ async function check(browser,width,height,lang) {
     await page.click('#dashView');
     for (const id of ['dkCalBox','dkNewsBox']) {
       if (!await page.isVisible('#'+id)) continue;
-      await page.click('#'+id+'>summary');
       assert.ok(await page.locator('#'+id+' .screen').isVisible());
+      await page.click('#'+id+'>summary');
+      assert.ok(await page.locator('#'+id+' .screen').isHidden());
       await page.click('#'+id+'>summary');
     }
     await page.click('.dk-more>summary');
     assert.ok(await page.isVisible('#today'));
+    // Contents links unfold on demand; the button choice survives a reload.
+    if (await page.locator('#dkToc a[data-t=s-track]').isVisible()) {
+      await page.click('#dkToc a[data-t=s-track]');
+      await page.locator('#s-track').waitFor();
+      await page.evaluate(()=>window.scrollTo(0,document.body.scrollHeight));
+    }
+    if (await page.getAttribute('#dashMore','aria-expanded')!=='true') await page.click('#dashMore');
+    assert.ok(await page.locator('#s-rule').isVisible());
+    await page.click('#dashMore');
+    assert.ok(await page.locator('#s-rule').isHidden());
+    await page.click('#dashMore');
+    await page.reload();
+    assert.ok(await page.locator('#s-rule').isVisible());
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
+    await page.evaluate(()=>localStorage.setItem('gtm-more','off'));
+    await page.goto(url+'?layout=desk#s-track');
+    await page.reload();
+    assert.ok(await page.locator('#s-track').isVisible(),'deep link unfolds');
     assert.deepEqual(errors,[]);
     console.log(width,lang,5*count,'tile values and states, comparisons, interactions OK');
   } finally {await page.close()}

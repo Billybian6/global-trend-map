@@ -37,6 +37,7 @@ function backtest(scope,h){
   p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(4500);
   const html=fs.readFileSync('index.html','utf8');
   await p.setContent(html.replace('  refresh(); renderLong();','  window.qa={A,cur,KEYS}; refresh(); renderLong();'));
+  await p.click('#dashMore');
   assert.deepEqual(errors,[]);
   const series=await p.evaluate(()=>qa.A.map(x=>[x.a.k,qa.KEYS.map(key=>x.z[key])]));
   assert.equal(series.length,universe.length);

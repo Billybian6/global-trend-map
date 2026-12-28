@@ -219,6 +219,8 @@
       ];
     },
     opDriven: 'Driven 怎么看', opMe: '我最近怎么看', opByDriven: 'Driven 按看板数据写', opByMe: '个人观点',
+    viewBasis: '按 48 类 · 四周期复合，与上方口径不同',
+    viewBasisLong: 'Driven 观点里的数量、趋势度和分位按 48 类（不含中债 ETF）、1/3/6/12 个月等权复合计算。上方看板按右上角所选口径（默认 56 类、3 个月），两处数字不能直接比。',
     up: '看涨', dn: '看跌',
     trackHead: function (s, nAll) { return 'Driven 的判断，一周后对了 ' + Math.round(s.hits / s.n * 100) + '%，跑赢 ' + nAll + ' 类平均的有 ' + Math.round(s.rel / s.n * 100) + '%。'; },
     trackWait: function (d) { return '观点从 ' + d + ' 开始记录，第一批结果 5 个交易日后揭晓。'; },
@@ -430,6 +432,8 @@
       ];
     },
     opDriven: 'Driven’s view', opMe: 'My latest view', opByDriven: 'Written by Driven from the board data', opByMe: 'Personal view',
+    viewBasis: '48 assets, 4-window blend; differs from the board',
+    viewBasisLong: 'Counts, scores and percentiles in Driven’s views use 48 assets (no CNY bond ETFs) and an equal blend of the 1, 3, 6 and 12-month windows. The board above follows the selector at top right (default 56 assets, 3 months), so the two sets of numbers are not comparable.',
     up: 'Bullish', dn: 'Bearish',
     trackHead: function (s, nAll) { return 'Driven’s calls were right ' + Math.round(s.hits / s.n * 100) + '% of the time after one week, and beat the ' + nAll + '-asset average ' + Math.round(s.rel / s.n * 100) + '% of the time.'; },
     trackWait: function (d) { return 'Views are logged from ' + d + '; the first results are revealed after 5 trading days.'; },
@@ -1574,7 +1578,7 @@
     $('opText').textContent = v.text;
     $('opText').classList.toggle('long', v.text.length > 60);
     $('opCalls').innerHTML = callChips(validCalls(v));
-    $('opMeta').textContent = v.date + ' · ' + (me ? TXT.opByMe : TXT.opByDriven);
+    $('opMeta').textContent = v.date + ' · ' + (me ? TXT.opByMe : TXT.opByDriven + ' · ' + TXT.viewBasis);
     $('s-op').hidden = false;
   }
 
@@ -3033,7 +3037,7 @@ function baTrendViews(e) { /* 视角一在 L（观测截止），视角二在 M�
   var DESK = document.documentElement.classList.contains('desk');
   var DKT_ZH = {
     brand: '全球趋势地图', toc: '目录', tocHide: '收起目录', tocShow: '展开目录', sub: '展开分类',
-    groups: [['今日速览', [['市场总览', 's-hero'], ['最新观点', 'dk-a-views'], ['新闻与日历', 'dk-a-news'], ['A股、港股与中债','s-china']]],
+    groups: [['今日速览', [['市场总览', 's-hero'], ['新闻与日历', 'dk-a-news'], ['最新观点', 'dk-a-views'], ['A股、港股与中债','s-china']]],
       ['资产趋势', [['全球资产', 's-matrix'], ['整体趋势度', 's-climate'], ['趋势象限', 's-quad'], ['三年热力图', 's-heat'], ['资产体检表', 's-table']]],
       ['市场环境', [['利率和宏观', 's-macro'], ['估值', 's-val'], ['期权和资金', 's-sent']]],
       ['观点与验证', [['Driven 怎么看', 's-op'], ['观点准不准', 's-track'], ['规则回测', 's-rule'], ['20 年历史', 's-long']]],
@@ -3059,7 +3063,7 @@ function baTrendViews(e) { /* 视角一在 L（观测截止），视角二在 M�
   };
   var DKT_EN = {
     brand: 'Global Trend Map', toc: 'Contents', tocHide: 'Hide contents', tocShow: 'Show contents', sub: 'Show groups',
-    groups: [['Today', [['Market overview', 's-hero'], ['Latest views', 'dk-a-views'], ['News & calendar', 'dk-a-news'], ['China markets','s-china']]],
+    groups: [['Today', [['Market overview', 's-hero'], ['News & calendar', 'dk-a-news'], ['Latest views', 'dk-a-views'], ['China markets','s-china']]],
       ['Asset trends', [['Global assets', 's-matrix'], ['Overall trend', 's-climate'], ['Trend quadrant', 's-quad'], ['3-year heatmap', 's-heat'], ['Asset check-up', 's-table']]],
       ['Market backdrop', [['Rates & macro', 's-macro'], ['Valuation', 's-val'], ['Options & flows', 's-sent']]],
       ['Views & validation', [["Driven's view", 's-op'], ['Track record', 's-track'], ['Rule backtest', 's-rule'], ['20-year history', 's-long']]],
@@ -3132,6 +3136,7 @@ function baTrendViews(e) { /* 视角一在 L（观测截止），视角二在 M�
   function dkItems() { return Array.prototype.slice.call(document.querySelectorAll('#dkToc a.dk-it:not(.dk-si)')).filter(function (a) { return !a.parentNode.parentNode.hidden; }); }
   function dkGo(id, a) {
     var el = document.getElementById(id); if (!el) return;
+    dashboardReveal(el);
     if (id === 'dk-a-views') el.open = true;
     if (id === 'dk-a-news') el.querySelectorAll('details.dash-fold:not([hidden])').forEach(item => item.open = true);
     var off = dkBarH() + 10, th = 0;
@@ -3152,7 +3157,7 @@ function baTrendViews(e) { /* 视角一在 L（观测截止），视角二在 M�
     if (r.top < tr.top + 54) toc.scrollTop -= (tr.top + 54 - r.top); else if (r.bottom > tr.bottom - 12) toc.scrollTop += (r.bottom - tr.bottom + 12);
   }
   function dkSpy() {
-    var items = dkItems(), off = dkBarH() + 32, act = items[0] || null;
+    var items = dkItems().filter(function (a) { return !dashboardHidden(dkTarget(a)); }), off = dkBarH() + 32, act = items[0] || null;
     items.forEach(function (a) { var el = dkTarget(a); if (el && el.getBoundingClientRect().top <= off) act = a; });
     var de = document.documentElement, atEnd = window.innerHeight + (window.scrollY || de.scrollTop) >= de.scrollHeight - 4;
     if (dk.clicked) {
@@ -3453,6 +3458,8 @@ function baTrendViews(e) { /* 视角一在 L（观测截止），视角二在 M�
   renderMacro();
   refresh(); renderLong(); if(DESK){dkTocSync();dkSpy();}
   function openBondLink(){
+    const target=DESK && location.hash ? document.getElementById(location.hash.slice(1)) : null;
+    if(dashboardReveal(target)) requestAnimationFrame(()=>target.scrollIntoView({behavior:'instant'}));
     const k=location.hash.slice(6);
     if(location.hash.startsWith('#bond-') && (BA_ORDER.includes(k)||CNY?.order.includes(k))) openDrawer(k);
     if(location.hash==='#cnIncome' && $('cnIncome')){
@@ -3465,6 +3472,7 @@ function baTrendViews(e) { /* 视角一在 L（观测截止），视角二在 M�
   if (location.hash === '#s-china') requestAnimationFrame(()=> $('s-china').scrollIntoView({behavior:'instant'}));
   paintBg(); setupReveal(); setupScroll(); setupDots(); setupTone(); setupTips();
   var rz;
-  window.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(function () { renderQuad(cur.R); renderHeat(cur.R); showClimate(); renderRule(cur.chartRB); renderLong(); renderTrack();
-    renderMacro(); renderNews(cur.R); renderVal(cur.R); renderCal(); dkRender(cur.R); if (drK) { drawDChart(RK[drK]); if (CNY?.by[drK] || (BXD && hasOwn(BXD.by, drK))) drawBondCharts(drK); } }, 180); });
+  function redraw() { renderQuad(cur.R); renderHeat(cur.R); showClimate(); renderRule(cur.chartRB); renderLong(); renderTrack();
+    renderMacro(); renderNews(cur.R); renderVal(cur.R); renderCal(); dkRender(cur.R); if (drK) { drawDChart(RK[drK]); if (CNY?.by[drK] || (BXD && hasOwn(BXD.by, drK))) drawBondCharts(drK); } }
+  window.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(redraw, 180); });
 })();

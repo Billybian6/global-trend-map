@@ -18,7 +18,7 @@ function score(prices, inv, periods, offset=0) {
   return periods.reduce((s,n)=>s+Math.log(p.at(-1)/p.at(-1-n))/sd/Math.sqrt(n),0)/periods.length;
 }
 async function test(browser,width,lang,full) {
-  const p=await browser.newPage({viewport:{width,height:820},locale:lang,offline:true,reducedMotion:'reduce'});
+  const p=await browser.newPage({viewport:{width,height:820},locale:lang,offline:true,reducedMotion:'reduce'}); await p.addInitScript(()=>{try{localStorage.setItem('gtm-more','on')}catch(e){}});
   p.setDefaultTimeout(5000);
   p.on('pageerror',e=>errors.push(e.message));
   await p.addInitScript(()=>localStorage.setItem('gtm-win','1m,3m,6m,12m'));

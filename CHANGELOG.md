@@ -4,6 +4,13 @@
 
 界面版本、行情日期和 Driven 的平台版本是三件事。每次发布保留 Git 标签、相对上一版的改动、数据口径和 Driven 交付状态。标签链接指向该次提交，不随分支后续提交变动。
 
+## v45 · 2026-12-28 · 按阅读顺序整理桌面版
+
+- 桌面版顺序改为总览、新闻与日历、观点，新闻和观点默认展开。中国市场、全部资产、利率、观点验证、回测等收在“展开更多”里；点目录或链接会自动展开，按钮选择会记住。
+- “今日变化”把刚过临界线（跨档但分数变动不足 0.1）的项目单独收起，总数和热力图标记不变。
+- Driven 观点旁注明口径：48 类（不含中债 ETF）、1/3/6/12 个月复合，与看板当前口径的数字不能直接比。观点原文未改。
+- 手机版布局不变。行情、观点数据未改。已生成 UI 包，未同步到 Driven。
+
 ## v44 · 2026-12-22 · 恢复趋势地图
 
 [源码](https://github.com/Billybian6/global-trend-map/tree/v44-map) · [Driven 包](https://raw.githubusercontent.com/Billybian6/global-trend-map/v44-map/handoff/driven-ui.zip) · [同步提示词](handoff/Driven-prompt.txt)

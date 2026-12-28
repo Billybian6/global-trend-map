@@ -1458,3 +1458,10 @@ html.desk #cnQuick .cn-quick-group{grid-template-columns:auto 1fr 1fr}
  .cny-panel>.bv-top .bv-options{display:grid;grid-template-columns:repeat(4,1fr);width:100%}
  .cny-panel>.bv-top .bv-options button{padding:5px 1px}
 }
+/* v45: reading order, folded sections, view basis, barely-crossed changes */
+html.desk.dk-compact #app>.screen:not(.hero){display:none!important}
+html.desk .dk-ov #dashMore{width:100%;padding:13px 16px;border:1px dashed #b9cbe4;border-radius:12px;background:transparent;color:var(--accent);font:inherit;font-size:13.5px;font-weight:550;cursor:pointer}
+html.desk .dk-ov #dashMore:hover{background:#f4f8fd}
+html.desk .dk-basis{margin:0 0 9px;font-size:12px;line-height:1.55;color:var(--quiet)}
+html.desk .dash-edge>summary{cursor:pointer;margin-top:6px;padding:8px 0;border-top:1px solid var(--hair);font-size:12px;color:var(--quiet)}
+html.desk .dash-edge>summary small{margin-left:8px;font-size:11.5px}

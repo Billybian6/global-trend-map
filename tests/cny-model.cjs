@@ -30,6 +30,7 @@ for(const {id,win,trend,s,ref} of result){
 }
 console.log('Trend vs heatmap and components:',result.length,'; model periods checked via discounted cash flows:',count);
 await p.setContent(html.replace('  var S = window.SNAPSHOT;', '  var S={...window.SNAPSHOT,bx:null};'));
+await p.click('#dashMore');
 await p.click('#cnIncome [data-income="511010.SH"] button',{timeout:4000});
 assert.equal(await p.locator('#drawer .ba-tab tbody tr').count(),8);
 await p.setContent(html.replace('  var S = window.SNAPSHOT;', '  var S={...window.SNAPSHOT,china:'+JSON.stringify({...cn,bonds:{...b,asOf:'2000-01-01'}})+'};'));

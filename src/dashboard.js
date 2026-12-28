@@ -35,28 +35,60 @@
           <button type="button" id="dashScroll" aria-controls="dashChanges" hidden></button>
         </div>
       </div>
-      <details class="dk-card dash-fold dk-views" id="dk-a-views">
-        <summary id="dashView"></summary>
-        <div class="dk-ch"><h3>${esc(DKT.viewsT)}</h3><a class="dk-lnk" href="#s-track" data-dkgo="s-track">${esc(DKT.goTrack)}</a></div>
-        <div id="dkViews"></div><p class="dk-note">${esc(DKT.viewsNote)}</p>
-      </details>
       <div class="dk-r3" id="dk-a-news">
-        <details class="dk-card dash-fold" id="dkNewsBox">
+        <details class="dk-card dash-fold" id="dkNewsBox" open>
           <summary><b>${t('市场新闻','Market news')}</b><span id="dashHeadline"></span></summary>
         </details>
-        <details class="dk-card dash-fold" id="dkCalBox">
+        <details class="dk-card dash-fold" id="dkCalBox" open>
           <summary><b>${t('重点日历 · 北京时间','Calendar · BJ')}</b><span id="dashEvent"></span></summary>
         </details>
       </div>
+      <details class="dk-card dash-fold dk-views" id="dk-a-views" open>
+        <summary id="dashView"></summary>
+        <div class="dk-ch"><h3>${esc(DKT.viewsT)}</h3><a class="dk-lnk" href="#s-track" data-dkgo="s-track">${esc(DKT.goTrack)}</a></div>
+        <p class="dk-basis">${esc(TXT.viewBasisLong)}</p>
+        <div id="dkViews"></div><p class="dk-note">${esc(DKT.viewsNote)}</p>
+      </details>
       <div class="dash-footer">
         <div class="dash-meta"><span id="dkDate"></span><span id="dkSnap"></span></div>
         <details class="dk-more"><summary>${t('展开解读与变化明细','Analysis and change details')}</summary>
         <div id="dkMoreBox"></div><div class="dk-today" id="dkTodayBox"></div>
         </details>
-      </div>`);
+      </div>
+      <button type="button" id="dashMore" aria-expanded="false"></button>`);
+  }
+
+  // Sections below the overview stay folded until asked for.
+  function dashboardHidden(el) {
+    return !!el && document.documentElement.classList.contains('dk-compact') && !!el.closest('#app>.screen:not(.hero)');
+  }
+
+  function dashboardMore(on) {
+    document.documentElement.classList.toggle('dk-compact', !on);
+    $('dashMore').setAttribute('aria-expanded', String(on));
+    $('dashMore').textContent = on ? deskText('收起更多内容 ↑','Show less ↑') :
+      deskText('展开更多：中国市场、全部资产、利率、观点验证与回测 ↓','More: China, all assets, rates, track record and backtests ↓');
+  }
+
+  // Charts drawn while folded have no width, so redraw them on the way out.
+  function dashboardReveal(el) {
+    if (!dashboardHidden(el)) return false;
+    dashboardMore(true);
+    redraw();
+    return true;
   }
 
   function setupDashboard() {
+    let more = false;
+    try { more = window.localStorage.getItem('gtm-more') === 'on'; } catch (e) { /* storage blocked */ }
+    dashboardMore(more);
+    $('dashMore').onclick = () => {
+      const on = $('dashMore').getAttribute('aria-expanded') !== 'true';
+      dashboardMore(on);
+      try { window.localStorage.setItem('gtm-more', on ? 'on' : 'off'); } catch (e) { /* storage blocked */ }
+      if (on) redraw();
+      dkSpy();
+    };
     document.querySelector('.dk-crumb').after(dkMk('span','dashAsOf',null,esc(S.asOf+deskText(' 收盘',' close'))));
     $('dkBreadth').appendChild(dkMk('div','dashBreakdown'));
     $('dashWeights').onclick = e => {
@@ -71,6 +103,7 @@
     };
     const changes = $('dashChanges');
     changes.onscroll = dashboardScroll;
+    changes.addEventListener('toggle', dashboardScroll, true);
     $('dashScroll').onclick = () => {
       const end = changes.scrollTop + changes.clientHeight >= changes.scrollHeight - 2;
       changes.scrollTop = end ? 0 : changes.scrollTop + changes.clientHeight - 36;
@@ -234,7 +267,8 @@
     // One symmetric scale for all rows, including extreme custom windows.
     const limit = Math.max(1.8,...list.map(e => Math.max(Math.abs(e.sP),Math.abs(e.x.s))*1.12));
     const pos = value => (50+50*value/limit).toFixed(3)+'%';
-    function row(e) {
+    const main = list.filter(e => !e.edge), edge = list.filter(e => e.edge);
+    function row(e, brief) {
       const x = e.x, prior = pos(e.sP), now = pos(x.s);
       const title = (e.pd || D[N-2])+' → '+D[N-1]+' · '+e.from+' → '+e.to+' · '+scoreTxt(e.sP,x.s)+(e.edge?TXT.todayEdge:'');
       return `<button type="button" class="dash-move" data-dir="${x.dir}" data-k="${esc(x.a.k)}" data-change="${esc(title)}" aria-label="${esc(x.a.name+' · '+title)}">
@@ -244,14 +278,17 @@
           <i style="left:${pos(Math.min(e.sP,x.s))};right:${pos(-Math.max(e.sP,x.s))}"></i>
           <i style="left:${prior}"></i><i style="left:${now}"></i>
         </span><b>${fS(x.s)}</b>
-        ${list.length <= 5 ? `<small>${esc(e.how)} · ${esc(scoreTxt(e.sP,x.s))}</small>` : ''}
+        ${brief ? `<small>${esc(e.how)} · ${esc(scoreTxt(e.sP,x.s))}</small>` : ''}
       </button>`;
     }
-    box.classList.toggle('brief',list.length<=5);
-    box.innerHTML = list.length ? labels.map((name,i) => {
-      const rows = list.filter(e => bucket(e) === i);
-      return rows.length ? `<div class="dash-bucket">${name} · ${rows.length}</div>${rows.map(row).join('')}` : '';
-    }).join('') : `<div class="dash-empty">${esc(events.comp ? TXT.todayNone : TXT.todayNoComp)}</div>`;
+    const brief = main.length <= 5;
+    box.classList.toggle('brief',brief);
+    const grouped = labels.map((name,i) => {
+      const rows = main.filter(e => bucket(e) === i);
+      return rows.length ? `<div class="dash-bucket">${name} · ${rows.length}</div>${rows.map(e => row(e,brief)).join('')}` : '';
+    }).join('');
+    const folded = edge.length ? `<details class="dash-edge"${box.querySelector('.dash-edge[open]') ? ' open' : ''}><summary>${t('刚过临界线','Barely crossed')} · ${edge.length}<small>${t('变动不足 0.1','moved under 0.1')}</small></summary>${edge.map(e => row(e,false)).join('')}</details>` : '';
+    box.innerHTML = list.length ? grouped+folded : `<div class="dash-empty">${esc(events.comp ? TXT.todayNone : TXT.todayNoComp)}</div>`;
     box.scrollTop = 0;
     $('dashScroll').hidden = true;
     dashboardScroll();
@@ -268,7 +305,7 @@
     }).join('');
     $('dashView').innerHTML = `<b>${v.by==='me'?esc(DKT.me):'Driven'} ${deskText('观点','views')}</b>
       <span>${esc(v.date.slice(5))}</span>${summary || esc(DKT.none)}
-      <small>${deskText('独立观点 · 不随周期切换','Independent of selected window')}</small>`;
+      <small>${v.by==='me' ? deskText('独立观点 · 不随周期切换','Independent of selected window') : esc(TXT.viewBasis)}</small>`;
   }
 
   function renderDashboard(R,M) {

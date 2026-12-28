@@ -10,7 +10,7 @@ const base=process.argv[2] || require('node:url').pathToFileURL(process.cwd()+'/
   const latest=snap.views.at(-1);
   await p.goto(base+'?lang=zh&layout=desk&v=44&asof='+snap.asOf+'#s-track');
   await p.locator('#trackLog .lg').first().waitFor({timeout:12000});
-  assert.equal(await p.locator('meta[name=gtm-version]').getAttribute('content'),'v44');
+  assert.equal(await p.locator('meta[name=gtm-version]').getAttribute('content'),'v45');
   assert.equal(await p.locator('#s-paper,[data-t="s-paper"],[href="#s-paper"]').count(),0);
   assert.equal(await p.evaluate(()=>'PAPER_LEDGER' in window),false);
   assert.deepEqual(await p.evaluate(()=>JSON.parse(JSON.stringify(window.SNAPSHOT))),snap);

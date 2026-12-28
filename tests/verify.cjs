@@ -16,7 +16,7 @@ const errors = [], requests = [], results = [];
 let browser;
 async function newPage(width, height, lang='zh') {
   const p = await browser.newPage({viewport:{width,height}, locale:lang==='zh'?'zh-CN':'en-US',
-    timezoneId:'Asia/Shanghai', offline:true, reducedMotion:'reduce', serviceWorkers:'block'});
+    timezoneId:'Asia/Shanghai', offline:true, reducedMotion:'reduce', serviceWorkers:'block'}); await p.addInitScript(()=>{try{localStorage.setItem('gtm-more','on')}catch(e){}});
   p.setDefaultTimeout(5500);
   p.on('pageerror', err => errors.push(err.message.slice(0,150)));
   p.on('request', req => { if (!req.url().startsWith('file:')) requests.push(req.url().slice(0,100)); });

@@ -21,7 +21,7 @@ async function verify(br,width,lang) {
   p.on('pageerror',e=>errors.push(e.message));
   p.setDefaultTimeout(live?15000:5000);
   await p.goto(base+'?lang='+lang+'&v=44#cnIncome');
-  assert.equal(await p.locator('meta[name=gtm-version]').getAttribute('content'),'v44');
+  assert.equal(await p.locator('meta[name=gtm-version]').getAttribute('content'),'v45');
   const box=p.locator('#cnIncome'),d=p.locator('#drawer'),env=d.locator('.bv-environment');
   await box.waitFor();
   assert.equal(await box.locator('tbody tr').count(),8);
